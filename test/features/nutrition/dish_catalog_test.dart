@@ -5,7 +5,8 @@ import 'package:repwise/features/nutrition/data/turkish_dishes.dart';
 
 void main() {
   test('search ignores case and Turkish diacritics', () {
-    expect(searchDishes('MERCİMEK').map((d) => d.id), containsAll(['tr_mercimek_corbasi', 'tr_mercimek_koftesi']));
+    expect(searchDishes('MERCİMEK', languageCode: 'tr').map((d) => d.id),
+        containsAll(['tr_mercimek_corbasi', 'tr_mercimek_koftesi']));
     expect(searchDishes('corba').length, greaterThanOrEqualTo(7));
     expect(searchDishes('iskender').single.id, 'tr_iskender');
   });
@@ -18,7 +19,7 @@ void main() {
   });
 
   test('search matches names in any language and needs every word', () {
-    expect(searchDishes('lentil soup').single.id, 'tr_mercimek_corbasi');
+    expect(searchDishes('lentil soup').single.id, 'intl_lentil_soup');
     expect(searchDishes('tavuk döner').map((d) => d.id), ['tr_tavuk_doner', 'tr_tavuk_durum']);
     expect(searchDishes('tavuk pilav').single.id, 'intl_teriyaki_chicken');
     expect(searchDishes('lahmacun pizza'), isEmpty);
@@ -34,15 +35,39 @@ void main() {
     expect(en.first.isTurkish, isFalse);
   });
 
-  test('browse shows the local cuisine', () {
-    expect(browseDishes('tr'), same(turkishDishes));
-    expect(browseDishes('de'), same(internationalDishes));
+  test('the food database region picks the cuisine, the language only when global', () {
+    expect(prefersTurkishCuisine(country: 'United States', languageCode: 'tr'), isFalse);
+    expect(prefersTurkishCuisine(country: 'Turkey', languageCode: 'en'), isTrue);
+    expect(prefersTurkishCuisine(country: '', languageCode: 'tr'), isTrue);
+    expect(prefersTurkishCuisine(country: '', languageCode: 'en'), isFalse);
+    expect(browseDishes(turkish: true), same(turkishDishes));
+    expect(browseDishes(turkish: false), same(internationalDishes));
+  });
+
+  test('outside Turkey, soups are the local ones and never doubled up', () {
+    for (final lang in ['en', 'tr']) {
+      final soups = searchDishes('soup', languageCode: lang, turkishFirst: false);
+      final local = soups.takeWhile((d) => !d.isTurkish).length;
+      expect(local, greaterThanOrEqualTo(6), reason: lang);
+      expect(soups.skip(local).every((d) => d.isTurkish), isTrue, reason: lang);
+      final names = soups.map((d) => d.nameFor(lang)).toList();
+      expect(names.toSet().length, names.length, reason: lang);
+    }
+    // In Turkey the Turkish lentil soup wins over the international one.
+    expect(searchDishes('mercimek çorbası', languageCode: 'tr').single.id, 'tr_mercimek_corbasi');
+  });
+
+  test('Turkish dishes carry no Turkish in their English names', () {
+    for (final d in turkishDishes) {
+      expect(d.nameFor('en'), isNot(contains('(')), reason: d.id);
+      expect(d.nameFor('en'), isNot(matches(RegExp('[çğışöüÇĞİŞÖÜ]'))), reason: d.id);
+    }
   });
 
   test('foods are named for the locale', () {
     final soup = dishById('tr_mercimek_corbasi')!;
     expect(soup.toFood('tr').name, 'Mercimek çorbası');
-    expect(soup.toFood('en').name, 'Lentil soup (Mercimek çorbası)');
+    expect(soup.toFood('en').name, 'Lentil soup');
     expect(dishById('tr_lahmacun')!.toFood('de').name, 'Lahmacun');
 
     final eggs = dishById('intl_scrambled_eggs')!;

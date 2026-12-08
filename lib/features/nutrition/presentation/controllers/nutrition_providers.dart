@@ -31,8 +31,8 @@ final dayFuelProvider = FutureProvider<DayFuel>((ref) async {
   final goal = await ref.watch(activeGoalProvider.future);
   final program = await ref.watch(activeProgramProvider.future).catchError((_) => null);
   final sessions = ref.watch(workoutSessionsProvider).valueOrNull ?? const <WorkoutSession>[];
-  final trained = sessions.any((s) =>
-      s.startedAt.year == date.year && s.startedAt.month == date.month && s.startedAt.day == date.day);
+  final trained = sessions
+      .any((s) => s.startedAt.year == date.year && s.startedAt.month == date.month && s.startedAt.day == date.day);
   return TrainingFuel.forDate(
     date: date,
     calorieGoal: goal?.dailyCalorieTarget ?? 2000,

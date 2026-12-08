@@ -4,6 +4,7 @@ abstract class NutritionRepository {
   Future<List<Meal>> getMealsForDate(String userId, DateTime date);
   Future<void> saveMeal(Meal meal);
   Future<void> removeEntry(String mealId, String entryId);
+
   /// [country] is an Open Food Facts country tag used to restrict results
   /// (e.g. 'Turkey'); empty means no filter.
   Future<List<Food>> searchFoods(String query, {String country = ''});
@@ -15,6 +16,7 @@ abstract class NutritionRepository {
 
   /// Running total for the day, in ml. 0 if nothing logged yet.
   Future<int> getWaterIntake(String userId, DateTime date);
+
   /// Adds [amountMl] to the day's running total (not a replace).
   Future<void> addWater(String userId, DateTime date, int amountMl);
 }

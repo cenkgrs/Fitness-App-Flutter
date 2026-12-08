@@ -32,8 +32,7 @@ class Dish {
   final double fat;
   final List<Portion> portions;
 
-  /// A Turkish dish: known abroad by its Turkish name, so other languages
-  /// see "English (Türkçe)".
+  /// A Turkish dish: Turkish name in Turkish, English name everywhere else.
   const Dish(this.id, this.nameTr, this.nameEn, this.kcal, this.protein, this.carbs, this.fat, this.portions)
       : localNames = const {},
         isTurkish = true;
@@ -52,9 +51,7 @@ class Dish {
   ) : isTurkish = false;
 
   String nameFor(String languageCode) {
-    if (isTurkish) {
-      return languageCode == 'tr' || nameEn == nameTr ? nameTr : '$nameEn ($nameTr)';
-    }
+    if (isTurkish) return languageCode == 'tr' ? nameTr : nameEn;
     return switch (languageCode) {
       'tr' => nameTr,
       'en' => nameEn,
@@ -80,8 +77,15 @@ final Map<String, Dish> _byId = {for (final d in allDishes) d.id: d};
 
 Dish? dishById(String id) => _byId[id];
 
+/// Whether to lead with Turkish home cooking. The food database region the
+/// user picked in settings decides; the app language only matters when they
+/// left it on global. Someone in the US with a Turkish phone gets American
+/// food first, and so does everyone on an English phone by default.
+bool prefersTurkishCuisine({required String country, required String languageCode}) =>
+    country.isEmpty ? languageCode == 'tr' : country == 'Turkey';
+
 /// The dishes to browse before typing anything: the user's own cuisine.
-List<Dish> browseDishes(String languageCode) => languageCode == 'tr' ? turkishDishes : internationalDishes;
+List<Dish> browseDishes({required bool turkish}) => turkish ? turkishDishes : internationalDishes;
 
 const _plain = {
   'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', //
@@ -109,19 +113,26 @@ final Map<String, String> _haystack = {
 };
 
 /// Dishes whose name in any language contains every word of [query]. The
-/// user's own cuisine comes first, and names that start with the query
-/// rank above ones that only contain it.
-List<Dish> searchDishes(String query, {String languageCode = 'en'}) {
+/// user's own cuisine comes first ([turkishFirst], defaulting to the
+/// language), and names that start with the query rank above ones that only
+/// contain it. When both catalogues have a dish of the same name (lentil
+/// soup, tomato soup), only the one from the user's own cuisine is kept.
+List<Dish> searchDishes(String query, {String languageCode = 'en', bool? turkishFirst}) {
+  final turkish = turkishFirst ?? languageCode == 'tr';
   final words = foldText(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return const [];
   final first = foldText(query.trim());
   final hits = allDishes.where((d) => words.every(_haystack[d.id]!.contains)).toList();
   int rank(Dish d) {
-    final native = (languageCode == 'tr') == d.isTurkish ? 0 : 2;
+    final native = turkish == d.isTurkish ? 0 : 2;
     final prefix = foldText(d.nameFor(languageCode)).startsWith(first) ? 0 : 1;
     return native + prefix;
   }
 
   hits.sort((a, b) => rank(a).compareTo(rank(b)));
-  return hits;
+  final seen = <String>{};
+  return [
+    for (final d in hits)
+      if (seen.add(foldText(d.nameFor(languageCode)))) d
+  ];
 }

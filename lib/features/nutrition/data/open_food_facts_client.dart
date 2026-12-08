@@ -45,10 +45,7 @@ class OpenFoodFactsClient {
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final products = body['products'] as List<dynamic>? ?? [];
 
-    return products
-        .map(_mapProduct)
-        .whereType<Food>()
-        .toList();
+    return products.map(_mapProduct).whereType<Food>().toList();
   }
 
   /// Looks up a single product by its scanned barcode — a direct hit from a

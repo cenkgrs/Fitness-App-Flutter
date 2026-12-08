@@ -59,7 +59,8 @@ class TrainingFuel {
     final planned = days.where((d) => d.dayOfWeek == date.weekday && _isTraining(d)).firstOrNull;
 
     // Weekly balance: what the training days add, the rest days give back.
-    final weekBoost = days.where(_isTraining).fold<double>(0, (s, d) => s + (_isHeavy(d) ? _heavyBoost : _trainingBoost));
+    final weekBoost =
+        days.where(_isTraining).fold<double>(0, (s, d) => s + (_isHeavy(d) ? _heavyBoost : _trainingBoost));
     final restDays = 7 - days.where(_isTraining).length;
     final restCut = restDays <= 0 || program == null ? 0.0 : (weekBoost / restDays).clamp(0, _maxRestCut).toDouble();
 

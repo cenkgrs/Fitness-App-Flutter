@@ -31,16 +31,15 @@ class NutritionScreen extends ConsumerWidget {
           children: [
             IconButton(
               icon: const Icon(AppIcons.caretLeft),
-              onPressed: () => ref.read(selectedNutritionDateProvider.notifier).state =
-                  date.subtract(const Duration(days: 1)),
+              onPressed: () =>
+                  ref.read(selectedNutritionDateProvider.notifier).state = date.subtract(const Duration(days: 1)),
             ),
             Text(isToday ? l10n.nutritionToday : DateFormat('d MMM').format(date)),
             IconButton(
               icon: const Icon(AppIcons.caretRight),
               onPressed: isToday
                   ? null
-                  : () => ref.read(selectedNutritionDateProvider.notifier).state =
-                      date.add(const Duration(days: 1)),
+                  : () => ref.read(selectedNutritionDateProvider.notifier).state = date.add(const Duration(days: 1)),
             ),
           ],
         ),
@@ -63,8 +62,7 @@ class NutritionScreen extends ConsumerWidget {
         error: (e, st) => Center(child: Text(l10n.genericError(e.toString()))),
         data: (nutrition) {
           final mealFor = {
-            for (final type in MealType.values)
-              type: nutrition.meals.where((m) => m.type == type).firstOrNull
+            for (final type in MealType.values) type: nutrition.meals.where((m) => m.type == type).firstOrNull
           };
 
           return RefreshIndicator(

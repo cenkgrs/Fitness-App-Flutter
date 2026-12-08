@@ -74,8 +74,7 @@ class SupabaseNutritionRepository implements NutritionRepository {
     final catalogRows = trimmed.isEmpty
         ? await _client.from('foods').select().order('name').limit(30)
         : await _client.from('foods').select().ilike('name', '%$trimmed%').limit(20);
-    final catalog =
-        (catalogRows as List).cast<Map<String, dynamic>>().map(_foodFromRow).toList();
+    final catalog = (catalogRows as List).cast<Map<String, dynamic>>().map(_foodFromRow).toList();
 
     if (trimmed.isEmpty) return catalog;
 
@@ -90,11 +89,8 @@ class SupabaseNutritionRepository implements NutritionRepository {
 
     var cached = external;
     try {
-      final rows = external
-          .map((f) => _foodToRow(f, barcode: f.id, source: 'openfoodfacts'))
-          .toList();
-      final upserted =
-          await _client.from('foods').upsert(rows, onConflict: 'barcode').select();
+      final rows = external.map((f) => _foodToRow(f, barcode: f.id, source: 'openfoodfacts')).toList();
+      final upserted = await _client.from('foods').upsert(rows, onConflict: 'barcode').select();
       cached = (upserted as List).cast<Map<String, dynamic>>().map(_foodFromRow).toList();
     } catch (_) {
       // Caching failed (e.g. offline write) — still show the live OFF
@@ -147,11 +143,7 @@ class SupabaseNutritionRepository implements NutritionRepository {
 
   @override
   Future<List<Meal>> getMealsForDate(String userId, DateTime date) async {
-    final rows = await _client
-        .from('meals')
-        .select()
-        .eq('user_id', userId)
-        .eq('date', _dateOnly(date));
+    final rows = await _client.from('meals').select().eq('user_id', userId).eq('date', _dateOnly(date));
     return (rows as List).cast<Map<String, dynamic>>().map(_mealFromRow).toList();
   }
 
@@ -167,15 +159,12 @@ class SupabaseNutritionRepository implements NutritionRepository {
     if (list.isEmpty) return;
     final meal = _mealFromRow(list.first);
     final updatedEntries = meal.entries.where((e) => e.id != entryId).toList();
-    await _client
-        .from('meals')
-        .update({'entries': updatedEntries.map((e) => e.toJson()).toList()}).eq('id', mealId);
+    await _client.from('meals').update({'entries': updatedEntries.map((e) => e.toJson()).toList()}).eq('id', mealId);
   }
 
   @override
   Future<List<WeightEntry>> getWeightEntries(String userId) async {
-    final rows =
-        await _client.from('weight_entries').select().eq('user_id', userId).order('date');
+    final rows = await _client.from('weight_entries').select().eq('user_id', userId).order('date');
     return (rows as List).cast<Map<String, dynamic>>().map(_weightFromRow).toList();
   }
 
@@ -191,12 +180,7 @@ class SupabaseNutritionRepository implements NutritionRepository {
 
   @override
   Future<int> getWaterIntake(String userId, DateTime date) async {
-    final rows = await _client
-        .from('water_intake')
-        .select()
-        .eq('user_id', userId)
-        .eq('date', _dateOnly(date))
-        .limit(1);
+    final rows = await _client.from('water_intake').select().eq('user_id', userId).eq('date', _dateOnly(date)).limit(1);
     final list = (rows as List).cast<Map<String, dynamic>>();
     if (list.isEmpty) return 0;
     return (list.first['amount_ml'] as num).toInt();

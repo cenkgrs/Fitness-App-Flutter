@@ -52,9 +52,7 @@ class LocalNutritionRepository implements NutritionRepository {
 
   @override
   Future<List<Food>> searchFoods(String query, {String country = ''}) async {
-    final all = _storage.foodsBox.values
-        .map((raw) => Food.fromJson(Map<String, dynamic>.from(raw as Map)))
-        .toList();
+    final all = _storage.foodsBox.values.map((raw) => Food.fromJson(Map<String, dynamic>.from(raw as Map))).toList();
     if (query.trim().isEmpty) return all;
     final lower = query.toLowerCase();
     return all.where((f) => f.name.toLowerCase().contains(lower)).toList();
@@ -93,8 +91,7 @@ class LocalNutritionRepository implements NutritionRepository {
     await _storage.weightBox.put(entry.id, entry.toJson());
   }
 
-  String _waterKey(String userId, DateTime date) =>
-      '$userId:${date.year}-${date.month}-${date.day}';
+  String _waterKey(String userId, DateTime date) => '$userId:${date.year}-${date.month}-${date.day}';
 
   @override
   Future<int> getWaterIntake(String userId, DateTime date) async {

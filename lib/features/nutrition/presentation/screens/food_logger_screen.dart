@@ -57,7 +57,10 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     final lang = Localizations.localeOf(context).languageCode;
     // Bundled dishes come first: they're what people actually eat and what
     // barcode databases miss. With no query, browse the user's own cuisine.
-    final dishes = query.trim().isEmpty ? browseDishes(lang) : searchDishes(query, languageCode: lang);
+    final turkish = prefersTurkishCuisine(country: country, languageCode: lang);
+    final dishes = query.trim().isEmpty
+        ? browseDishes(turkish: turkish)
+        : searchDishes(query, languageCode: lang, turkishFirst: turkish);
     final dishFoods = [for (final d in dishes) d.toFood(lang)];
     if (mounted && dishFoods.isNotEmpty) setState(() => _results = dishFoods);
     List<Food> results = const [];
@@ -417,8 +420,12 @@ class _QuantitySheetState extends State<_QuantitySheet> {
                   textAlign: TextAlign.center,
                   style: AppTypography.displayMd,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(suffixText: 'g', filled: false, border: InputBorder.none,
-                      enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
+                  decoration: const InputDecoration(
+                      suffixText: 'g',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none),
                   onChanged: (v) {
                     final g = double.tryParse(v.replaceAll(',', '.'));
                     if (g != null) setState(() => _grams = g);
