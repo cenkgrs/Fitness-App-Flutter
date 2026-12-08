@@ -103,7 +103,7 @@ class GoalsScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(l10n.goalsDailyCalorieLabel, style: AppTypography.overline),
-                          Text('${nutrition.consumedCalories.round()} / ${goal.dailyCalorieTarget}',
+                          Text('${nutrition.consumedCalories.round()} / ${nutrition.calorieGoal}',
                               style: AppTypography.bodyMd.copyWith(color: AppColors.textPrimary)),
                         ],
                       ),
@@ -122,7 +122,7 @@ class GoalsScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(l10n.goalsProteinLabel, style: AppTypography.overline),
-                          Text('${nutrition.consumedProteinG.round()}g / ${goal.dailyProteinTarget}g',
+                          Text('${nutrition.consumedProteinG.round()}g / ${nutrition.proteinGoal}g',
                               style: AppTypography.bodyMd.copyWith(color: AppColors.textPrimary)),
                         ],
                       ),
@@ -132,7 +132,7 @@ class GoalsScreen extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: goal.dailyProteinTarget == 0
                               ? 0
-                              : (nutrition.consumedProteinG / goal.dailyProteinTarget).clamp(0, 1),
+                              : (nutrition.consumedProteinG / nutrition.proteinGoal).clamp(0, 1),
                           minHeight: 8,
                           backgroundColor: AppColors.surface2,
                           valueColor: const AlwaysStoppedAnimation(AppColors.protein),

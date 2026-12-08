@@ -12,6 +12,8 @@ import '../../../../shared/models/models.dart';
 import '../../../../shared/services/health_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../goals/presentation/controllers/goal_providers.dart';
+import '../../../checkin/presentation/checkin_providers.dart';
+import '../../../nutrition/presentation/widgets/fuel_banner.dart';
 import '../../../nutrition/presentation/controllers/nutrition_providers.dart';
 import '../../../nutrition/presentation/widgets/nutrition_summary_card.dart';
 import '../../../profile/presentation/controllers/profile_providers.dart';
@@ -94,6 +96,28 @@ class HomeScreen extends ConsumerWidget {
               error: (e, st) => const SizedBox.shrink(),
               data: (c) => StreakTrackerCard(consistency: c),
             ),
+            if (ref.watch(checkInDueProvider).valueOrNull == true) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                onTap: () => context.push('/checkin'),
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.clipboardText, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.checkinDueTitle, style: AppTypography.headingSm),
+                          Text(l10n.checkinDueBody, style: AppTypography.bodyMd),
+                        ],
+                      ),
+                    ),
+                    const Icon(AppIcons.caretRight, color: AppColors.textTertiary),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.xl),
             Text(l10n.homeTodaysWorkoutLabel, style: AppTypography.overline),
             const SizedBox(height: AppSpacing.sm),
@@ -149,6 +173,7 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.go('/nutrition'),
               ),
             ),
+            const FuelBanner(),
             const SizedBox(height: AppSpacing.md),
             const _HealthStatsCard(),
             const _WeightGoalCard(),

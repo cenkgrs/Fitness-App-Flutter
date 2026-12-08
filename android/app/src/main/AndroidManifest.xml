@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
     <application
-        android:label="THRIVE+"
+        android:label="GainStack"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

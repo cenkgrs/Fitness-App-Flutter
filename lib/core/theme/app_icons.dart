@@ -65,4 +65,13 @@ class AppIcons {
   static const userFill = IconData(0xe4c2, fontFamily: 'PhosphorFill');
   static const user = IconData(0xe4c2, fontFamily: 'PhosphorRegular');
   static const x = IconData(0xe4f6, fontFamily: 'PhosphorRegular');
+  static const arrowUp = IconData(0xe08e, fontFamily: 'PhosphorRegular');
+  static const arrowDown = IconData(0xe03e, fontFamily: 'PhosphorRegular');
+  static const arrowsClockwise = IconData(0xe094, fontFamily: 'PhosphorRegular');
+  static const bowlFood = IconData(0xeaa4, fontFamily: 'PhosphorRegular');
+  static const calendarCheck = IconData(0xe712, fontFamily: 'PhosphorRegular');
+  static const camera = IconData(0xe10e, fontFamily: 'PhosphorRegular');
+  static const clipboardText = IconData(0xe198, fontFamily: 'PhosphorRegular');
+  static const image = IconData(0xe2ca, fontFamily: 'PhosphorRegular');
+  static const trendDown = IconData(0xe4ac, fontFamily: 'PhosphorRegular');
 }

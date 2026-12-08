@@ -9,6 +9,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/models.dart';
 import '../../../../shared/utils/weight_formatter.dart';
+import '../../../nutrition/presentation/widgets/fuel_banner.dart';
 import '../../../progress/presentation/controllers/progress_providers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../controllers/workout_providers.dart';
@@ -97,6 +98,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                     StatCard(icon: AppIcons.fire, value: '$estCalories', label: l10n.workoutSummaryEstCalories),
                   ],
                 ),
+                const FuelBanner(),
                 if (prSets.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   for (final s in prSets)

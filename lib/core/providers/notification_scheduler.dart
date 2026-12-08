@@ -86,7 +86,7 @@ Future<void> refreshDailyReminders(Ref ref) async {
   }
 }
 
-/// Watched once from RepwiseApp.build() (same pattern as authSyncProvider) —
+/// Watched once from GainStackApp.build() (same pattern as authSyncProvider) —
 /// re-runs refreshDailyReminders whenever the inputs it depends on change,
 /// so reminders stay in sync with real app state without every call site
 /// (completing a workout, saving a meal) having to remember to trigger it.

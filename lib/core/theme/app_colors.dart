@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// THRIVE+ color tokens: warm charcoal surfaces, cream text and a single
+/// GainStack color tokens: warm charcoal surfaces, cream text and a single
 /// terracotta accent. Everything else stays neutral so the accent only
 /// marks what's actionable or in progress.
 class AppColors {

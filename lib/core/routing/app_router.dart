@@ -22,6 +22,7 @@ import '../../features/workouts/presentation/screens/active_workout_screen.dart'
 import '../../features/workouts/presentation/screens/workout_detail_screen.dart';
 import '../../features/workouts/presentation/screens/workout_summary_screen.dart';
 import '../../features/workouts/presentation/screens/workouts_screen.dart';
+import '../../features/checkin/presentation/checkin_screen.dart';
 import '../widgets/splash_screen.dart';
 import 'main_shell.dart';
 
@@ -136,6 +137,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/coach',
         builder: (context, state) => const AiChatScreen(),
+      ),
+      GoRoute(
+        path: '/checkin',
+        builder: (context, state) => const CheckInScreen(),
       ),
       GoRoute(
         path: '/achievements',

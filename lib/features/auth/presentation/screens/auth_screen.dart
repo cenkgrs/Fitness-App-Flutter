@@ -97,7 +97,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.xxl),
-              const _Wordmark(),
+              const Wordmark(),
               const SizedBox(height: AppSpacing.xxl),
               Text(_isSignUp ? l10n.authSignUpTitle : l10n.authSignInTitle,
                   style: AppTypography.headingLg),
@@ -193,28 +193,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Wordmark extends StatelessWidget {
-  const _Wordmark();
-
-  @override
-  Widget build(BuildContext context) {
-    return RichText(
-      text: const TextSpan(
-        style: TextStyle(
-          fontFamily: AppTypography.fontFamily,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.6,
-        ),
-        children: [
-          TextSpan(text: 'THRIVE', style: TextStyle(color: AppColors.textPrimary)),
-          TextSpan(text: '+', style: TextStyle(color: AppColors.primary)),
-        ],
       ),
     );
   }

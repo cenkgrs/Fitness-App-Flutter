@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -14,7 +15,10 @@ import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../subscription/presentation/controllers/subscription_gate.dart';
+import '../../data/turkish_dishes.dart';
 import '../controllers/nutrition_providers.dart';
+import '../portion_labels.dart';
+import '../widgets/meal_review_sheet.dart';
 import 'barcode_scanner_screen.dart';
 import '../../../../core/theme/app_icons.dart';
 
@@ -37,7 +41,8 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
   @override
   void initState() {
     super.initState();
-    _search('');
+    // Needs the locale, which isn't available until after the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _search(''));
   }
 
   /// Debounced: search now hits a live external API (Open Food Facts), not
@@ -49,9 +54,21 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
 
   Future<void> _search(String query) async {
     final country = ref.read(settingsControllerProvider).foodSearchCountry;
-    final results =
-        await ref.read(nutritionRepositoryProvider).searchFoods(query, country: country);
-    if (mounted) setState(() => _results = results);
+    final lang = Localizations.localeOf(context).languageCode;
+    // Home-style dishes come first: they're what people actually eat and
+    // what barcode databases miss. With no query, Turkish users can browse them.
+    final dishes = query.trim().isEmpty
+        ? (lang == 'tr' ? turkishDishes : const <Dish>[])
+        : searchDishes(query);
+    final dishFoods = [for (final d in dishes) d.toFood(lang)];
+    if (mounted && dishFoods.isNotEmpty) setState(() => _results = dishFoods);
+    List<Food> results = const [];
+    try {
+      results = await ref.read(nutritionRepositoryProvider).searchFoods(query, country: country);
+    } catch (_) {
+      // Offline: the bundled dishes above still work.
+    }
+    if (mounted) setState(() => _results = [...dishFoods, ...results]);
   }
 
   @override
@@ -97,6 +114,12 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
       appBar: AppBar(
         title: Text(l10n.foodLoggerTitle(_mealTypeLabel(l10n, _type))),
         actions: [
+          if (ref.watch(aiFoodParserProvider) != null)
+            IconButton(
+              icon: const Icon(AppIcons.camera),
+              tooltip: l10n.photoLogButton,
+              onPressed: _logFromPhoto,
+            ),
           IconButton(
             icon: const Icon(AppIcons.barcode),
             tooltip: l10n.barcodeScannerTitle,
@@ -116,11 +139,85 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
             results: _results,
             onSearch: _onSearchChanged,
             onSelectFood: (food) => _showQuantitySheet(food),
+            onPhoto: ref.watch(aiFoodParserProvider) == null ? null : _logFromPhoto,
           ),
           _QuickAddTab(onSave: _addEntries),
         ],
       ),
     );
+  }
+
+  Future<void> _logFromPhoto() async {
+    final l10n = AppLocalizations.of(context)!;
+    final parser = ref.read(aiFoodParserProvider);
+    if (parser == null) return;
+    if (!await requirePremium(context, ref)) return;
+    if (!mounted) return;
+
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(AppIcons.camera),
+              title: Text(l10n.photoSourceCamera),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(AppIcons.image),
+              title: Text(l10n.photoSourceGallery),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+
+    // Downscaled on device: plenty for recognition, and keeps the upload
+    // (and the Edge Function payload) small.
+    final picked = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 70);
+    if (picked == null || !mounted) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+
+    final locale = Localizations.localeOf(context).languageCode;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(color: AppColors.primary),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.photoAnalyzing, style: AppTypography.bodyLg.copyWith(color: AppColors.textPrimary)),
+          ],
+        ),
+      ),
+    );
+    List<MealEntry> entries;
+    try {
+      entries = await parser.parseMealPhoto(bytes, locale: locale);
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.foodLoggerAiParseFailedSnackbar(e.toString()))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.pop(context); // close loading dialog
+
+    if (entries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.photoNoFood)));
+      return;
+    }
+    final kept = await showMealReviewSheet(context, entries);
+    if (kept != null && kept.isNotEmpty) await _addEntries(kept);
   }
 
   Future<void> _scanBarcode() async {
@@ -171,12 +268,14 @@ class _SearchTab extends StatelessWidget {
   final List<Food> results;
   final ValueChanged<String> onSearch;
   final ValueChanged<Food> onSelectFood;
+  final VoidCallback? onPhoto;
 
   const _SearchTab({
     required this.searchController,
     required this.results,
     required this.onSearch,
     required this.onSelectFood,
+    this.onPhoto,
   });
 
   @override
@@ -195,6 +294,30 @@ class _SearchTab extends StatelessWidget {
             ),
           ),
         ),
+        if (onPhoto != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.md),
+            child: AppCard(
+              onTap: onPhoto,
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Row(
+                children: [
+                  const Icon(AppIcons.camera, color: AppColors.primary),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.photoLogButton, style: AppTypography.headingSm),
+                        Text(l10n.photoLogHint, style: AppTypography.caption),
+                      ],
+                    ),
+                  ),
+                  const Icon(AppIcons.caretRight, color: AppColors.textTertiary),
+                ],
+              ),
+            ),
+          ),
         Expanded(
           child: results.isEmpty
               ? EmptyState(
@@ -240,8 +363,22 @@ class _QuantitySheet extends StatefulWidget {
 }
 
 class _QuantitySheetState extends State<_QuantitySheet> {
-  double _grams = 100;
-  final _gramsController = TextEditingController(text: '100');
+  late final Dish? _dish = dishById(widget.food.id);
+  late Portion? _portion = _dish?.portions.first;
+  double _count = 1;
+  late double _grams = _portion?.grams ?? 100;
+  late final _gramsController = TextEditingController(text: _fmt(_grams));
+
+  static String _fmt(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+
+  void _setPortion(Portion portion, double count) {
+    setState(() {
+      _portion = portion;
+      _count = count;
+      _grams = portion.grams * count;
+      _gramsController.text = _fmt(_grams);
+    });
+  }
 
   @override
   void dispose() {
@@ -293,19 +430,50 @@ class _QuantitySheetState extends State<_QuantitySheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [50, 100, 150, 200].map((g) {
-              return ChoiceChip(
-                label: Text('${g}g'),
-                selected: _grams == g,
-                onSelected: (_) => setState(() {
-                  _grams = g.toDouble();
-                  _gramsController.text = '$g';
-                }),
-              );
-            }).toList(),
-          ),
+          if (_dish != null) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(AppIcons.minus),
+                  onPressed: _portion == null || _count <= 0.5 ? null : () => _setPortion(_portion!, _count - 0.5),
+                ),
+                SizedBox(
+                  width: 56,
+                  child: Text(_fmt(_count), textAlign: TextAlign.center, style: AppTypography.headingMd),
+                ),
+                IconButton(
+                  icon: const Icon(AppIcons.plus),
+                  onPressed: _portion == null ? null : () => _setPortion(_portion!, _count + 0.5),
+                ),
+              ],
+            ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final p in _dish.portions)
+                  ChoiceChip(
+                    label: Text('${portionLabel(l10n, p.unit)} · ${_fmt(p.grams)} g'),
+                    selected: _portion == p && _grams == p.grams * _count,
+                    onSelected: (_) => _setPortion(p, _count),
+                  ),
+              ],
+            ),
+          ] else
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [50, 100, 150, 200].map((g) {
+                return ChoiceChip(
+                  label: Text('${g}g'),
+                  selected: _grams == g,
+                  onSelected: (_) => setState(() {
+                    _grams = g.toDouble();
+                    _gramsController.text = '$g';
+                  }),
+                );
+              }).toList(),
+            ),
           const SizedBox(height: AppSpacing.lg),
           Text(
               l10n.foodLoggerQuantitySummary(calories.round().toString(), protein.round().toString(),
@@ -361,12 +529,14 @@ class _QuickAddTabState extends ConsumerState<_QuickAddTab> {
     final l10n = AppLocalizations.of(context)!;
     final parser = ref.read(aiFoodParserProvider);
     if (parser == null || _aiText.text.trim().isEmpty) return;
+    final locale = Localizations.localeOf(context).languageCode;
     if (!await requirePremium(context, ref)) return;
     setState(() => _aiLoading = true);
     try {
-      final entries = await parser.parseMealText(_aiText.text.trim());
-      if (entries.isEmpty) return;
-      await widget.onSave(entries);
+      final entries = await parser.parseMealText(_aiText.text.trim(), locale: locale);
+      if (entries.isEmpty || !mounted) return;
+      final kept = await showMealReviewSheet(context, entries);
+      if (kept != null && kept.isNotEmpty) await widget.onSave(kept);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -28,4 +28,8 @@ abstract class AIWorkoutCoach {
   /// Suggests nutrition adjustments (e.g. "increase protein by 20g") based
   /// on recent adherence to [DailyNutrition] targets.
   Future<String> generateNutritionSuggestion(List<DailyNutrition> recentDays);
+
+  /// A short coach's read of the weekly check-in [summary] (energy balance,
+  /// training, target change), written in [locale].
+  Future<String> weeklyReview(Map<String, dynamic> summary, {required String goal, required String locale});
 }

@@ -1,4 +1,5 @@
-"NSCameraUsageDescription" = "THRIVE+, yiyecek barkodlarını taramak için kamerayı kullanır.";
-"NSHealthShareUsageDescription" = "THRIVE+, günlük özetinde göstermek için Sağlık'tan adımlarını ve aktif kalorini okur.";
-"NSHealthUpdateUsageDescription" = "THRIVE+ Sağlık'a veri yazmaz. iOS, sağlık verisi okuyan uygulamalardan bu izni ister.";
+"NSCameraUsageDescription" = "GainStack, yiyecek barkodlarını taramak ve öğünlerinin fotoğrafını çekmek için kamerayı kullanır.";
+"NSHealthShareUsageDescription" = "GainStack, günlük özetinde göstermek için Sağlık'tan adımlarını ve aktif kalorini okur.";
+"NSHealthUpdateUsageDescription" = "GainStack Sağlık'a veri yazmaz. iOS, sağlık verisi okuyan uygulamalardan bu izni ister.";
 "NSUserTrackingUsageDescription" = "Sana daha ilgili reklamlar göstermek için kullanılır.";
+"NSPhotoLibraryUsageDescription" = "GainStack, kaydetmek için seçtiğin öğün fotoğrafını kullanır.";

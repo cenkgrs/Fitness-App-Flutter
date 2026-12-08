@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'THRIVE+';
+  String get appTitle => 'GainStack';
 
   @override
   String get settingsScreenTitle => 'Settings';
@@ -931,7 +931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSubscription => 'Subscription';
 
   @override
-  String get paywallTitle => 'THRIVE+ Premium';
+  String get paywallTitle => 'GainStack Premium';
 
   @override
   String get paywallSubtitle => 'No ads, plus the AI coach.';
@@ -1329,4 +1329,255 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallTerms => 'Terms of Use';
+
+  @override
+  String progressionIncreaseWeight(String weight) {
+    return '+$weight today. You hit every rep last time';
+  }
+
+  @override
+  String progressionIncreaseReps(int reps) {
+    return '+$reps reps today. Every set was clean last time';
+  }
+
+  @override
+  String get progressionRepeat =>
+      'Same weight. Hit every target rep to move up';
+
+  @override
+  String progressionDeload(String weight) {
+    return 'Lighter day: $weight. No progress in 3 sessions, build back up';
+  }
+
+  @override
+  String fuelHeavyDay(String workout, int carbs, int kcal) {
+    return '$workout: +$carbs g carbs (+$kcal kcal)';
+  }
+
+  @override
+  String fuelTrainingDay(int carbs, int kcal) {
+    return 'Training day: +$carbs g carbs (+$kcal kcal)';
+  }
+
+  @override
+  String fuelRestDay(int carbs, int kcal) {
+    return 'Rest day: −$carbs g carbs (−$kcal kcal)';
+  }
+
+  @override
+  String get fuelExplainer =>
+      'Today\'s targets follow your training. Your weekly total stays the same.';
+
+  @override
+  String get fuelPostWorkoutTitle => 'After your workout';
+
+  @override
+  String fuelPostWorkoutProtein(int grams) {
+    return '$grams g protein left today. A solid recovery meal gets you there.';
+  }
+
+  @override
+  String get fuelPostWorkoutDone => 'Protein target hit. Recovery is on track.';
+
+  @override
+  String get fuelAddMeal => 'Log a meal';
+
+  @override
+  String get portionServing => 'Serving';
+
+  @override
+  String get portionBowl => 'Bowl';
+
+  @override
+  String get portionLadle => 'Ladle';
+
+  @override
+  String get portionSlice => 'Slice';
+
+  @override
+  String get portionPiece => 'Piece';
+
+  @override
+  String get portionGlass => 'Glass';
+
+  @override
+  String get portionTbsp => 'Tbsp';
+
+  @override
+  String get portionHandful => 'Handful';
+
+  @override
+  String get portionSkewer => 'Skewer';
+
+  @override
+  String get portionWrap => 'Wrap';
+
+  @override
+  String get photoLogButton => 'Snap your plate';
+
+  @override
+  String get photoLogHint => 'AI recognises the dishes and estimates portions.';
+
+  @override
+  String get photoSourceCamera => 'Camera';
+
+  @override
+  String get photoSourceGallery => 'Photo library';
+
+  @override
+  String get photoAnalyzing => 'Reading your plate…';
+
+  @override
+  String get photoNoFood => 'No food found in that photo.';
+
+  @override
+  String get mealReviewTitle => 'Check before adding';
+
+  @override
+  String get mealReviewSubtitle =>
+      'These are AI estimates. Remove anything that\'s wrong.';
+
+  @override
+  String mealReviewAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count items',
+      one: 'Add 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkinTitle => 'Weekly check-in';
+
+  @override
+  String get checkinTraining => 'Training';
+
+  @override
+  String checkinSessions(int done, int target) {
+    return '$done of $target workouts';
+  }
+
+  @override
+  String checkinVolumeChange(String change) {
+    return 'Volume $change vs last week';
+  }
+
+  @override
+  String checkinVolumeTotal(String volume) {
+    return 'Total volume $volume';
+  }
+
+  @override
+  String checkinPrs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new PRs',
+      one: '1 new PR',
+      zero: 'No new PRs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkinEnergy => 'Energy';
+
+  @override
+  String get checkinAvgIntake => 'Average intake';
+
+  @override
+  String get checkinWeightTrend => 'Weight trend';
+
+  @override
+  String checkinPerWeek(String value) {
+    return '$value / week';
+  }
+
+  @override
+  String get checkinMaintenance => 'Estimated maintenance';
+
+  @override
+  String checkinNeedMoreData(int days) {
+    return 'To estimate your real calorie needs, log food on at least 7 days and weigh in twice, a week apart. Days logged so far: $days.';
+  }
+
+  @override
+  String get checkinTarget => 'Your target';
+
+  @override
+  String checkinSuggest(int from, int to) {
+    return '$from → $to kcal a day';
+  }
+
+  @override
+  String checkinSuggestCarbs(int from, int to) {
+    return 'Carbs $from → $to g. Protein and fat stay the same.';
+  }
+
+  @override
+  String get checkinOnTrack =>
+      'You\'re on pace for your goal. Keep the current targets.';
+
+  @override
+  String get checkinApply => 'Update my targets';
+
+  @override
+  String get checkinKeep => 'Keep current targets';
+
+  @override
+  String get checkinApplied => 'Targets updated.';
+
+  @override
+  String get checkinCoachButton => 'Get the coach\'s take';
+
+  @override
+  String get checkinCoachTitle => 'Coach';
+
+  @override
+  String get checkinDueTitle => 'Your weekly check-in is ready';
+
+  @override
+  String get checkinDueBody =>
+      'See how the week went and fine-tune your targets.';
+
+  @override
+  String get checkinDone => 'Done';
+
+  @override
+  String get liveRestTitle => 'Rest';
+
+  @override
+  String liveNext(String what) {
+    return 'Next: $what';
+  }
+
+  @override
+  String get livePaused => 'Paused';
+
+  @override
+  String liveSetTarget(int set, String weight, int reps) {
+    return 'Set $set · $weight × $reps';
+  }
+
+  @override
+  String liveSetReps(int set, int reps) {
+    return 'Set $set · $reps reps';
+  }
+
+  @override
+  String get restOverTitle => 'Rest\'s over';
+
+  @override
+  String get widgetKcalLeft => 'kcal left';
+
+  @override
+  String get widgetProtein => 'Protein';
+
+  @override
+  String get widgetStreak => 'day streak';
+
+  @override
+  String get widgetRestDay => 'Rest day';
 }

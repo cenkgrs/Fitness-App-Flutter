@@ -20,6 +20,15 @@ class WorkoutDay extends Equatable {
     required this.estimatedDuration,
   });
 
+  WorkoutDay copyWith({List<Exercise>? exercises}) => WorkoutDay(
+        id: id,
+        name: name,
+        dayOfWeek: dayOfWeek,
+        exercises: exercises ?? this.exercises,
+        isRestDay: isRestDay,
+        estimatedDuration: estimatedDuration,
+      );
+
   int get totalSets => exercises.fold(0, (sum, e) => sum + e.sets.length);
 
   double get estimatedVolumeKg => exercises.fold(

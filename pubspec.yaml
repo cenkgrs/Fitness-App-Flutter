@@ -1,7 +1,7 @@
 name: repwise
 description: Repwise — personalized fitness, workout, nutrition and progress tracking.
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -63,6 +63,8 @@ dependencies:
   intl: ^0.20.3
   equatable: ^2.0.5
   app_tracking_transparency: ^2.0.6
+  image_picker: ^1.2.4
+  home_widget: ^0.10.0
 
 dev_dependencies:
   flutter_test:

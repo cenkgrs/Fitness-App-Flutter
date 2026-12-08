@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "THRIVE+",
+  "appTitle": "GainStack",
   "settingsScreenTitle": "Settings",
   "authSignUpTitle": "Create account",
   "authSignInTitle": "Welcome back",
@@ -522,7 +522,7 @@
   "muscleGroupCardio": "Cardio",
   "muscleGroupFullBody": "Full body",
   "settingsSubscription": "Subscription",
-  "paywallTitle": "THRIVE+ Premium",
+  "paywallTitle": "GainStack Premium",
   "paywallSubtitle": "No ads, plus the AI coach.",
   "paywallFeatureNoAds": "No ads",
   "paywallFeatureAiWorkouts": "AI-built workout programs",
@@ -727,5 +727,233 @@
   "aiChatSuggestion2": "What should I eat before training?",
   "aiChatSuggestion3": "My bench press has stalled. What should I change?",
   "paywallAutoRenewNote": "Renews automatically until cancelled. You can cancel anytime in your App Store or Google Play settings.",
-  "paywallTerms": "Terms of Use"
+  "paywallTerms": "Terms of Use",
+  "progressionIncreaseWeight": "+{weight} today. You hit every rep last time",
+  "@progressionIncreaseWeight": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "progressionIncreaseReps": "+{reps} reps today. Every set was clean last time",
+  "@progressionIncreaseReps": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "progressionRepeat": "Same weight. Hit every target rep to move up",
+  "progressionDeload": "Lighter day: {weight}. No progress in 3 sessions, build back up",
+  "@progressionDeload": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelHeavyDay": "{workout}: +{carbs} g carbs (+{kcal} kcal)",
+  "@fuelHeavyDay": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      },
+      "carbs": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelTrainingDay": "Training day: +{carbs} g carbs (+{kcal} kcal)",
+  "@fuelTrainingDay": {
+    "placeholders": {
+      "carbs": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelRestDay": "Rest day: −{carbs} g carbs (−{kcal} kcal)",
+  "@fuelRestDay": {
+    "placeholders": {
+      "carbs": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelExplainer": "Today's targets follow your training. Your weekly total stays the same.",
+  "fuelPostWorkoutTitle": "After your workout",
+  "fuelPostWorkoutProtein": "{grams} g protein left today. A solid recovery meal gets you there.",
+  "@fuelPostWorkoutProtein": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelPostWorkoutDone": "Protein target hit. Recovery is on track.",
+  "fuelAddMeal": "Log a meal",
+  "portionServing": "Serving",
+  "portionBowl": "Bowl",
+  "portionLadle": "Ladle",
+  "portionSlice": "Slice",
+  "portionPiece": "Piece",
+  "portionGlass": "Glass",
+  "portionTbsp": "Tbsp",
+  "portionHandful": "Handful",
+  "portionSkewer": "Skewer",
+  "portionWrap": "Wrap",
+  "photoLogButton": "Snap your plate",
+  "photoLogHint": "AI recognises the dishes and estimates portions.",
+  "photoSourceCamera": "Camera",
+  "photoSourceGallery": "Photo library",
+  "photoAnalyzing": "Reading your plate…",
+  "photoNoFood": "No food found in that photo.",
+  "mealReviewTitle": "Check before adding",
+  "mealReviewSubtitle": "These are AI estimates. Remove anything that's wrong.",
+  "mealReviewAdd": "{count, plural, =1{Add 1 item} other{Add {count} items}}",
+  "@mealReviewAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinTitle": "Weekly check-in",
+  "checkinTraining": "Training",
+  "checkinSessions": "{done} of {target} workouts",
+  "@checkinSessions": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinVolumeChange": "Volume {change} vs last week",
+  "@checkinVolumeChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinVolumeTotal": "Total volume {volume}",
+  "@checkinVolumeTotal": {
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinPrs": "{count, plural, =0{No new PRs} =1{1 new PR} other{{count} new PRs}}",
+  "@checkinPrs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinEnergy": "Energy",
+  "checkinAvgIntake": "Average intake",
+  "checkinWeightTrend": "Weight trend",
+  "checkinPerWeek": "{value} / week",
+  "@checkinPerWeek": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinMaintenance": "Estimated maintenance",
+  "checkinNeedMoreData": "To estimate your real calorie needs, log food on at least 7 days and weigh in twice, a week apart. Days logged so far: {days}.",
+  "@checkinNeedMoreData": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinTarget": "Your target",
+  "checkinSuggest": "{from} → {to} kcal a day",
+  "@checkinSuggest": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinSuggestCarbs": "Carbs {from} → {to} g. Protein and fat stay the same.",
+  "@checkinSuggestCarbs": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinOnTrack": "You're on pace for your goal. Keep the current targets.",
+  "checkinApply": "Update my targets",
+  "checkinKeep": "Keep current targets",
+  "checkinApplied": "Targets updated.",
+  "checkinCoachButton": "Get the coach's take",
+  "checkinCoachTitle": "Coach",
+  "checkinDueTitle": "Your weekly check-in is ready",
+  "checkinDueBody": "See how the week went and fine-tune your targets.",
+  "checkinDone": "Done",
+  "liveRestTitle": "Rest",
+  "liveNext": "Next: {what}",
+  "@liveNext": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "livePaused": "Paused",
+  "liveSetTarget": "Set {set} · {weight} × {reps}",
+  "@liveSetTarget": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSetReps": "Set {set} · {reps} reps",
+  "@liveSetReps": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "restOverTitle": "Rest's over",
+  "widgetKcalLeft": "kcal left",
+  "widgetProtein": "Protein",
+  "widgetStreak": "day streak",
+  "widgetRestDay": "Rest day"
 }

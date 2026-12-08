@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>THRIVE+</string>
+	<string>GainStack</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
 		<string>fr</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>THRIVE+</string>
+	<string>GainStack</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -49,12 +49,16 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>THRIVE+ uses the camera to scan food barcodes.</string>
+	<string>GainStack uses the camera to scan food barcodes and photograph your meals.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>GainStack uses your photos when you choose a meal picture to log.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>THRIVE+ reads your steps and active calories from Health to show them in your daily summary.</string>
+	<string>GainStack reads your steps and active calories from Health to show them in your daily summary.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>THRIVE+ does not write to Health. iOS requires this permission for apps that read health data.</string>
+	<string>GainStack does not write to Health. iOS requires this permission for apps that read health data.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Used to show you ads that are more relevant to you.</string>
 	<key>SKAdNetworkItems</key>

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// THRIVE+ typography scale, set in Manrope (bundled under assets/fonts).
+/// GainStack typography scale, set in Manrope (bundled under assets/fonts).
 /// `displayLg`/`displayMd` are reserved for numeric values that must be
 /// legible from a distance (active workout, rest timer), so they — and the
 /// headings that usually carry numbers — use tabular figures to keep digits

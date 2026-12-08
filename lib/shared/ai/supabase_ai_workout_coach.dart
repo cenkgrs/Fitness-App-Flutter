@@ -114,4 +114,10 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
     });
     return result['text'] as String;
   }
+
+  @override
+  Future<String> weeklyReview(Map<String, dynamic> summary, {required String goal, required String locale}) async {
+    final result = await _invoke('weekly_review', {'summary': summary, 'goal': goal, 'locale': locale});
+    return result['text'] as String;
+  }
 }

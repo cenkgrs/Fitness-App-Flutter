@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'wordmark.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,20 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            RichText(
-              text: const TextSpan(
-                style: TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                ),
-                children: [
-                  TextSpan(text: 'THRIVE', style: TextStyle(color: AppColors.textPrimary)),
-                  TextSpan(text: '+', style: TextStyle(color: AppColors.primary)),
-                ],
-              ),
-            ),
+            const Wordmark(size: 34),
             const SizedBox(height: 8),
             Text(AppLocalizations.of(context)!.splashTagline,
                 style: AppTypography.bodyMd.copyWith(color: AppColors.textTertiary)),

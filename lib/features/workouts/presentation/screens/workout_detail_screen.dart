@@ -31,8 +31,10 @@ class WorkoutDetailScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
         error: (e, st) => Center(child: Text(l10n.genericError(e.toString()))),
         data: (program) {
-          final day = program?.days.firstWhere((d) => d.id == dayId, orElse: () => program.days.first);
-          if (day == null) return Center(child: Text(l10n.workoutDetailNotFound));
+          final programDay = program?.days.firstWhere((d) => d.id == dayId, orElse: () => program.days.first);
+          if (programDay == null) return Center(child: Text(l10n.workoutDetailNotFound));
+          // Show today's progressed targets once they're computed.
+          final day = ref.watch(progressionPlanProvider(dayId)).valueOrNull?.day ?? programDay;
 
           final sessions = sessionsAsync.valueOrNull ?? [];
           final restSeconds = ref.watch(settingsControllerProvider).defaultRestTime.inSeconds;

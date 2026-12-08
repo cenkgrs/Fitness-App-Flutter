@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/revenuecat_config.dart';
 import 'core/config/supabase_config.dart';
+import 'core/providers/home_widget_sync.dart';
 import 'core/providers/notification_scheduler.dart';
 import 'core/providers/remote_sync.dart';
 import 'core/routing/app_router.dart';
@@ -68,7 +69,7 @@ Future<void> main() async {
       );
     }
   }
-  runApp(const ProviderScope(child: RepwiseApp()));
+  runApp(const ProviderScope(child: GainStackApp()));
   // Consent prompts need a visible, active app, so they run once the first
   // frame is up rather than during startup.
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,20 +77,21 @@ Future<void> main() async {
   });
 }
 
-class RepwiseApp extends ConsumerWidget {
-  const RepwiseApp({super.key});
+class GainStackApp extends ConsumerWidget {
+  const GainStackApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(authSyncProvider);
     ref.watch(notificationSchedulerProvider);
+    ref.watch(homeWidgetSyncProvider);
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
     final languageCode = settings.languageCode;
     HapticsHelper.enabled = settings.hapticsEnabled;
 
     return MaterialApp.router(
-      title: 'THRIVE+',
+      title: 'GainStack',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,

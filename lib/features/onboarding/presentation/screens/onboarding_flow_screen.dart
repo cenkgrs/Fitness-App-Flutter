@@ -250,20 +250,7 @@ class _WelcomeStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Spacer(flex: 3),
-        RichText(
-          text: const TextSpan(
-            style: TextStyle(
-              fontFamily: AppTypography.fontFamily,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
-            children: [
-              TextSpan(text: 'THRIVE', style: TextStyle(color: AppColors.textPrimary)),
-              TextSpan(text: '+', style: TextStyle(color: AppColors.primary)),
-            ],
-          ),
-        ),
+        const Wordmark(size: 20),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.onboardingWelcomeHeadline, style: AppTypography.displayMd),
         const SizedBox(height: AppSpacing.md),

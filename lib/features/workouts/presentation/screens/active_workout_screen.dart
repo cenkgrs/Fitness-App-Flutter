@@ -17,7 +17,9 @@ import '../../../../shared/utils/weight_formatter.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/workout_runner_logic.dart';
 import '../../domain/workout_runner_state.dart';
+import '../../domain/progression_planner.dart';
 import '../controllers/workout_providers.dart';
+import '../widgets/progression_badge.dart';
 import '../controllers/workout_runner_controller.dart';
 import '../workout_names.dart';
 
@@ -28,18 +30,17 @@ class ActiveWorkoutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final programAsync = ref.watch(activeProgramProvider);
+    final planAsync = ref.watch(progressionPlanProvider(dayId));
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: programAsync.when(
+      body: planAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
         error: (e, st) => Center(child: Text(l10n.genericError(e.toString()))),
-        data: (program) {
-          final day = program?.days.firstWhere((d) => d.id == dayId, orElse: () => program.days.first);
-          if (day == null || day.exercises.isEmpty) {
+        data: (plan) {
+          if (plan == null || plan.day.exercises.isEmpty) {
             return Center(child: Text(l10n.activeWorkoutNoExercises));
           }
-          return _RunnerView(day: day);
+          return _RunnerView(day: plan.day, hints: plan.hints);
         },
       ),
     );
@@ -53,7 +54,8 @@ String _formatNumber(double v) => v == v.roundToDouble() ? v.round().toString() 
 
 class _RunnerView extends ConsumerWidget {
   final WorkoutDay day;
-  const _RunnerView({required this.day});
+  final Map<String, ProgressionHint> hints;
+  const _RunnerView({required this.day, required this.hints});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -166,6 +168,11 @@ class _RunnerView extends ConsumerWidget {
                               style: AppTypography.caption,
                             ),
                           ],
+                          if (hints[exercise.id] case final hint?)
+                            if (hint.kind != ProgressionKind.firstTime) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              ProgressionBadge(hint: hint, formatter: formatter),
+                            ],
                         ],
                       ),
                     ),

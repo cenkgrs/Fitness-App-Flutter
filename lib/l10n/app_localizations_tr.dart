@@ -9,7 +9,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'THRIVE+';
+  String get appTitle => 'GainStack';
 
   @override
   String get settingsScreenTitle => 'Ayarlar';
@@ -931,7 +931,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSubscription => 'Abonelik';
 
   @override
-  String get paywallTitle => 'THRIVE+ Premium';
+  String get paywallTitle => 'GainStack Premium';
 
   @override
   String get paywallSubtitle => 'Reklamsız kullanım ve AI koç.';
@@ -1322,4 +1322,257 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallTerms => 'Kullanım Koşulları';
+
+  @override
+  String progressionIncreaseWeight(String weight) {
+    return 'Bugün +$weight. Geçen sefer tüm tekrarları tamamladın';
+  }
+
+  @override
+  String progressionIncreaseReps(int reps) {
+    return 'Bugün +$reps tekrar. Geçen sefer tüm setler tamamdı';
+  }
+
+  @override
+  String get progressionRepeat =>
+      'Aynı ağırlık. Tüm hedef tekrarları yaparsan artacak';
+
+  @override
+  String progressionDeload(String weight) {
+    return 'Hafif gün: $weight. 3 seanstır ilerleme yok, yeniden yükselt';
+  }
+
+  @override
+  String fuelHeavyDay(String workout, int carbs, int kcal) {
+    return '$workout: +$carbs g karbonhidrat (+$kcal kcal)';
+  }
+
+  @override
+  String fuelTrainingDay(int carbs, int kcal) {
+    return 'Antrenman günü: +$carbs g karbonhidrat (+$kcal kcal)';
+  }
+
+  @override
+  String fuelRestDay(int carbs, int kcal) {
+    return 'Dinlenme günü: −$carbs g karbonhidrat (−$kcal kcal)';
+  }
+
+  @override
+  String get fuelExplainer =>
+      'Bugünkü hedeflerin antrenmanına göre ayarlandı. Haftalık toplam değişmez.';
+
+  @override
+  String get fuelPostWorkoutTitle => 'Antrenman sonrası';
+
+  @override
+  String fuelPostWorkoutProtein(int grams) {
+    return 'Bugün $grams g protein daha lazım. İyi bir toparlanma öğünüyle tamamla.';
+  }
+
+  @override
+  String get fuelPostWorkoutDone =>
+      'Protein hedefin tamam. Toparlanma yolunda.';
+
+  @override
+  String get fuelAddMeal => 'Öğün ekle';
+
+  @override
+  String get portionServing => 'Porsiyon';
+
+  @override
+  String get portionBowl => 'Kase';
+
+  @override
+  String get portionLadle => 'Kepçe';
+
+  @override
+  String get portionSlice => 'Dilim';
+
+  @override
+  String get portionPiece => 'Adet';
+
+  @override
+  String get portionGlass => 'Bardak';
+
+  @override
+  String get portionTbsp => 'Yemek kaşığı';
+
+  @override
+  String get portionHandful => 'Avuç';
+
+  @override
+  String get portionSkewer => 'Şiş';
+
+  @override
+  String get portionWrap => 'Dürüm';
+
+  @override
+  String get photoLogButton => 'Tabağın fotoğrafını çek';
+
+  @override
+  String get photoLogHint =>
+      'Yapay zekâ yemekleri tanır, porsiyonları tahmin eder.';
+
+  @override
+  String get photoSourceCamera => 'Kamera';
+
+  @override
+  String get photoSourceGallery => 'Galeri';
+
+  @override
+  String get photoAnalyzing => 'Tabağın inceleniyor…';
+
+  @override
+  String get photoNoFood => 'Fotoğrafta yemek bulunamadı.';
+
+  @override
+  String get mealReviewTitle => 'Eklemeden önce kontrol et';
+
+  @override
+  String get mealReviewSubtitle =>
+      'Bunlar yapay zekâ tahmini. Yanlış olanı kaldır.';
+
+  @override
+  String mealReviewAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğeyi ekle',
+      one: '1 öğeyi ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkinTitle => 'Haftalık değerlendirme';
+
+  @override
+  String get checkinTraining => 'Antrenman';
+
+  @override
+  String checkinSessions(int done, int target) {
+    return '$target antrenmandan $done tanesi';
+  }
+
+  @override
+  String checkinVolumeChange(String change) {
+    return 'Hacim geçen haftaya göre $change';
+  }
+
+  @override
+  String checkinVolumeTotal(String volume) {
+    return 'Toplam hacim $volume';
+  }
+
+  @override
+  String checkinPrs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yeni rekor',
+      one: '1 yeni rekor',
+      zero: 'Yeni rekor yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkinEnergy => 'Enerji';
+
+  @override
+  String get checkinAvgIntake => 'Ortalama alım';
+
+  @override
+  String get checkinWeightTrend => 'Kilo trendi';
+
+  @override
+  String checkinPerWeek(String value) {
+    return 'haftada $value';
+  }
+
+  @override
+  String get checkinMaintenance => 'Tahmini koruma kalorisi';
+
+  @override
+  String checkinNeedMoreData(int days) {
+    return 'Gerçek kalori ihtiyacını hesaplamak için en az 7 gün yemek kaydı ve bir hafta arayla iki tartı gerekiyor. Şu ana kadar kayıtlı gün: $days.';
+  }
+
+  @override
+  String get checkinTarget => 'Hedefin';
+
+  @override
+  String checkinSuggest(int from, int to) {
+    return 'Günlük $from → $to kcal';
+  }
+
+  @override
+  String checkinSuggestCarbs(int from, int to) {
+    return 'Karbonhidrat $from → $to g. Protein ve yağ aynı kalıyor.';
+  }
+
+  @override
+  String get checkinOnTrack =>
+      'Hedefine uygun ilerliyorsun. Mevcut hedeflerle devam.';
+
+  @override
+  String get checkinApply => 'Hedeflerimi güncelle';
+
+  @override
+  String get checkinKeep => 'Mevcut hedeflerde kal';
+
+  @override
+  String get checkinApplied => 'Hedeflerin güncellendi.';
+
+  @override
+  String get checkinCoachButton => 'Koçun yorumunu al';
+
+  @override
+  String get checkinCoachTitle => 'Koç';
+
+  @override
+  String get checkinDueTitle => 'Haftalık değerlendirmen hazır';
+
+  @override
+  String get checkinDueBody =>
+      'Haftanın nasıl geçtiğini gör, hedeflerine ince ayar yap.';
+
+  @override
+  String get checkinDone => 'Tamam';
+
+  @override
+  String get liveRestTitle => 'Dinlenme';
+
+  @override
+  String liveNext(String what) {
+    return 'Sıradaki: $what';
+  }
+
+  @override
+  String get livePaused => 'Duraklatıldı';
+
+  @override
+  String liveSetTarget(int set, String weight, int reps) {
+    return 'Set $set · $weight × $reps';
+  }
+
+  @override
+  String liveSetReps(int set, int reps) {
+    return 'Set $set · $reps tekrar';
+  }
+
+  @override
+  String get restOverTitle => 'Dinlenme bitti';
+
+  @override
+  String get widgetKcalLeft => 'kcal kaldı';
+
+  @override
+  String get widgetProtein => 'Protein';
+
+  @override
+  String get widgetStreak => 'gün seri';
+
+  @override
+  String get widgetRestDay => 'Dinlenme günü';
 }

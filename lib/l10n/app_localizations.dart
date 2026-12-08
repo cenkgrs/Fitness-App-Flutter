@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'THRIVE+'**
+  /// **'GainStack'**
   String get appTitle;
 
   /// No description provided for @settingsScreenTitle.
@@ -1802,7 +1802,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallTitle.
   ///
   /// In en, this message translates to:
-  /// **'THRIVE+ Premium'**
+  /// **'GainStack Premium'**
   String get paywallTitle;
 
   /// No description provided for @paywallSubtitle.
@@ -2500,6 +2500,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms of Use'**
   String get paywallTerms;
+
+  /// No description provided for @progressionIncreaseWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'+{weight} today. You hit every rep last time'**
+  String progressionIncreaseWeight(String weight);
+
+  /// No description provided for @progressionIncreaseReps.
+  ///
+  /// In en, this message translates to:
+  /// **'+{reps} reps today. Every set was clean last time'**
+  String progressionIncreaseReps(int reps);
+
+  /// No description provided for @progressionRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Same weight. Hit every target rep to move up'**
+  String get progressionRepeat;
+
+  /// No description provided for @progressionDeload.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter day: {weight}. No progress in 3 sessions, build back up'**
+  String progressionDeload(String weight);
+
+  /// No description provided for @fuelHeavyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{workout}: +{carbs} g carbs (+{kcal} kcal)'**
+  String fuelHeavyDay(String workout, int carbs, int kcal);
+
+  /// No description provided for @fuelTrainingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Training day: +{carbs} g carbs (+{kcal} kcal)'**
+  String fuelTrainingDay(int carbs, int kcal);
+
+  /// No description provided for @fuelRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day: −{carbs} g carbs (−{kcal} kcal)'**
+  String fuelRestDay(int carbs, int kcal);
+
+  /// No description provided for @fuelExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s targets follow your training. Your weekly total stays the same.'**
+  String get fuelExplainer;
+
+  /// No description provided for @fuelPostWorkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After your workout'**
+  String get fuelPostWorkoutTitle;
+
+  /// No description provided for @fuelPostWorkoutProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g protein left today. A solid recovery meal gets you there.'**
+  String fuelPostWorkoutProtein(int grams);
+
+  /// No description provided for @fuelPostWorkoutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein target hit. Recovery is on track.'**
+  String get fuelPostWorkoutDone;
+
+  /// No description provided for @fuelAddMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal'**
+  String get fuelAddMeal;
+
+  /// No description provided for @portionServing.
+  ///
+  /// In en, this message translates to:
+  /// **'Serving'**
+  String get portionServing;
+
+  /// No description provided for @portionBowl.
+  ///
+  /// In en, this message translates to:
+  /// **'Bowl'**
+  String get portionBowl;
+
+  /// No description provided for @portionLadle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladle'**
+  String get portionLadle;
+
+  /// No description provided for @portionSlice.
+  ///
+  /// In en, this message translates to:
+  /// **'Slice'**
+  String get portionSlice;
+
+  /// No description provided for @portionPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece'**
+  String get portionPiece;
+
+  /// No description provided for @portionGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get portionGlass;
+
+  /// No description provided for @portionTbsp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tbsp'**
+  String get portionTbsp;
+
+  /// No description provided for @portionHandful.
+  ///
+  /// In en, this message translates to:
+  /// **'Handful'**
+  String get portionHandful;
+
+  /// No description provided for @portionSkewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Skewer'**
+  String get portionSkewer;
+
+  /// No description provided for @portionWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get portionWrap;
+
+  /// No description provided for @photoLogButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap your plate'**
+  String get photoLogButton;
+
+  /// No description provided for @photoLogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI recognises the dishes and estimates portions.'**
+  String get photoLogHint;
+
+  /// No description provided for @photoSourceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get photoSourceCamera;
+
+  /// No description provided for @photoSourceGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library'**
+  String get photoSourceGallery;
+
+  /// No description provided for @photoAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your plate…'**
+  String get photoAnalyzing;
+
+  /// No description provided for @photoNoFood.
+  ///
+  /// In en, this message translates to:
+  /// **'No food found in that photo.'**
+  String get photoNoFood;
+
+  /// No description provided for @mealReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check before adding'**
+  String get mealReviewTitle;
+
+  /// No description provided for @mealReviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These are AI estimates. Remove anything that\'s wrong.'**
+  String get mealReviewSubtitle;
+
+  /// No description provided for @mealReviewAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
+  String mealReviewAdd(int count);
+
+  /// No description provided for @checkinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get checkinTitle;
+
+  /// No description provided for @checkinTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get checkinTraining;
+
+  /// No description provided for @checkinSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} workouts'**
+  String checkinSessions(int done, int target);
+
+  /// No description provided for @checkinVolumeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume {change} vs last week'**
+  String checkinVolumeChange(String change);
+
+  /// No description provided for @checkinVolumeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total volume {volume}'**
+  String checkinVolumeTotal(String volume);
+
+  /// No description provided for @checkinPrs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new PRs} =1{1 new PR} other{{count} new PRs}}'**
+  String checkinPrs(int count);
+
+  /// No description provided for @checkinEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get checkinEnergy;
+
+  /// No description provided for @checkinAvgIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Average intake'**
+  String get checkinAvgIntake;
+
+  /// No description provided for @checkinWeightTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight trend'**
+  String get checkinWeightTrend;
+
+  /// No description provided for @checkinPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} / week'**
+  String checkinPerWeek(String value);
+
+  /// No description provided for @checkinMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated maintenance'**
+  String get checkinMaintenance;
+
+  /// No description provided for @checkinNeedMoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'To estimate your real calorie needs, log food on at least 7 days and weigh in twice, a week apart. Days logged so far: {days}.'**
+  String checkinNeedMoreData(int days);
+
+  /// No description provided for @checkinTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Your target'**
+  String get checkinTarget;
+
+  /// No description provided for @checkinSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to} kcal a day'**
+  String checkinSuggest(int from, int to);
+
+  /// No description provided for @checkinSuggestCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs {from} → {to} g. Protein and fat stay the same.'**
+  String checkinSuggestCarbs(int from, int to);
+
+  /// No description provided for @checkinOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on pace for your goal. Keep the current targets.'**
+  String get checkinOnTrack;
+
+  /// No description provided for @checkinApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Update my targets'**
+  String get checkinApply;
+
+  /// No description provided for @checkinKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current targets'**
+  String get checkinKeep;
+
+  /// No description provided for @checkinApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets updated.'**
+  String get checkinApplied;
+
+  /// No description provided for @checkinCoachButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the coach\'s take'**
+  String get checkinCoachButton;
+
+  /// No description provided for @checkinCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get checkinCoachTitle;
+
+  /// No description provided for @checkinDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly check-in is ready'**
+  String get checkinDueTitle;
+
+  /// No description provided for @checkinDueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See how the week went and fine-tune your targets.'**
+  String get checkinDueBody;
+
+  /// No description provided for @checkinDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get checkinDone;
+
+  /// No description provided for @liveRestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get liveRestTitle;
+
+  /// No description provided for @liveNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {what}'**
+  String liveNext(String what);
+
+  /// No description provided for @livePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get livePaused;
+
+  /// No description provided for @liveSetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {set} · {weight} × {reps}'**
+  String liveSetTarget(int set, String weight, int reps);
+
+  /// No description provided for @liveSetReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {set} · {reps} reps'**
+  String liveSetReps(int set, int reps);
+
+  /// No description provided for @restOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest\'s over'**
+  String get restOverTitle;
+
+  /// No description provided for @widgetKcalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal left'**
+  String get widgetKcalLeft;
+
+  /// No description provided for @widgetProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get widgetProtein;
+
+  /// No description provided for @widgetStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'day streak'**
+  String get widgetStreak;
+
+  /// No description provided for @widgetRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get widgetRestDay;
 }
 
 class _AppLocalizationsDelegate

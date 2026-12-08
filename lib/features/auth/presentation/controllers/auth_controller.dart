@@ -33,7 +33,7 @@ final passwordRecoveryProvider = StreamProvider<bool>((ref) {
 /// authenticated user changes — covers every sign-in path uniformly,
 /// including the OAuth redirect flow (which completes asynchronously via
 /// [authStateProvider], not through a method return value this controller
-/// can hook directly). Watched once from `RepwiseApp.build()` to stay alive
+/// can hook directly). Watched once from `GainStackApp.build()` to stay alive
 /// for the app's lifetime; `main.dart` separately awaits the same sync
 /// before `runApp` for an already-persisted session, so a returning user
 /// never sees a one-frame flash of empty/default data.

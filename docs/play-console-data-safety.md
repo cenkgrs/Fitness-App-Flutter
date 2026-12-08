@@ -1,4 +1,4 @@
-# Play Console — Data Safety Form Answers (THRIVE+)
+# Play Console — Data Safety Form Answers (GainStack)
 
 Use this as the answer key while filling in Play Console → App content → Data safety.
 

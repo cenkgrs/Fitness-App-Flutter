@@ -11,7 +11,7 @@ class OpenFoodFactsClient {
 
   // Open Food Facts asks API consumers to identify themselves so they can
   // reach out about abuse: https://openfoodfacts.github.io/openfoodfacts-server/api/#requests
-  static const _userAgent = 'Repwise - Flutter - Version 0.1.0 - cenk.gurses@argevim.com.tr';
+  static const _userAgent = 'GainStack - Flutter - Version 1.0.0 - https://cenkgrs.github.io/Fitness-App-Flutter';
 
   /// [country] is an Open Food Facts country tag (e.g. 'Turkey', 'Germany')
   /// — user-selected in Settings. Empty means no filter: search spans the

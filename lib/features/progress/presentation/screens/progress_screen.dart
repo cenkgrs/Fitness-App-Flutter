@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -60,6 +61,13 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.progressScreenTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(AppIcons.clipboardText),
+            tooltip: l10n.checkinTitle,
+            onPressed: () => context.push('/checkin'),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

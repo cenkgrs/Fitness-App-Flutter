@@ -8,6 +8,7 @@ class NotificationIds {
   static const workoutReminder = 1001;
   static const lunchReminder = 1002;
   static const dinnerReminder = 1003;
+  static const restOver = 1004;
 }
 
 /// Thin wrapper around flutter_local_notifications. Reminders are scheduled
@@ -40,12 +41,24 @@ class NotificationService {
     tz_data.initializeTimeZones();
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
+    // Permission is asked separately (requestPermission), not at init.
+    const darwinInit = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+    const initSettings = InitializationSettings(android: androidInit, iOS: darwinInit);
     await _guarded(() => _plugin.initialize(initSettings));
     _initialized = true;
   }
 
   static Future<bool> requestPermission() async {
+    await init();
+    final iosImpl = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    if (iosImpl != null) {
+      final granted = await _guarded(() => iosImpl.requestPermissions(alert: true, badge: true, sound: true));
+      return granted ?? false;
+    }
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (androidImpl == null) return true;
@@ -88,6 +101,35 @@ class NotificationService {
               importance: Importance.defaultImportance,
               priority: Priority.defaultPriority,
             ),
+            iOS: DarwinNotificationDetails(),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        ));
+  }
+
+  /// One-shot at an exact moment (e.g. when a rest period ends while the
+  /// app is in the background).
+  static Future<void> scheduleAt({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+  }) async {
+    await init();
+    await _guarded(() => _plugin.zonedSchedule(
+          id,
+          title,
+          body,
+          tz.TZDateTime.from(at.toUtc(), tz.UTC),
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'rest_timer',
+              'Rest timer',
+              importance: Importance.high,
+              priority: Priority.high,
+            ),
+            iOS: DarwinNotificationDetails(presentSound: true),
           ),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,

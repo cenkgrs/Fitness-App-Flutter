@@ -38,7 +38,7 @@ void main() {
 
   testWidgets('App boots through the splash screen into auth (login comes before onboarding)',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RepwiseApp()));
+    await tester.pumpWidget(const ProviderScope(child: GainStackApp()));
     await tester.pump();
 
     expect(find.text('Training, food and progress in one place.'), findsOneWidget);

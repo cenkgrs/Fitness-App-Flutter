@@ -57,15 +57,21 @@ async function checkEntitlement(userId: string | null): Promise<boolean> {
   return rows[0]?.is_premium === true;
 }
 
-async function callGemini(prompt: string, schema: Record<string, unknown>) {
+type InlineImage = { mimeType: string; data: string };
+
+async function callGemini(prompt: string, schema: Record<string, unknown>, image?: InlineImage) {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
+
+  const parts: Record<string, unknown>[] = [];
+  if (image) parts.push({ inline_data: { mime_type: image.mimeType, data: image.data } });
+  parts.push({ text: prompt });
 
   const res = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
+      contents: [{ parts }],
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: schema,
@@ -304,13 +310,48 @@ async function handleAction(action: string, payload: Record<string, unknown>, us
       return await callGemini(prompt, TEXT_SCHEMA);
     }
 
+    case "weekly_review": {
+      const prompt =
+        `You are the user's fitness and nutrition coach writing their weekly ` +
+        `check-in. Their primary goal is "${payload.goal}". This week's data: ` +
+        `${JSON.stringify(payload.summary)}. In 3-4 short sentences: say ` +
+        `whether the weight trend fits the goal, comment on training ` +
+        `consistency and volume (mention PRs if any), explain any suggested ` +
+        `calorie change in plain words, and give one concrete focus for ` +
+        `next week. Null values mean not enough data — say what to log ` +
+        `instead of guessing. Be direct and encouraging, no fluff. ` +
+        `${languageInstruction(payload)}`;
+      return await callGemini(prompt, TEXT_SCHEMA);
+    }
     case "parse_meal_text": {
       const prompt =
         `Parse this free-text meal description into structured food entries ` +
         `with estimated nutrition per item: "${payload.text}". Use reasonable ` +
         `standard nutrition estimates for the described quantities. Text may ` +
-        `be in Turkish or English.`;
+        `be in any language. Name each entry in the response language. ` +
+        `${languageInstruction(payload)}`;
       return await callGemini(prompt, MEAL_ENTRIES_SCHEMA);
+    }
+    case "parse_meal_photo": {
+      const image = typeof payload.image === "string" ? payload.image : "";
+      if (!image) throw new Error("Missing image");
+      // ~1.5 MB of JPEG; the app sends ~1024px images well under this.
+      if (image.length > 2_000_000) throw new Error("Image too large");
+      const note = typeof payload.note === "string" && payload.note.trim()
+        ? ` The user adds: "${payload.note.trim()}".`
+        : "";
+      const prompt =
+        `You are a nutritionist estimating a meal from a photo. List every ` +
+        `distinct food or drink visible (e.g. each dish, bread, salad, ` +
+        `drink) as a separate entry. Estimate each portion's weight in grams ` +
+        `using the plate, cutlery, glasses and hands for scale, then estimate ` +
+        `its calories and macros for that weight. Recognise home-style ` +
+        `Turkish and Mediterranean dishes by name (e.g. mercimek çorbası, ` +
+        `kuru fasulye, pilav, lahmacun, menemen) and use typical home ` +
+        `recipes, including the oil they are usually cooked with. If the ` +
+        `photo shows no food, return an empty list.${note} Name each entry ` +
+        `in the response language. ${languageInstruction(payload)}`;
+      return await callGemini(prompt, MEAL_ENTRIES_SCHEMA, { mimeType: "image/jpeg", data: image });
     }
 
     default:

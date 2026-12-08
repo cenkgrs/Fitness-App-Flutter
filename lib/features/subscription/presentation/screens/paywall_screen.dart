@@ -78,21 +78,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RichText(
-                    text: const TextSpan(
-                      style: TextStyle(
-                        fontFamily: AppTypography.fontFamily,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1,
-                      ),
-                      children: [
-                        TextSpan(text: 'THRIVE', style: TextStyle(color: AppColors.textPrimary)),
-                        TextSpan(text: '+ ', style: TextStyle(color: AppColors.primary)),
-                        TextSpan(text: 'Premium', style: TextStyle(color: AppColors.textPrimary)),
-                      ],
-                    ),
-                  ),
+                  const Wordmark(size: 32, suffix: 'Premium'),
                   const SizedBox(height: AppSpacing.sm),
                   Text(l10n.paywallSubtitle, style: AppTypography.bodyLg.copyWith(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpacing.xl),
