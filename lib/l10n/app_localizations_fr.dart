@@ -1601,4 +1601,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get widgetRestDay => 'Jour de repos';
+
+  @override
+  String get portionCup => 'Tasse';
+
+  @override
+  String get portionScoop => 'Boule';
 }

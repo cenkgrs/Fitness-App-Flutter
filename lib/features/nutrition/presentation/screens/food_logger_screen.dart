@@ -15,7 +15,7 @@ import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../subscription/presentation/controllers/subscription_gate.dart';
-import '../../data/turkish_dishes.dart';
+import '../../data/dish_catalog.dart';
 import '../controllers/nutrition_providers.dart';
 import '../portion_labels.dart';
 import '../widgets/meal_review_sheet.dart';
@@ -55,11 +55,9 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
   Future<void> _search(String query) async {
     final country = ref.read(settingsControllerProvider).foodSearchCountry;
     final lang = Localizations.localeOf(context).languageCode;
-    // Home-style dishes come first: they're what people actually eat and
-    // what barcode databases miss. With no query, Turkish users can browse them.
-    final dishes = query.trim().isEmpty
-        ? (lang == 'tr' ? turkishDishes : const <Dish>[])
-        : searchDishes(query);
+    // Bundled dishes come first: they're what people actually eat and what
+    // barcode databases miss. With no query, browse the user's own cuisine.
+    final dishes = query.trim().isEmpty ? browseDishes(lang) : searchDishes(query, languageCode: lang);
     final dishFoods = [for (final d in dishes) d.toFood(lang)];
     if (mounted && dishFoods.isNotEmpty) setState(() => _results = dishFoods);
     List<Food> results = const [];
@@ -203,14 +201,14 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
       entries = await parser.parseMealPhoto(bytes, locale: locale);
     } catch (e) {
       if (!mounted) return;
-      Navigator.pop(context);
+      Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.foodLoggerAiParseFailedSnackbar(e.toString()))),
       );
       return;
     }
     if (!mounted) return;
-    Navigator.pop(context); // close loading dialog
+    Navigator.of(context, rootNavigator: true).pop(); // close loading dialog
 
     if (entries.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.photoNoFood)));
@@ -235,7 +233,7 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     );
     final food = await ref.read(nutritionRepositoryProvider).getFoodByBarcode(barcode);
     if (!mounted) return;
-    Navigator.pop(context); // close loading dialog
+    Navigator.of(context, rootNavigator: true).pop(); // close loading dialog
 
     if (food == null) {
       ScaffoldMessenger.of(context).showSnackBar(

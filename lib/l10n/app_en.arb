@@ -955,5 +955,7 @@
   "widgetKcalLeft": "kcal left",
   "widgetProtein": "Protein",
   "widgetStreak": "day streak",
-  "widgetRestDay": "Rest day"
+  "widgetRestDay": "Rest day",
+  "portionCup": "Cup",
+  "portionScoop": "Scoop"
 }

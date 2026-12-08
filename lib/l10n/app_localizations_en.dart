@@ -1580,4 +1580,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetRestDay => 'Rest day';
+
+  @override
+  String get portionCup => 'Cup';
+
+  @override
+  String get portionScoop => 'Scoop';
 }

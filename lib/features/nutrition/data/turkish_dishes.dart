@@ -1,39 +1,4 @@
-import '../../../shared/models/models.dart';
-
-/// Household measures a dish is usually eaten in.
-enum PortionUnit { serving, bowl, ladle, slice, piece, glass, tbsp, handful, skewer, wrap }
-
-class Portion {
-  final PortionUnit unit;
-  final double grams;
-  const Portion(this.unit, this.grams);
-}
-
-/// A home-style Turkish dish with typical portions. Macros are per 100 g,
-/// approximate values for the usual home/restaurant recipe.
-class Dish {
-  final String id;
-  final String nameTr;
-  final String nameEn;
-  final double kcal;
-  final double protein;
-  final double carbs;
-  final double fat;
-  final List<Portion> portions;
-
-  const Dish(this.id, this.nameTr, this.nameEn, this.kcal, this.protein, this.carbs, this.fat, this.portions);
-
-  /// Turkish users see the Turkish name; everyone else gets the English
-  /// one with the Turkish name alongside, since many dishes are known by it.
-  Food toFood(String languageCode) => Food(
-        id: id,
-        name: languageCode == 'tr' || nameEn == nameTr ? nameTr : '$nameEn ($nameTr)',
-        caloriesPer100g: kcal,
-        proteinPer100g: protein,
-        carbsPer100g: carbs,
-        fatPer100g: fat,
-      );
-}
+import 'dish_catalog.dart';
 
 const _serving = PortionUnit.serving;
 const _bowl = PortionUnit.bowl;
@@ -46,6 +11,7 @@ const _handful = PortionUnit.handful;
 const _skewer = PortionUnit.skewer;
 const _wrap = PortionUnit.wrap;
 
+/// Home-style Turkish dishes. See [Dish] for what the numbers mean.
 const List<Dish> turkishDishes = [
   // Çorbalar
   Dish('tr_mercimek_corbasi', 'Mercimek çorbası', 'Lentil soup', 56, 3.2, 8.5, 1.2, [Portion(_bowl, 300), Portion(_ladle, 150)]),
@@ -154,29 +120,3 @@ const List<Dish> turkishDishes = [
   Dish('tr_portakal', 'Portakal', 'Orange', 47, 0.9, 12, 0.1, [Portion(_piece, 180)]),
   Dish('tr_karpuz', 'Karpuz', 'Watermelon', 30, 0.6, 7.6, 0.2, [Portion(_slice, 300)]),
 ];
-
-final Map<String, Dish> _byId = {for (final d in turkishDishes) d.id: d};
-
-Dish? dishById(String id) => _byId[id];
-
-/// Lowercases with Turkish rules and drops diacritics, so "mercimek",
-/// "MERCİMEK" and "Mercimek" all match, and "corba" finds "çorba".
-String foldTurkish(String s) {
-  const map = {'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u'};
-  final lower = s.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
-  final buf = StringBuffer();
-  for (final ch in lower.split('')) {
-    buf.write(map[ch] ?? ch);
-  }
-  return buf.toString();
-}
-
-/// Dishes whose Turkish or English name contains every word of [query].
-List<Dish> searchDishes(String query) {
-  final words = foldTurkish(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-  if (words.isEmpty) return const [];
-  return turkishDishes.where((d) {
-    final hay = '${foldTurkish(d.nameTr)} ${foldTurkish(d.nameEn)}';
-    return words.every(hay.contains);
-  }).toList();
-}

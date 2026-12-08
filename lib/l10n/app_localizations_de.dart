@@ -1595,4 +1595,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get widgetRestDay => 'Ruhetag';
+
+  @override
+  String get portionCup => 'Tasse';
+
+  @override
+  String get portionScoop => 'Kugel';
 }

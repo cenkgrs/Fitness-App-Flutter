@@ -2890,6 +2890,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest day'**
   String get widgetRestDay;
+
+  /// No description provided for @portionCup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cup'**
+  String get portionCup;
+
+  /// No description provided for @portionScoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoop'**
+  String get portionScoop;
 }
 
 class _AppLocalizationsDelegate

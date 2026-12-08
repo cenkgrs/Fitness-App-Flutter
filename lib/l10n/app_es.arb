@@ -463,5 +463,7 @@
   "widgetKcalLeft": "kcal restantes",
   "widgetProtein": "Proteína",
   "widgetStreak": "días seguidos",
-  "widgetRestDay": "Día de descanso"
+  "widgetRestDay": "Día de descanso",
+  "portionCup": "Taza",
+  "portionScoop": "Bola"
 }

@@ -1575,4 +1575,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get widgetRestDay => 'Dinlenme günü';
+
+  @override
+  String get portionCup => 'Fincan';
+
+  @override
+  String get portionScoop => 'Top';
 }

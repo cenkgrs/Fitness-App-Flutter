@@ -463,5 +463,7 @@
   "widgetKcalLeft": "kcal kaldı",
   "widgetProtein": "Protein",
   "widgetStreak": "gün seri",
-  "widgetRestDay": "Dinlenme günü"
+  "widgetRestDay": "Dinlenme günü",
+  "portionCup": "Fincan",
+  "portionScoop": "Top"
 }
