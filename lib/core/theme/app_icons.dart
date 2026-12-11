@@ -74,4 +74,9 @@ class AppIcons {
   static const clipboardText = IconData(0xe198, fontFamily: 'PhosphorRegular');
   static const image = IconData(0xe2ca, fontFamily: 'PhosphorRegular');
   static const trendDown = IconData(0xe4ac, fontFamily: 'PhosphorRegular');
+  static const copy = IconData(0xe1ca, fontFamily: 'PhosphorRegular');
+  static const dotsSixVertical = IconData(0xeae2, fontFamily: 'PhosphorRegular');
+  static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorRegular');
+  static const listBullets = IconData(0xe2f2, fontFamily: 'PhosphorRegular');
+  static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorRegular');
 }

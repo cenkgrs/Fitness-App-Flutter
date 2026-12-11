@@ -161,8 +161,8 @@
   "weekdaySaturday": "Saturday",
   "weekdaySunday": "Sunday",
   "workoutsScreenTitle": "This week",
-  "workoutsAiUpdateTooltip": "Update with AI",
-  "workoutsAiUpdateFailedSnackbar": "AI couldn't update the program: {error}",
+  "workoutsAiUpdateTooltip": "New program with AI",
+  "workoutsAiUpdateFailedSnackbar": "AI couldn't create the program: {error}",
   "@workoutsAiUpdateFailedSnackbar": {
     "placeholders": {
       "error": {
@@ -957,5 +957,109 @@
   "widgetStreak": "day streak",
   "widgetRestDay": "Rest day",
   "portionCup": "Cup",
-  "portionScoop": "Scoop"
+  "portionScoop": "Scoop",
+  "programsTitle": "My programs",
+  "programsActive": "Active",
+  "programSourceStarter": "Starter",
+  "programSourceAi": "AI coach",
+  "programSourceCustom": "Your own",
+  "programsTrainingDays": "{count, plural, =1{1 training day} other{{count} training days}}",
+  "@programsTrainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programsUse": "Use this program",
+  "programsEdit": "Edit",
+  "programsDuplicate": "Duplicate",
+  "programsDelete": "Delete",
+  "programsDeleteTitle": "Delete this program?",
+  "programsDeleteBody": "Only the plan is removed. Your logged workouts and records stay.",
+  "programsCopyName": "{name} (copy)",
+  "@programsCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "programsCreateAi": "Create with AI",
+  "programsCreateOwn": "Build your own",
+  "programsSwitched": "Now training with {name}",
+  "@programsSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "programsAiConfirmTitle": "Create a new program with AI?",
+  "programsAiConfirmBody": "Your AI coach builds a fresh week from your profile and makes it your active program. Your current program stays in My programs, so you can switch back any time.",
+  "programsAiConfirmAction": "Create",
+  "programsAiCreating": "Your coach is building the program…",
+  "programsAiCreated": "New program ready: {name}",
+  "@programsAiCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "programsActionFailed": "That didn't work: {error}",
+  "@programsActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "programEditorNewTitle": "New program",
+  "programEditorEditTitle": "Edit program",
+  "programEditorName": "Program name",
+  "programEditorDefaultName": "My program",
+  "programEditorSaved": "Program saved",
+  "programEditorNeedsTraining": "Add at least one training day",
+  "programEditorUnsavedTitle": "Leave without saving?",
+  "programEditorLeave": "Leave",
+  "programEditorKeepEditing": "Keep editing",
+  "programEditorExercises": "{count, plural, =0{No exercises yet} =1{1 exercise} other{{count} exercises}}",
+  "@programEditorExercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programEditorRestDay": "Rest day",
+  "dayEditorName": "Workout name",
+  "dayEditorDefaultName": "Workout",
+  "dayEditorDuration": "Session length",
+  "dayEditorAddExercise": "Add exercise",
+  "dayEditorReorderHint": "Hold and drag to reorder",
+  "exercisePickerSearch": "Search exercises",
+  "exercisePickerAll": "All",
+  "exercisePickerCustom": "Add “{name}”",
+  "@exercisePickerCustom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseEditorSets": "Sets",
+  "exerciseEditorReps": "Reps",
+  "exerciseEditorSeconds": "Seconds",
+  "exerciseEditorWeight": "Weight",
+  "exerciseEditorRest": "Rest",
+  "exerciseEditorRestValue": "{seconds} s",
+  "@exerciseEditorRestValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseEditorRemove": "Remove exercise"
 }

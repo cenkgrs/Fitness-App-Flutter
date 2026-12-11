@@ -6,9 +6,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../subscription/presentation/controllers/subscription_gate.dart';
 import '../controllers/workout_providers.dart';
 import '../../../../shared/utils/text_case.dart';
+import '../program_actions.dart';
 import '../workout_names.dart';
 import '../../../../core/theme/app_icons.dart';
 
@@ -18,56 +18,35 @@ class WorkoutsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final dayNames = [
-      l10n.weekdayMonday,
-      l10n.weekdayTuesday,
-      l10n.weekdayWednesday,
-      l10n.weekdayThursday,
-      l10n.weekdayFriday,
-      l10n.weekdaySaturday,
-      l10n.weekdaySunday,
-    ];
     final programAsync = ref.watch(activeProgramProvider);
     final sessionsAsync = ref.watch(workoutSessionsProvider);
-    final aiRegenState = ref.watch(aiProgramRegenerationControllerProvider);
-
-    ref.listen(aiProgramRegenerationControllerProvider, (prev, next) {
-      if (next.hasError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.workoutsAiUpdateFailedSnackbar(next.error.toString()))),
-        );
-      }
-    });
+    final busy = ref.watch(programLibraryControllerProvider).isLoading;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.workoutsScreenTitle),
         actions: [
           IconButton(
-            icon: aiRegenState.isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(AppIcons.sparkle),
+            icon: const Icon(AppIcons.listBullets),
+            tooltip: l10n.programsTitle,
+            onPressed: () => context.push('/workouts/programs'),
+          ),
+          IconButton(
+            icon: const Icon(AppIcons.sparkle),
             tooltip: l10n.workoutsAiUpdateTooltip,
-            onPressed: aiRegenState.isLoading
-                ? null
-                : () async {
-                    if (!await requirePremium(context, ref)) return;
-                    ref.read(aiProgramRegenerationControllerProvider.notifier).regenerate();
-                  },
+            onPressed: busy ? null : () => createProgramWithAi(context, ref),
           ),
         ],
       ),
       body: programAsync.when(
         loading: () => ListView(
           padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          children: List.generate(7, (_) => const Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.md),
-                child: LoadingShimmer(height: 76),
-              )),
+          children: List.generate(
+              7,
+              (_) => const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.md),
+                    child: LoadingShimmer(height: 76),
+                  )),
         ),
         error: (e, st) => Center(child: Text(l10n.workoutsFailedToLoad(e.toString()))),
         data: (program) {
@@ -80,8 +59,11 @@ class WorkoutsScreen extends ConsumerWidget {
               onCta: () => context.go('/onboarding'),
             );
           }
+          // Ticks only for this week's sessions (weeks start on Monday).
+          final now = DateTime.now();
+          final weekStart = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
           final completedDayIds = sessionsAsync.valueOrNull
-                  ?.where((s) => s.isCompleted)
+                  ?.where((s) => s.isCompleted && !s.startedAt.isBefore(weekStart))
                   .map((s) => s.workoutDayId)
                   .toSet() ??
               {};
@@ -99,7 +81,18 @@ class WorkoutsScreen extends ConsumerWidget {
             separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.lg),
             itemBuilder: (context, i) {
               if (i == 0) {
-                return Text(workoutProgramName(l10n, program.name), style: AppTypography.bodyMd);
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Text(workoutProgramName(l10n, program.name), style: AppTypography.headingSm),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => context.push('/workouts/programs/${program.id}/edit'),
+                      icon: const Icon(AppIcons.pencilSimple, size: 18),
+                      label: Text(l10n.programsEdit),
+                    ),
+                  ],
+                );
               }
               final index = i - 1;
               final day = program.days[index];
@@ -110,7 +103,7 @@ class WorkoutsScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text(
-                      upperForLocale(dayNames[index], lang),
+                      upperForLocale(weekdayName(l10n, day.dayOfWeek), lang),
                       style: AppTypography.overline.copyWith(
                         color: isToday ? AppColors.primary : AppColors.textTertiary,
                       ),

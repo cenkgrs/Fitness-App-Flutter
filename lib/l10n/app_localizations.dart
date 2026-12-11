@@ -761,13 +761,13 @@ abstract class AppLocalizations {
   /// No description provided for @workoutsAiUpdateTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Update with AI'**
+  /// **'New program with AI'**
   String get workoutsAiUpdateTooltip;
 
   /// No description provided for @workoutsAiUpdateFailedSnackbar.
   ///
   /// In en, this message translates to:
-  /// **'AI couldn\'t update the program: {error}'**
+  /// **'AI couldn\'t create the program: {error}'**
   String workoutsAiUpdateFailedSnackbar(String error);
 
   /// No description provided for @workoutsFailedToLoad.
@@ -2902,6 +2902,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scoop'**
   String get portionScoop;
+
+  /// No description provided for @programsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My programs'**
+  String get programsTitle;
+
+  /// No description provided for @programsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get programsActive;
+
+  /// No description provided for @programSourceStarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter'**
+  String get programSourceStarter;
+
+  /// No description provided for @programSourceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI coach'**
+  String get programSourceAi;
+
+  /// No description provided for @programSourceCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own'**
+  String get programSourceCustom;
+
+  /// No description provided for @programsTrainingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 training day} other{{count} training days}}'**
+  String programsTrainingDays(int count);
+
+  /// No description provided for @programsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this program'**
+  String get programsUse;
+
+  /// No description provided for @programsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get programsEdit;
+
+  /// No description provided for @programsDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get programsDuplicate;
+
+  /// No description provided for @programsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get programsDelete;
+
+  /// No description provided for @programsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this program?'**
+  String get programsDeleteTitle;
+
+  /// No description provided for @programsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the plan is removed. Your logged workouts and records stay.'**
+  String get programsDeleteBody;
+
+  /// No description provided for @programsCopyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String programsCopyName(String name);
+
+  /// No description provided for @programsCreateAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Create with AI'**
+  String get programsCreateAi;
+
+  /// No description provided for @programsCreateOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own'**
+  String get programsCreateOwn;
+
+  /// No description provided for @programsSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'Now training with {name}'**
+  String programsSwitched(String name);
+
+  /// No description provided for @programsAiConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new program with AI?'**
+  String get programsAiConfirmTitle;
+
+  /// No description provided for @programsAiConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI coach builds a fresh week from your profile and makes it your active program. Your current program stays in My programs, so you can switch back any time.'**
+  String get programsAiConfirmBody;
+
+  /// No description provided for @programsAiConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get programsAiConfirmAction;
+
+  /// No description provided for @programsAiCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach is building the program…'**
+  String get programsAiCreating;
+
+  /// No description provided for @programsAiCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'New program ready: {name}'**
+  String programsAiCreated(String name);
+
+  /// No description provided for @programsActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work: {error}'**
+  String programsActionFailed(String error);
+
+  /// No description provided for @programEditorNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New program'**
+  String get programEditorNewTitle;
+
+  /// No description provided for @programEditorEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit program'**
+  String get programEditorEditTitle;
+
+  /// No description provided for @programEditorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Program name'**
+  String get programEditorName;
+
+  /// No description provided for @programEditorDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My program'**
+  String get programEditorDefaultName;
+
+  /// No description provided for @programEditorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Program saved'**
+  String get programEditorSaved;
+
+  /// No description provided for @programEditorNeedsTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one training day'**
+  String get programEditorNeedsTraining;
+
+  /// No description provided for @programEditorUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get programEditorUnsavedTitle;
+
+  /// No description provided for @programEditorLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get programEditorLeave;
+
+  /// No description provided for @programEditorKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get programEditorKeepEditing;
+
+  /// No description provided for @programEditorExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No exercises yet} =1{1 exercise} other{{count} exercises}}'**
+  String programEditorExercises(int count);
+
+  /// No description provided for @programEditorRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get programEditorRestDay;
+
+  /// No description provided for @dayEditorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout name'**
+  String get dayEditorName;
+
+  /// No description provided for @dayEditorDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get dayEditorDefaultName;
+
+  /// No description provided for @dayEditorDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Session length'**
+  String get dayEditorDuration;
+
+  /// No description provided for @dayEditorAddExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get dayEditorAddExercise;
+
+  /// No description provided for @dayEditorReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and drag to reorder'**
+  String get dayEditorReorderHint;
+
+  /// No description provided for @exercisePickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises'**
+  String get exercisePickerSearch;
+
+  /// No description provided for @exercisePickerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get exercisePickerAll;
+
+  /// No description provided for @exercisePickerCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}”'**
+  String exercisePickerCustom(String name);
+
+  /// No description provided for @exerciseEditorSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get exerciseEditorSets;
+
+  /// No description provided for @exerciseEditorReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get exerciseEditorReps;
+
+  /// No description provided for @exerciseEditorSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get exerciseEditorSeconds;
+
+  /// No description provided for @exerciseEditorWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get exerciseEditorWeight;
+
+  /// No description provided for @exerciseEditorRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get exerciseEditorRest;
+
+  /// No description provided for @exerciseEditorRestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String exerciseEditorRestValue(int seconds);
+
+  /// No description provided for @exerciseEditorRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exercise'**
+  String get exerciseEditorRemove;
 }
 
 class _AppLocalizationsDelegate

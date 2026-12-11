@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/utils/locale_resolver.dart';
@@ -52,32 +53,83 @@ final sessionByIdProvider = FutureProvider.family<WorkoutSession?, String>((ref,
   return ref.watch(workoutRepositoryProvider).getSession(sessionId);
 });
 
-/// Regenerates the active program via [AIWorkoutCoach] on demand (button
-/// tap only — no automatic/scheduled regeneration, per product decision).
-class AIProgramRegenerationController extends AsyncNotifier<void> {
+/// Every program the user has kept, newest first (the active one included).
+final programLibraryProvider = FutureProvider<List<WorkoutProgram>>((ref) async {
+  // Reading the active program first makes sure a starter exists.
+  final active = await ref.watch(activeProgramProvider.future);
+  if (active == null) return const [];
+  return ref.watch(workoutRepositoryProvider).getPrograms(active.userId);
+});
+
+/// Program library actions: create with AI, switch, save edits, delete.
+/// The state is loading while one runs and carries its error if it fails.
+class ProgramLibraryController extends AsyncNotifier<void> {
+  static const _uuid = Uuid();
+
   @override
   Future<void> build() async {}
 
-  Future<void> regenerate() async {
+  WorkoutRepository get _repo => ref.read(workoutRepositoryProvider);
+
+  Future<String> _userId() async {
+    final profile = await ref.read(userProfileProvider.future);
+    if (profile == null) throw StateError('No profile');
+    return profile.userId;
+  }
+
+  Future<bool> _run(Future<void> Function() action) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(action);
+    ref.invalidate(activeProgramProvider);
+    ref.invalidate(programLibraryProvider);
+    return !state.hasError;
+  }
+
+  /// Asks the AI coach for a new program and makes it the active one. The
+  /// previous program stays in the library. Returns the new program, or
+  /// null if it failed (the error is in [state]).
+  Future<WorkoutProgram?> createWithAi() async {
     final coach = ref.read(aiWorkoutCoachProvider);
     if (coach == null) {
       state = AsyncError(StateError('AI is not configured'), StackTrace.current);
-      return;
+      return null;
     }
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    WorkoutProgram? created;
+    await _run(() async {
       final profile = await ref.read(userProfileProvider.future);
       if (profile == null) throw StateError('No profile to generate a plan from');
       final locale = resolveLanguageCode(ref.read(settingsControllerProvider).languageCode);
       final program = await coach.generateWorkoutPlan(profile, locale: locale);
-      await ref.read(workoutRepositoryProvider).saveProgram(program);
-      ref.invalidate(activeProgramProvider);
+      await _repo.addProgram(program);
+      created = program;
     });
+    return created;
   }
+
+  Future<bool> activate(String programId) async => _run(() async => _repo.activateProgram(await _userId(), programId));
+
+  Future<bool> delete(String programId) async => _run(() async => _repo.deleteProgram(await _userId(), programId));
+
+  /// Saves a program from the editor: a new one is added (and activated if
+  /// asked), an existing one is updated in place.
+  Future<bool> save(WorkoutProgram program, {required bool isNew, bool activate = false}) =>
+      _run(() => isNew ? _repo.addProgram(program, activate: activate) : _repo.updateProgram(program));
+
+  /// A copy of [program] under [name], kept inactive in the library.
+  Future<bool> duplicate(WorkoutProgram program, String name) => _run(() => _repo.addProgram(
+        program.copyWith(
+          id: _uuid.v4(),
+          name: name,
+          createdAt: DateTime.now(),
+          source: ProgramSource.custom,
+          days: [for (final d in program.days) d.copyWithId(_uuid.v4())],
+        ),
+        activate: false,
+      ));
 }
 
-final aiProgramRegenerationControllerProvider =
-    AsyncNotifierProvider<AIProgramRegenerationController, void>(AIProgramRegenerationController.new);
+final programLibraryControllerProvider =
+    AsyncNotifierProvider<ProgramLibraryController, void>(ProgramLibraryController.new);
 
 /// A program day with today's targets filled in from the lifter's history
 /// (see [ProgressionPlanner]). History is read, not watched: saving the

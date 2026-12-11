@@ -19,6 +19,8 @@ import '../../features/settings/presentation/screens/privacy_policy_screen.dart'
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/subscription/presentation/screens/paywall_screen.dart';
 import '../../features/workouts/presentation/screens/active_workout_screen.dart';
+import '../../features/workouts/presentation/screens/program_editor_screen.dart';
+import '../../features/workouts/presentation/screens/program_library_screen.dart';
 import '../../features/workouts/presentation/screens/workout_detail_screen.dart';
 import '../../features/workouts/presentation/screens/workout_summary_screen.dart';
 import '../../features/workouts/presentation/screens/workouts_screen.dart';
@@ -90,8 +92,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: 'day/:dayId',
-                  builder: (context, state) =>
-                      WorkoutDetailScreen(dayId: state.pathParameters['dayId']!),
+                  builder: (context, state) => WorkoutDetailScreen(dayId: state.pathParameters['dayId']!),
+                ),
+                GoRoute(
+                  path: 'programs',
+                  builder: (context, state) => const ProgramLibraryScreen(),
+                  routes: [
+                    GoRoute(path: 'new', builder: (context, state) => const ProgramEditorScreen()),
+                    GoRoute(
+                      path: ':programId/edit',
+                      builder: (context, state) => ProgramEditorScreen(programId: state.pathParameters['programId']),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -103,8 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: 'log/:mealType',
-                  builder: (context, state) =>
-                      FoodLoggerScreen(mealType: state.pathParameters['mealType']!),
+                  builder: (context, state) => FoodLoggerScreen(mealType: state.pathParameters['mealType']!),
                 ),
               ],
             ),
@@ -152,8 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/workout/summary/:sessionId',
-        builder: (context, state) =>
-            WorkoutSummaryScreen(sessionId: state.pathParameters['sessionId']!),
+        builder: (context, state) => WorkoutSummaryScreen(sessionId: state.pathParameters['sessionId']!),
       ),
     ],
   );

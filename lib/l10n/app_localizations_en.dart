@@ -360,11 +360,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutsScreenTitle => 'This week';
 
   @override
-  String get workoutsAiUpdateTooltip => 'Update with AI';
+  String get workoutsAiUpdateTooltip => 'New program with AI';
 
   @override
   String workoutsAiUpdateFailedSnackbar(String error) {
-    return 'AI couldn\'t update the program: $error';
+    return 'AI couldn\'t create the program: $error';
   }
 
   @override
@@ -1586,4 +1586,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portionScoop => 'Scoop';
+
+  @override
+  String get programsTitle => 'My programs';
+
+  @override
+  String get programsActive => 'Active';
+
+  @override
+  String get programSourceStarter => 'Starter';
+
+  @override
+  String get programSourceAi => 'AI coach';
+
+  @override
+  String get programSourceCustom => 'Your own';
+
+  @override
+  String programsTrainingDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count training days',
+      one: '1 training day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsUse => 'Use this program';
+
+  @override
+  String get programsEdit => 'Edit';
+
+  @override
+  String get programsDuplicate => 'Duplicate';
+
+  @override
+  String get programsDelete => 'Delete';
+
+  @override
+  String get programsDeleteTitle => 'Delete this program?';
+
+  @override
+  String get programsDeleteBody =>
+      'Only the plan is removed. Your logged workouts and records stay.';
+
+  @override
+  String programsCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get programsCreateAi => 'Create with AI';
+
+  @override
+  String get programsCreateOwn => 'Build your own';
+
+  @override
+  String programsSwitched(String name) {
+    return 'Now training with $name';
+  }
+
+  @override
+  String get programsAiConfirmTitle => 'Create a new program with AI?';
+
+  @override
+  String get programsAiConfirmBody =>
+      'Your AI coach builds a fresh week from your profile and makes it your active program. Your current program stays in My programs, so you can switch back any time.';
+
+  @override
+  String get programsAiConfirmAction => 'Create';
+
+  @override
+  String get programsAiCreating => 'Your coach is building the program…';
+
+  @override
+  String programsAiCreated(String name) {
+    return 'New program ready: $name';
+  }
+
+  @override
+  String programsActionFailed(String error) {
+    return 'That didn\'t work: $error';
+  }
+
+  @override
+  String get programEditorNewTitle => 'New program';
+
+  @override
+  String get programEditorEditTitle => 'Edit program';
+
+  @override
+  String get programEditorName => 'Program name';
+
+  @override
+  String get programEditorDefaultName => 'My program';
+
+  @override
+  String get programEditorSaved => 'Program saved';
+
+  @override
+  String get programEditorNeedsTraining => 'Add at least one training day';
+
+  @override
+  String get programEditorUnsavedTitle => 'Leave without saving?';
+
+  @override
+  String get programEditorLeave => 'Leave';
+
+  @override
+  String get programEditorKeepEditing => 'Keep editing';
+
+  @override
+  String programEditorExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+      zero: 'No exercises yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programEditorRestDay => 'Rest day';
+
+  @override
+  String get dayEditorName => 'Workout name';
+
+  @override
+  String get dayEditorDefaultName => 'Workout';
+
+  @override
+  String get dayEditorDuration => 'Session length';
+
+  @override
+  String get dayEditorAddExercise => 'Add exercise';
+
+  @override
+  String get dayEditorReorderHint => 'Hold and drag to reorder';
+
+  @override
+  String get exercisePickerSearch => 'Search exercises';
+
+  @override
+  String get exercisePickerAll => 'All';
+
+  @override
+  String exercisePickerCustom(String name) {
+    return 'Add “$name”';
+  }
+
+  @override
+  String get exerciseEditorSets => 'Sets';
+
+  @override
+  String get exerciseEditorReps => 'Reps';
+
+  @override
+  String get exerciseEditorSeconds => 'Seconds';
+
+  @override
+  String get exerciseEditorWeight => 'Weight';
+
+  @override
+  String get exerciseEditorRest => 'Rest';
+
+  @override
+  String exerciseEditorRestValue(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get exerciseEditorRemove => 'Remove exercise';
 }

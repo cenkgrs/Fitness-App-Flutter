@@ -358,11 +358,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workoutsScreenTitle => 'Bu hafta';
 
   @override
-  String get workoutsAiUpdateTooltip => 'AI ile Güncelle';
+  String get workoutsAiUpdateTooltip => 'Yapay zekâyla yeni program';
 
   @override
   String workoutsAiUpdateFailedSnackbar(String error) {
-    return 'AI programı güncelleyemedi: $error';
+    return 'Yapay zekâ programı oluşturamadı: $error';
   }
 
   @override
@@ -1581,4 +1581,179 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get portionScoop => 'Top';
+
+  @override
+  String get programsTitle => 'Programlarım';
+
+  @override
+  String get programsActive => 'Aktif';
+
+  @override
+  String get programSourceStarter => 'Başlangıç';
+
+  @override
+  String get programSourceAi => 'Yapay zekâ koçu';
+
+  @override
+  String get programSourceCustom => 'Kendi programın';
+
+  @override
+  String programsTrainingDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Haftada $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsUse => 'Bu programa geç';
+
+  @override
+  String get programsEdit => 'Düzenle';
+
+  @override
+  String get programsDuplicate => 'Kopyasını oluştur';
+
+  @override
+  String get programsDelete => 'Sil';
+
+  @override
+  String get programsDeleteTitle => 'Bu program silinsin mi?';
+
+  @override
+  String get programsDeleteBody =>
+      'Yalnızca plan silinir. Kaydettiğin antrenmanlar ve rekorların kalır.';
+
+  @override
+  String programsCopyName(String name) {
+    return '$name (kopya)';
+  }
+
+  @override
+  String get programsCreateAi => 'Yapay zekâyla oluştur';
+
+  @override
+  String get programsCreateOwn => 'Kendin oluştur';
+
+  @override
+  String programsSwitched(String name) {
+    return 'Aktif program: $name';
+  }
+
+  @override
+  String get programsAiConfirmTitle =>
+      'Yapay zekâyla yeni program oluşturulsun mu?';
+
+  @override
+  String get programsAiConfirmBody =>
+      'Yapay zekâ koçun profiline göre yeni bir hafta hazırlar ve onu aktif programın yapar. Şu anki programın Programlarım\'da kalır, istediğin zaman geri dönebilirsin.';
+
+  @override
+  String get programsAiConfirmAction => 'Oluştur';
+
+  @override
+  String get programsAiCreating => 'Koçun programı hazırlıyor…';
+
+  @override
+  String programsAiCreated(String name) {
+    return 'Yeni program hazır: $name';
+  }
+
+  @override
+  String programsActionFailed(String error) {
+    return 'İşlem başarısız oldu: $error';
+  }
+
+  @override
+  String get programEditorNewTitle => 'Yeni program';
+
+  @override
+  String get programEditorEditTitle => 'Programı düzenle';
+
+  @override
+  String get programEditorName => 'Program adı';
+
+  @override
+  String get programEditorDefaultName => 'Programım';
+
+  @override
+  String get programEditorSaved => 'Program kaydedildi';
+
+  @override
+  String get programEditorNeedsTraining => 'En az bir antrenman günü ekle';
+
+  @override
+  String get programEditorUnsavedTitle => 'Kaydetmeden çıkılsın mı?';
+
+  @override
+  String get programEditorLeave => 'Çık';
+
+  @override
+  String get programEditorKeepEditing => 'Düzenlemeye devam et';
+
+  @override
+  String programEditorExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hareket',
+      zero: 'Henüz hareket yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programEditorRestDay => 'Dinlenme günü';
+
+  @override
+  String get dayEditorName => 'Antrenman adı';
+
+  @override
+  String get dayEditorDefaultName => 'Antrenman';
+
+  @override
+  String get dayEditorDuration => 'Antrenman süresi';
+
+  @override
+  String get dayEditorAddExercise => 'Hareket ekle';
+
+  @override
+  String get dayEditorReorderHint =>
+      'Sırayı değiştirmek için basılı tutup sürükle';
+
+  @override
+  String get exercisePickerSearch => 'Hareket ara';
+
+  @override
+  String get exercisePickerAll => 'Tümü';
+
+  @override
+  String exercisePickerCustom(String name) {
+    return '“$name” ekle';
+  }
+
+  @override
+  String get exerciseEditorSets => 'Set';
+
+  @override
+  String get exerciseEditorReps => 'Tekrar';
+
+  @override
+  String get exerciseEditorSeconds => 'Saniye';
+
+  @override
+  String get exerciseEditorWeight => 'Ağırlık';
+
+  @override
+  String get exerciseEditorRest => 'Dinlenme';
+
+  @override
+  String exerciseEditorRestValue(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String get exerciseEditorRemove => 'Hareketi çıkar';
 }

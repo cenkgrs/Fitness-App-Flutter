@@ -1,4 +1,5 @@
 import '../../../l10n/app_localizations.dart';
+import '../data/exercise_library.dart';
 
 // Programs built by WorkoutProgramGenerator store English names, which also
 // double as the wger.de image lookup key — so they stay English in the data
@@ -48,6 +49,16 @@ String exerciseName(AppLocalizations l10n, String name) => switch (name) {
       'Goblet Squat' => l10n.exGobletSquat,
       'Push-Up' => l10n.exPushUp,
       'Dumbbell Row' => l10n.exDumbbellRow,
-      _ => name,
+      _ => libraryExercise(name)?.nameFor(l10n.localeName) ?? name,
     };
 
+/// Monday = 1 .. Sunday = 7, as stored in [WorkoutDay.dayOfWeek].
+String weekdayName(AppLocalizations l10n, int dayOfWeek) => switch (dayOfWeek) {
+      1 => l10n.weekdayMonday,
+      2 => l10n.weekdayTuesday,
+      3 => l10n.weekdayWednesday,
+      4 => l10n.weekdayThursday,
+      5 => l10n.weekdayFriday,
+      6 => l10n.weekdaySaturday,
+      _ => l10n.weekdaySunday,
+    };

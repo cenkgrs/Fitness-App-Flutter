@@ -6,9 +6,8 @@
 // so requests are rate-limited rather than charged if the quota is hit).
 // GEMINI_API_KEY is a Supabase secret, never shipped in the Flutter client.
 
-// gemini-3.6-flash's free tier is extremely tight (5 requests/day at time of
-// writing); flash-lite has a noticeably higher free quota (15/day) for a
-// small quality tradeoff — worth it while cost must stay at $0.
+// flash-lite: free tier is 15 requests/minute and 500/day for the whole
+// project (all users and actions share it), per AI Studio's rate-limit page.
 const GEMINI_MODEL = "gemini-3.1-flash-lite";
 const GEMINI_URL =
   `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
@@ -86,6 +85,17 @@ async function callGemini(prompt: string, schema: Record<string, unknown>, image
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error("Gemini returned no content");
   return JSON.parse(text);
+}
+
+/** Exercises per training day for a session of [minutes]: about three
+ * working sets each plus rest. Mirrors exercisesForDuration() in
+ * lib/features/workouts/data/exercise_library.dart so AI and starter
+ * programs agree. */
+function exercisesForDuration(minutes: number): number {
+  if (minutes <= 35) return 5;
+  if (minutes <= 50) return 6;
+  if (minutes <= 65) return 7;
+  return 8;
 }
 
 // ---- Per-action prompt + schema -------------------------------------------
@@ -262,25 +272,46 @@ async function handleAction(action: string, payload: Record<string, unknown>, us
 
   switch (action) {
     case "generate_workout_plan": {
-      const prompt =
+      const profile = (payload.profile ?? {}) as Record<string, unknown>;
+      const perDay = exercisesForDuration(Number(profile.workoutDurationMinutes) || 60);
+      const basePrompt =
         `You are a certified strength & conditioning coach. Generate a 7-day ` +
-        `weekly workout program (rest days included) for this user profile: ` +
-        `${JSON.stringify(payload.profile)}. Recent body-weight history: ` +
-        `${JSON.stringify(payload.recentWeightEntries ?? [])}. Tailor exercise ` +
-        `selection to their available equipment, fitness level, workout ` +
-        `location, days per week, and session duration. ` +
-        `On every non-rest day, include a FULL session: 4-6 exercises ` +
-        `covering the day's target muscle groups from different angles ` +
-        `(e.g. a "Back and Biceps" day needs both a horizontal pull like a ` +
-        `row and a vertical pull like a pulldown/pull-up, plus isolation ` +
-        `work — never just one exercise per muscle group). Each exercise ` +
-        `needs 3-4 working sets (plus a warm-up set for compound lifts), ` +
-        `with rep ranges matching the user's primary goal (strength: ` +
-        `4-6 reps, hypertrophy/build muscle: 8-12 reps, fat loss/endurance: ` +
-        `12-15 reps). The exercises list must total realistic volume for ` +
-        `the stated session duration — do not return a day with only 1-2 ` +
-        `exercises. ${languageInstruction(payload)}`;
-      return await callGemini(prompt, WORKOUT_PLAN_SCHEMA);
+        `weekly workout program (rest days included, one entry per weekday ` +
+        `1-7) for this user profile: ${JSON.stringify(profile)}. Recent ` +
+        `body-weight history: ${JSON.stringify(payload.recentWeightEntries ?? [])}. ` +
+        `Tailor exercise selection to their available equipment, fitness ` +
+        `level, workout location, days per week and session duration, and ` +
+        `spread training days so rest days fall between them where possible. ` +
+        `Every training day must have EXACTLY ${perDay} exercises — a real ` +
+        `gym session, not a sampler. Order them compound lifts first, then ` +
+        `accessories, then isolation. Cover the day's target muscles from ` +
+        `different angles (a back day needs a horizontal pull like a row AND ` +
+        `a vertical pull like a pulldown or pull-up; a leg day needs a squat ` +
+        `pattern, a hinge, a unilateral move, hamstring and calf work). Each ` +
+        `exercise has 3-4 working sets; add one warm-up set (isWarmup true) ` +
+        `only to the first compound lift. Rep ranges follow the primary ` +
+        `goal (strength: 4-6, build muscle / gain weight: 8-12, fat loss / ` +
+        `weight loss: 12-15). Exercise "name" fields are always the standard ` +
+        `English gym name (the app translates them), and should be picked ` +
+        `from this list whenever one fits: ${JSON.stringify(payload.exerciseNames ?? [])}. ` +
+        `The program name and day names follow the language instruction. ` +
+        `Starting weights should be realistic for the user's level and body ` +
+        `weight (0 for bodyweight moves). ${languageInstruction(payload)}`;
+
+      const tooShort = (plan: { days?: { isRestDay?: boolean; exercises?: unknown[] }[] }) =>
+        (plan.days ?? []).some((d) => !d.isRestDay && (d.exercises?.length ?? 0) < perDay - 1);
+
+      let plan = await callGemini(basePrompt, WORKOUT_PLAN_SCHEMA);
+      if (tooShort(plan)) {
+        // The model occasionally under-fills a day; one corrective retry.
+        plan = await callGemini(
+          basePrompt +
+            ` IMPORTANT: your previous answer had training days with fewer ` +
+            `than ${perDay} exercises. Every training day needs ${perDay}.`,
+          WORKOUT_PLAN_SCHEMA,
+        );
+      }
+      return plan;
     }
 
     case "recommend_next_weight": {

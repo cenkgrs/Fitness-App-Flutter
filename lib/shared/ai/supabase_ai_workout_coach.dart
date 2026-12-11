@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import 'package:uuid/uuid.dart';
+import '../../features/workouts/data/exercise_library.dart';
 import '../models/models.dart';
 import 'ai_workout_coach.dart';
 
@@ -22,20 +23,17 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
     return Map<String, dynamic>.from(response.data as Map);
   }
 
-  /// Exercise/day ids must stay stable across regenerations — logged
-  /// [WorkoutSet.exerciseId]/[WorkoutSession.workoutDayId] history is keyed
-  /// on them, and strength-progression charts + "completed today" checkmarks
-  /// look history up by id. A fresh random uuid per regeneration (the
-  /// previous behavior) orphaned all prior history the moment the plan
-  /// changed. Slugifying the name gives the same exercise the same id every
-  /// time it reappears.
-  String _slug(String name) =>
-      name.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  // Exercise ids come from exerciseIdFor(name) so logged history follows
+  // an exercise across regenerations and program switches.
 
   @override
   Future<WorkoutProgram> generateWorkoutPlan(UserProfile profile, {String locale = 'en'}) async {
-    final result =
-        await _invoke('generate_workout_plan', {'profile': profile.toJson(), 'locale': locale});
+    final result = await _invoke('generate_workout_plan', {
+      'profile': profile.toJson(),
+      'locale': locale,
+      // Names the app can translate and show pictures for.
+      'exerciseNames': [for (final e in exerciseLibrary) e.name],
+    });
 
     final days = (result['days'] as List<dynamic>).map((rawDay) {
       final day = Map<String, dynamic>.from(rawDay as Map);
@@ -46,7 +44,7 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
             .toList();
         final exerciseName = exercise['name'] as String;
         return Exercise(
-          id: _slug(exerciseName),
+          id: exerciseIdFor(exerciseName),
           name: exerciseName,
           muscleGroup: enumFromString(MuscleGroup.values, exercise['muscleGroup'] as String?, MuscleGroup.fullBody),
           equipment: (exercise['equipment'] as List<dynamic>)
@@ -60,7 +58,7 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
 
       final dayOfWeek = day['dayOfWeek'] as int;
       return WorkoutDay(
-        id: 'day-$dayOfWeek',
+        id: _uuid.v4(),
         name: day['name'] as String,
         dayOfWeek: dayOfWeek,
         exercises: exercises,
@@ -73,8 +71,10 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
       id: _uuid.v4(),
       userId: profile.userId,
       name: result['name'] as String,
-      days: days,
+      // The model sometimes skips a weekday or returns them out of order.
+      days: completeWeek(days, restDayId: (_) => _uuid.v4()),
       createdAt: DateTime.now(),
+      source: ProgramSource.ai,
     );
   }
 

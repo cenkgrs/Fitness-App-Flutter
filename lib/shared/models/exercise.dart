@@ -42,6 +42,22 @@ class ExerciseSet extends Equatable {
   List<Object?> get props => [setNumber, targetReps, targetWeightKg, isWarmup];
 }
 
+/// Stable id for an exercise, derived from its name. Logged sets are keyed
+/// on exercise ids, so the same exercise must get the same id in every
+/// program (AI, starter or hand-built) for progression and PR history to
+/// follow it across program switches.
+String exerciseIdFor(String name) {
+  final slug = name.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  if (slug.length >= 3) return slug;
+  // Names in non-Latin scripts would collapse to almost nothing; give them
+  // a stable hash instead (FNV-1a, so it's the same on every run).
+  var hash = 0x811c9dc5;
+  for (final unit in name.trim().toLowerCase().codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return 'ex-${hash.toRadixString(16)}';
+}
+
 /// A planned exercise within a [WorkoutDay]. Extensible: new fields (e.g.
 /// tempo, superset group) can be added without breaking existing plans.
 class Exercise extends Equatable {
@@ -67,10 +83,10 @@ class Exercise extends Equatable {
     required this.restDuration,
   });
 
-  Exercise copyWith({List<ExerciseSet>? sets, Duration? restDuration}) {
+  Exercise copyWith({String? id, String? name, List<ExerciseSet>? sets, Duration? restDuration}) {
     return Exercise(
-      id: id,
-      name: name,
+      id: id ?? this.id,
+      name: name ?? this.name,
       muscleGroup: muscleGroup,
       equipment: equipment,
       instructions: instructions,
@@ -96,8 +112,7 @@ class Exercise extends Equatable {
   factory Exercise.fromJson(Map<String, dynamic> json) => Exercise(
         id: json['id'] as String,
         name: json['name'] as String,
-        muscleGroup:
-            enumFromString(MuscleGroup.values, json['muscleGroup'] as String?, MuscleGroup.fullBody),
+        muscleGroup: enumFromString(MuscleGroup.values, json['muscleGroup'] as String?, MuscleGroup.fullBody),
         equipment: (json['equipment'] as List<dynamic>? ?? [])
             .map((e) => enumFromString(Equipment.values, e as String?, Equipment.bodyweight))
             .toList(),
@@ -111,6 +126,5 @@ class Exercise extends Equatable {
       );
 
   @override
-  List<Object?> get props =>
-      [id, name, muscleGroup, equipment, instructions, imageUrl, videoUrl, sets, restDuration];
+  List<Object?> get props => [id, name, muscleGroup, equipment, instructions, imageUrl, videoUrl, sets, restDuration];
 }
