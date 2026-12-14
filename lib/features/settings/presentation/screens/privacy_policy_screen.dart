@@ -28,7 +28,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   }
 }
 
-const _lastUpdated = '14 September 2026';
+const _lastUpdated = '11 December 2026';
 
 const _enContent = '''
 PRIVACY POLICY
@@ -40,19 +40,19 @@ Last updated: $_lastUpdated
 This Privacy Policy explains what data GainStack ("the App") collects, how it is used, and the choices you have.
 
 1. WHO WE ARE
-GainStack is developed and operated by SilverOak Technologies ("we", "us"). Contact: support@silveroaktech.app (Replace with your real support address before publishing.)
+GainStack is developed and operated by SilverOak Technologies ("we", "us"). Contact: support@silveroaktech.app
 
 2. DATA WE COLLECT
 - Account data: email address and authentication identifiers, handled by our backend provider, Supabase.
 - Profile data you provide: name, age, height, weight, fitness level, goals.
 - Activity data: workout sessions, sets/reps/weights logged, nutrition entries, body-measurement history, weight history.
-- AI feature input: text you type or meal photos you choose for AI meal logging, and profile/progress data sent to generate AI workout plans — only when you use those features.
+- AI feature input: text you type or meal photos you choose for AI meal logging, messages you send to the AI coach (stored with your account so the conversation stays available), and profile/progress data sent for AI workout programs and the weekly review — only when you use those features.
 - Device/technical data: standard mobile OS and network information needed to operate the app (no advertising identifiers are collected beyond what the ad/analytics SDKs listed below require).
 
 3. HOW WE USE YOUR DATA
 - To create and maintain your account and sync your data across devices.
 - To generate your workout programs, nutrition targets, and progress charts.
-- To power optional AI features (workout generation, meal logging from text or photos) via Google's Gemini API — the specific text/data you submit for that feature is sent to Google for processing and is not used by Google to train models under their API terms.
+- To power optional AI features (workout programs, meal logging from text or photos, the coach chat and the weekly review) via Google's Gemini API. What you submit for that feature — your text, photo, chat messages, and the profile or progress data it needs — is sent to Google for processing. Google may use this content and the AI's replies to provide and improve its products, and human reviewers may read it after it has been separated from your account. Please don't include sensitive or confidential information. We ask for your permission before anything is sent, your name and email are not included, and you can withdraw permission at any time in Settings.
 - To show ads (if enabled) and process subscription payments (if enabled), via Google AdMob and Google Play Billing / RevenueCat.
 
 4. THIRD-PARTY SERVICES WE USE
@@ -93,19 +93,19 @@ Son güncelleme: $_lastUpdated
 Bu Gizlilik Politikası, GainStack ("Uygulama") tarafından hangi verilerin toplandığını, nasıl kullanıldığını ve sahip olduğunuz seçenekleri açıklar.
 
 1. BİZ KİMİZ
-GainStack, SilverOak Technologies ("biz") tarafından geliştirilmekte ve işletilmektedir. İletişim: support@silveroaktech.app (Yayınlamadan önce gerçek destek adresinizle değiştirin.)
+GainStack, SilverOak Technologies ("biz") tarafından geliştirilmekte ve işletilmektedir. İletişim: support@silveroaktech.app
 
 2. TOPLADIĞIMIZ VERİLER
 - Hesap verileri: e-posta adresi ve kimlik doğrulama bilgileri, backend sağlayıcımız Supabase üzerinden işlenir.
 - Sağladığınız profil verileri: ad, yaş, boy, kilo, fitness seviyesi, hedefler.
 - Aktivite verileri: antrenman oturumları, kaydedilen set/tekrar/ağırlık bilgileri, beslenme girişleri, vücut ölçüm geçmişi, kilo geçmişi.
-- AI özellik girdisi: AI ile öğün kaydı için yazdığınız metin veya seçtiğiniz öğün fotoğrafları ve yalnızca bu özellikleri kullandığınızda AI antrenman programı oluşturmak için gönderilen profil/ilerleme verileri.
+- AI özellik girdisi: AI ile öğün kaydı için yazdığınız metin veya seçtiğiniz öğün fotoğrafları, AI koça gönderdiğiniz mesajlar (sohbetiniz kaybolmasın diye hesabınızla saklanır) ve AI antrenman programı ile haftalık değerlendirme için gönderilen profil/ilerleme verileri — yalnızca bu özellikleri kullandığınızda.
 - Cihaz/teknik veriler: uygulamanın çalışması için gereken standart mobil işletim sistemi ve ağ bilgileri.
 
 3. VERİLERİNİZİ NASIL KULLANIYORUZ
 - Hesabınızı oluşturmak, sürdürmek ve verilerinizi cihazlar arasında senkronize etmek için.
 - Antrenman programlarınızı, beslenme hedeflerinizi ve ilerleme grafiklerinizi oluşturmak için.
-- Opsiyonel AI özelliklerini (antrenman oluşturma, metinden veya fotoğraftan öğün kaydı) Google'ın Gemini API'si üzerinden çalıştırmak için — bu özellik için gönderdiğiniz metin/veri Google'a işlenmek üzere gönderilir ve Google'ın API şartlarına göre model eğitiminde kullanılmaz.
+- Opsiyonel AI özelliklerini (antrenman programı, metinden veya fotoğraftan öğün kaydı, koç sohbeti ve haftalık değerlendirme) Google'ın Gemini API'si üzerinden çalıştırmak için. Bu özellik için gönderdiğiniz içerik — metniniz, fotoğrafınız, sohbet mesajlarınız ve gereken profil ya da ilerleme verileri — işlenmek üzere Google'a gönderilir. Google bu içeriği ve AI'ın yanıtlarını ürünlerini sunmak ve geliştirmek için kullanabilir; içerik hesabınızdan ayrıştırıldıktan sonra insan denetçiler tarafından okunabilir. Lütfen hassas veya gizli bilgi paylaşmayın. Herhangi bir şey gönderilmeden önce izninizi isteriz, adınız ve e-postanız gönderilmez, izninizi Ayarlar'dan istediğiniz zaman geri alabilirsiniz.
 - Reklam göstermek (etkinse) ve abonelik ödemelerini işlemek (etkinse), Google AdMob ve Google Play Billing / RevenueCat üzerinden.
 
 4. KULLANDIĞIMIZ ÜÇÜNCÜ TARAF HİZMETLER

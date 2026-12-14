@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,6 +26,8 @@ import 'core/services/ads_consent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Dark status bar icons everywhere, including screens without an app bar.
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
   await LocalStorageService.init();
 
   // No-op (throws, caught below) until google-services.json is added —
@@ -93,9 +96,8 @@ class GainStackApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'GainStack',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
       routerConfig: router,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // English first: the fallback when the device locale isn't Turkish.

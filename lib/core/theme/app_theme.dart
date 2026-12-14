@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_spacing.dart';
@@ -7,9 +8,9 @@ import 'app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get dark {
+  static ThemeData get light {
     final base = ThemeData(
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       useMaterial3: true,
       fontFamily: AppTypography.fontFamily,
     );
@@ -40,6 +41,8 @@ class AppTheme {
       ),
       iconTheme: const IconThemeData(color: AppColors.textPrimary, size: 22),
       appBarTheme: const AppBarTheme(
+        // Dark status bar icons on the light background.
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,

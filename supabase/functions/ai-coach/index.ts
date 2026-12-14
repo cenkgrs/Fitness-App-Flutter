@@ -200,7 +200,9 @@ function languageInstruction(payload: Record<string, unknown>): string {
   return `Respond in ${LANGUAGES[locale] ?? "English"}.`;
 }
 
-const CHAT_DAILY_LIMIT = 15;
+// Mirrored in lib/features/subscription/domain/premium_limits.dart.
+const CHAT_DAILY_LIMIT_FREE = 3;
+const CHAT_DAILY_LIMIT_PREMIUM = 15;
 
 /** Free-form AI chat coach. Unlike the other actions (which just call
  * Gemini and return), this one owns its own persistence: it reads/writes
@@ -210,6 +212,10 @@ const CHAT_DAILY_LIMIT = 15;
 async function handleChat(userId: string, payload: Record<string, unknown>) {
   const message = String(payload.message ?? "").trim();
   if (!message) throw new Error("Empty message");
+  // The app says whether the user is premium. A tampered client could lie,
+  // but only up to the premium limit; switch to the subscriptions table
+  // once a RevenueCat webhook fills it.
+  const dailyLimit = payload.isPremium === true ? CHAT_DAILY_LIMIT_PREMIUM : CHAT_DAILY_LIMIT_FREE;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -227,7 +233,7 @@ async function handleChat(userId: string, payload: Record<string, unknown>) {
   );
   const countHeader = countRes.headers.get("content-range"); // "0-4/5"
   const usedToday = countHeader ? Number(countHeader.split("/")[1] ?? 0) : 0;
-  if (usedToday >= CHAT_DAILY_LIMIT) {
+  if (usedToday >= dailyLimit) {
     return { reply: null, limitReached: true, remainingToday: 0 };
   }
 
@@ -261,7 +267,7 @@ async function handleChat(userId: string, payload: Record<string, unknown>) {
     ]),
   });
 
-  return { reply, limitReached: false, remainingToday: CHAT_DAILY_LIMIT - usedToday - 1 };
+  return { reply, limitReached: false, remainingToday: dailyLimit - usedToday - 1 };
 }
 
 async function handleAction(action: string, payload: Record<string, unknown>, userId: string | null) {

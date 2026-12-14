@@ -26,11 +26,13 @@ class SupabaseAiChatService {
     return (rows as List).cast<Map<String, dynamic>>().map(ChatMessage.fromRow).toList();
   }
 
-  Future<ChatReply> sendMessage(String message, {String locale = 'en'}) async {
+  /// [isPremium] picks the daily limit the Edge Function applies.
+  Future<ChatReply> sendMessage(String message, {String locale = 'en', bool isPremium = false}) async {
     final res = await _client.functions.invoke('ai-coach', body: {
       'action': 'chat',
       'message': message,
       'locale': locale,
+      'isPremium': isPremium,
     });
     final data = res.data as Map<String, dynamic>?;
     if (data == null || data['error'] != null) {

@@ -29,7 +29,11 @@ class SupabaseAIWorkoutCoach implements AIWorkoutCoach {
   @override
   Future<WorkoutProgram> generateWorkoutPlan(UserProfile profile, {String locale = 'en'}) async {
     final result = await _invoke('generate_workout_plan', {
-      'profile': profile.toJson(),
+      // The coach doesn't need to know who this is, and the consent dialog
+      // promises the name stays out.
+      'profile': profile.toJson()
+        ..remove('name')
+        ..remove('userId'),
       'locale': locale,
       // Names the app can translate and show pictures for.
       'exerciseNames': [for (final e in exerciseLibrary) e.name],

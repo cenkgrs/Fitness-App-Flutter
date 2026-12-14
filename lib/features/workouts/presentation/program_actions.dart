@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/ai/ai_consent.dart';
 import '../../subscription/presentation/controllers/subscription_gate.dart';
 import 'controllers/workout_providers.dart';
 import 'workout_names.dart';
@@ -14,6 +15,7 @@ import 'workout_names.dart';
 Future<void> createProgramWithAi(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   if (!await requirePremium(context, ref)) return;
+  if (!context.mounted || !await ensureAiConsent(context, ref)) return;
   if (!context.mounted) return;
 
   final confirmed = await showDialog<bool>(

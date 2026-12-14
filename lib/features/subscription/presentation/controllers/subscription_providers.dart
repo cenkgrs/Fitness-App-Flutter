@@ -1,6 +1,16 @@
+import 'dart:io';
+import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/config/revenuecat_config.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../domain/plan_pricing.dart';
+import '../../domain/premium_limits.dart';
+
+/// Whether there's a real paywall to send anyone to. Without RevenueCat
+/// keys every feature is open.
+final premiumGateEnabledProvider = Provider<bool>((ref) => RevenueCatConfig.isConfigured);
 
 /// Whether the current user has the premium entitlement (ad-free + AI
 /// features). Always false when RevenueCat isn't configured yet — see
@@ -27,3 +37,48 @@ final subscriptionOfferingsProvider = FutureProvider<List<Package>>((ref) async 
     return const [];
   }
 });
+
+/// Free-trial days this user can still claim, by product id. Promising a
+/// trial to someone who has already used one would be a false price, so on
+/// iOS only products the store reports as eligible are listed. (Google
+/// Play leaves ineligible offers out by itself.)
+final trialDaysProvider = FutureProvider<Map<String, int>>((ref) async {
+  final packages = await ref.watch(subscriptionOfferingsProvider.future);
+  final offered = {
+    for (final p in packages)
+      if (offeredTrialDays(p.storeProduct) case final days?) p.storeProduct.identifier: days,
+  };
+  if (offered.isEmpty || !Platform.isIOS) return offered;
+  try {
+    final eligibility = await Purchases.checkTrialOrIntroductoryPriceEligibility(offered.keys.toList());
+    return {
+      for (final MapEntry(:key, :value) in offered.entries)
+        if (eligibility[key]?.status == IntroEligibilityStatus.introEligibilityStatusEligible) key: value,
+    };
+  } catch (_) {
+    return const {};
+  }
+});
+
+String _freePhotosKey(String? userId) => 'free_photo_meals_used_${userId ?? 'local'}';
+
+/// Photo meals a free user has left to try; null when there's no limit
+/// (premium, or no paywall configured).
+final freePhotosLeftProvider = FutureProvider<int?>((ref) async {
+  if (!ref.watch(premiumGateEnabledProvider)) return null;
+  final userFuture = ref.watch(authStateProvider.future);
+  if (await ref.watch(subscriptionStatusProvider.future)) return null;
+  final userId = (await userFuture)?.id;
+  final prefs = await SharedPreferences.getInstance();
+  return max(0, freePhotoMeals - (prefs.getInt(_freePhotosKey(userId)) ?? 0));
+});
+
+/// Counts one successful photo meal against the free tries and returns how
+/// many are left.
+Future<int?> countFreePhoto(WidgetRef ref) async {
+  final key = _freePhotosKey((await ref.read(authStateProvider.future))?.id);
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setInt(key, (prefs.getInt(key) ?? 0) + 1);
+  ref.invalidate(freePhotosLeftProvider);
+  return ref.read(freePhotosLeftProvider.future);
+}

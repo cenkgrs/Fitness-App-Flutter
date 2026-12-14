@@ -149,6 +149,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/coach',
         builder: (context, state) => const AiChatScreen(),
       ),
+      // Top level (not under /profile) so features in any tab can open them
+      // and come straight back.
+      GoRoute(path: '/premium', builder: (context, state) => const PaywallScreen()),
+      GoRoute(path: '/privacy-policy', builder: (context, state) => const PrivacyPolicyScreen()),
       GoRoute(
         path: '/checkin',
         builder: (context, state) => const CheckInScreen(),

@@ -8,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/ai/ai_providers.dart';
+import '../../../shared/ai/ai_consent.dart';
 import '../../../shared/utils/text_case.dart';
 import '../../../shared/utils/weight_formatter.dart';
 import '../../goals/presentation/controllers/goal_providers.dart';
@@ -34,7 +35,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     final l10n = AppLocalizations.of(context)!;
     if (!await requirePremium(context, ref)) return;
+    if (!mounted || !await ensureAiConsent(context, ref)) return;
     final goal = await ref.read(activeGoalProvider.future);
+    if (!mounted) return;
     setState(() => _coachLoading = true);
     try {
       final text = await coach.weeklyReview(result.toJson(), goal: goal?.type.name ?? '', locale: locale);

@@ -6,11 +6,12 @@ import WidgetKit
 /// (lib/core/providers/home_widget_sync.dart); this only reads them.
 private let appGroup = "group.com.silveroaktech.thrive"
 
-private let accent = Color(red: 0xD0 / 255, green: 0x66 / 255, blue: 0x43 / 255)
-private let cream = Color(red: 0xF3 / 255, green: 0xEE / 255, blue: 0xE7 / 255)
-private let muted = Color(red: 0xA3 / 255, green: 0x9A / 255, blue: 0x8F / 255)
-private let track = Color(red: 0x33 / 255, green: 0x2E / 255, blue: 0x29 / 255)
-private let charcoal = Color(red: 0x14 / 255, green: 0x12 / 255, blue: 0x10 / 255)
+// Olive palette, light like the app: ink card, olive ink.
+private let accent = Color(red: 0x45 / 255, green: 0x52 / 255, blue: 0x30 / 255)
+private let ink = Color(red: 0x22 / 255, green: 0x27 / 255, blue: 0x1A / 255)
+private let muted = Color(red: 0x54 / 255, green: 0x5B / 255, blue: 0x45 / 255)
+private let track = Color(red: 0xDE / 255, green: 0xDF / 255, blue: 0xC8 / 255)
+private let paper = Color(red: 0xF5 / 255, green: 0xF5 / 255, blue: 0xEA / 255)
 
 struct TodayEntry: TimelineEntry {
   let date: Date
@@ -114,7 +115,7 @@ struct TodayWidgetView: View {
     Group {
       if family == .systemMedium { medium } else { small }
     }
-    .widgetBackground(charcoal)
+    .widgetBackground(paper)
   }
 
   private var calories: some View {
@@ -123,7 +124,7 @@ struct TodayWidgetView: View {
       VStack(spacing: 0) {
         Text(entry.kcalLeft.map(String.init) ?? "–")
           .font(.system(size: 20, weight: .bold).monospacedDigit())
-          .foregroundColor(cream)
+          .foregroundColor(ink)
           .minimumScaleFactor(0.6)
         Text(entry.labelKcalLeft).font(.system(size: 9)).foregroundColor(muted).lineLimit(1)
       }
@@ -138,7 +139,7 @@ struct TodayWidgetView: View {
         Spacer()
         Text("\(entry.proteinConsumed ?? 0)/\(entry.proteinGoal ?? 0) g")
           .font(.caption2.monospacedDigit())
-          .foregroundColor(cream)
+          .foregroundColor(ink)
       }
       Bar(progress: entry.proteinProgress)
     }
@@ -161,7 +162,7 @@ struct TodayWidgetView: View {
           .lineLimit(1)
         protein
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-          Text("\(entry.streak)").font(.title3.weight(.bold).monospacedDigit()).foregroundColor(cream)
+          Text("\(entry.streak)").font(.title3.weight(.bold).monospacedDigit()).foregroundColor(ink)
           Text(entry.labelStreak).font(.caption).foregroundColor(muted)
         }
       }

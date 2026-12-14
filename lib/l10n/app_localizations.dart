@@ -1808,7 +1808,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'No ads, plus the AI coach.'**
+  /// **'Log meals from a photo and train with a coach that knows your numbers.'**
   String get paywallSubtitle;
 
   /// No description provided for @paywallFeatureNoAds.
@@ -3190,6 +3190,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove exercise'**
   String get exerciseEditorRemove;
+
+  /// No description provided for @paywallFeaturePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap your plate, get calories and macros'**
+  String get paywallFeaturePhoto;
+
+  /// No description provided for @paywallFeatureWeeklyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A weekly review from your coach'**
+  String get paywallFeatureWeeklyReview;
+
+  /// No description provided for @paywallFeatureChat.
+  ///
+  /// In en, this message translates to:
+  /// **'{premium} coach messages a day instead of {free}'**
+  String paywallFeatureChat(int premium, int free);
+
+  /// No description provided for @paywallPlanYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get paywallPlanYearly;
+
+  /// No description provided for @paywallPlanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallPlanMonthly;
+
+  /// No description provided for @paywallPlanWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get paywallPlanWeekly;
+
+  /// No description provided for @paywallPricePerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String paywallPricePerYear(String price);
+
+  /// No description provided for @paywallPricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String paywallPricePerMonth(String price);
+
+  /// No description provided for @paywallPricePerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / week'**
+  String paywallPricePerWeek(String price);
+
+  /// No description provided for @paywallMonthlyEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'Works out to {price} a month'**
+  String paywallMonthlyEquivalent(String price);
+
+  /// No description provided for @paywallSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String paywallSave(int percent);
+
+  /// No description provided for @paywallTrialButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {days} days free'**
+  String paywallTrialButton(int days);
+
+  /// No description provided for @paywallTrialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days free, then {price}.'**
+  String paywallTrialNote(int days, String price);
+
+  /// No description provided for @paywallWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on Premium now.'**
+  String get paywallWelcome;
+
+  /// No description provided for @photoFreeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Your free photos are used up} =1{1 free photo left} other{{count} free photos left}}'**
+  String photoFreeLeft(int count);
+
+  /// No description provided for @aiChatFreeLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your free messages for today. Premium gives you {premium} a day.'**
+  String aiChatFreeLimitReached(int premium);
+
+  /// No description provided for @premiumSeePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See Premium'**
+  String get premiumSeePlans;
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share data with Google\'s AI?'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'GainStack\'s AI features run on Google Gemini. When you use one, this is sent to Google:'**
+  String get aiConsentIntro;
+
+  /// No description provided for @aiConsentItemMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal photos and descriptions'**
+  String get aiConsentItemMeals;
+
+  /// No description provided for @aiConsentItemChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages to the coach'**
+  String get aiConsentItemChat;
+
+  /// No description provided for @aiConsentItemProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'For programs: age, gender, height, weight, goal, training preferences and equipment'**
+  String get aiConsentItemProfile;
+
+  /// No description provided for @aiConsentItemProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'For the weekly review: a summary of your calories, weight trend and workouts'**
+  String get aiConsentItemProgress;
+
+  /// No description provided for @aiConsentUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and email aren\'t included. Google may use this content to improve its products, and human reviewers may read it. Everything else in the app works without AI, and you can change your mind in Settings.'**
+  String get aiConsentUse;
+
+  /// No description provided for @aiConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get aiConsentAllow;
+
+  /// No description provided for @aiConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get aiConsentDecline;
+
+  /// No description provided for @settingsAiConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Share data with Google\'s AI'**
+  String get settingsAiConsent;
+
+  /// No description provided for @progressTabActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get progressTabActivity;
+
+  /// No description provided for @historyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String historyRange(int days);
+
+  /// No description provided for @historyCaloriesEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories eaten'**
+  String get historyCaloriesEaten;
+
+  /// No description provided for @historyWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get historyWater;
+
+  /// No description provided for @historyDailyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} a day on average'**
+  String historyDailyAverage(String value);
+
+  /// No description provided for @historyGoalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {goal} · reached on {count} of {total} days'**
+  String historyGoalDays(String goal, int count, int total);
+
+  /// No description provided for @historyBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {value}'**
+  String historyBest(String value);
+
+  /// No description provided for @historyNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged in this period yet'**
+  String get historyNoData;
+
+  /// No description provided for @historyHealthPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Apple Health to see your steps and active calories over time'**
+  String get historyHealthPrompt;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goals'**
+  String get goalsTitle;
+
+  /// No description provided for @goalsStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1-day streak} other{{count}-day streak}}'**
+  String goalsStreak(int count);
+
+  /// No description provided for @goalsStreakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Days in a row you hit at least 80% of your goals'**
+  String get goalsStreakHint;
+
+  /// No description provided for @goalsAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today. Nice work.'**
+  String get goalsAllDone;
+
+  /// No description provided for @goalsAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your goal for today?'**
+  String get goalsAskTitle;
+
+  /// No description provided for @goalsAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own on top of the ones the app tracks for you.'**
+  String get goalsAskBody;
+
+  /// No description provided for @goalsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get goalsAdd;
+
+  /// No description provided for @goalsSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get goalsSkip;
+
+  /// No description provided for @goalsAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 100 squats, no sugar'**
+  String get goalsAddHint;
+
+  /// No description provided for @goalsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'From recent days'**
+  String get goalsRecent;
+
+  /// No description provided for @goalWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish today\'s workout'**
+  String get goalWorkout;
+
+  /// No description provided for @goalSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk {steps} steps'**
+  String goalSteps(String steps);
+
+  /// No description provided for @goalWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink {liters} L of water'**
+  String goalWater(String liters);
+
+  /// No description provided for @goalProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat {grams} g of protein'**
+  String goalProtein(int grams);
+
+  /// No description provided for @goalMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Log {count} meals'**
+  String goalMeals(int count);
+
+  /// No description provided for @historyOnTargetDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {goal} ± 10% · on target {count} of {total} days'**
+  String historyOnTargetDays(String goal, int count, int total);
 }
 
 class _AppLocalizationsDelegate

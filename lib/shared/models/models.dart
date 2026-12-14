@@ -13,3 +13,4 @@ export 'weight_entry.dart';
 export 'progress_metric.dart';
 export 'app_settings.dart';
 export 'chat_message.dart';
+export 'daily_goal.dart';

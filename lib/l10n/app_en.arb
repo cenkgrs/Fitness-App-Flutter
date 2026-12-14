@@ -523,7 +523,7 @@
   "muscleGroupFullBody": "Full body",
   "settingsSubscription": "Subscription",
   "paywallTitle": "GainStack Premium",
-  "paywallSubtitle": "No ads, plus the AI coach.",
+  "paywallSubtitle": "Log meals from a photo and train with a coach that knows your numbers.",
   "paywallFeatureNoAds": "No ads",
   "paywallFeatureAiWorkouts": "AI-built workout programs",
   "paywallFeatureAiMeals": "Log meals by typing them out",
@@ -1061,5 +1061,215 @@
       }
     }
   },
-  "exerciseEditorRemove": "Remove exercise"
+  "exerciseEditorRemove": "Remove exercise",
+  "paywallFeaturePhoto": "Snap your plate, get calories and macros",
+  "paywallFeatureWeeklyReview": "A weekly review from your coach",
+  "paywallFeatureChat": "{premium} coach messages a day instead of {free}",
+  "@paywallFeatureChat": {
+    "placeholders": {
+      "premium": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallPlanYearly": "Yearly",
+  "paywallPlanMonthly": "Monthly",
+  "paywallPlanWeekly": "Weekly",
+  "paywallPricePerYear": "{price} / year",
+  "@paywallPricePerYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPricePerMonth": "{price} / month",
+  "@paywallPricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPricePerWeek": "{price} / week",
+  "@paywallPricePerWeek": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallMonthlyEquivalent": "Works out to {price} a month",
+  "@paywallMonthlyEquivalent": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSave": "Save {percent}%",
+  "@paywallSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallTrialButton": "Try {days} days free",
+  "@paywallTrialButton": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallTrialNote": "{days} days free, then {price}.",
+  "@paywallTrialNote": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallWelcome": "You're on Premium now.",
+  "photoFreeLeft": "{count, plural, =0{Your free photos are used up} =1{1 free photo left} other{{count} free photos left}}",
+  "@photoFreeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiChatFreeLimitReached": "That's your free messages for today. Premium gives you {premium} a day.",
+  "@aiChatFreeLimitReached": {
+    "placeholders": {
+      "premium": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumSeePlans": "See Premium",
+  "aiConsentTitle": "Share data with Google's AI?",
+  "aiConsentIntro": "GainStack's AI features run on Google Gemini. When you use one, this is sent to Google:",
+  "aiConsentItemMeals": "Meal photos and descriptions",
+  "aiConsentItemChat": "Your messages to the coach",
+  "aiConsentItemProfile": "For programs: age, gender, height, weight, goal, training preferences and equipment",
+  "aiConsentItemProgress": "For the weekly review: a summary of your calories, weight trend and workouts",
+  "aiConsentUse": "Your name and email aren't included. Google may use this content to improve its products, and human reviewers may read it. Everything else in the app works without AI, and you can change your mind in Settings.",
+  "aiConsentAllow": "Allow",
+  "aiConsentDecline": "Not now",
+  "settingsAiConsent": "Share data with Google's AI",
+  "progressTabActivity": "Activity",
+  "historyRange": "{days} days",
+  "@historyRange": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "historyCaloriesEaten": "Calories eaten",
+  "historyWater": "Water",
+  "historyDailyAverage": "{value} a day on average",
+  "@historyDailyAverage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "historyGoalDays": "Goal {goal} · reached on {count} of {total} days",
+  "@historyGoalDays": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyBest": "Best: {value}",
+  "@historyBest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoData": "Nothing logged in this period yet",
+  "historyHealthPrompt": "Connect Apple Health to see your steps and active calories over time",
+  "goalsTitle": "Today's goals",
+  "goalsStreak": "{count, plural, =1{1-day streak} other{{count}-day streak}}",
+  "@goalsStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsStreakHint": "Days in a row you hit at least 80% of your goals",
+  "goalsAllDone": "All done for today. Nice work.",
+  "goalsAskTitle": "What's your goal for today?",
+  "goalsAskBody": "Add your own on top of the ones the app tracks for you.",
+  "goalsAdd": "Add a goal",
+  "goalsSkip": "Not today",
+  "goalsAddHint": "e.g. 100 squats, no sugar",
+  "goalsRecent": "From recent days",
+  "goalWorkout": "Finish today's workout",
+  "goalSteps": "Walk {steps} steps",
+  "@goalSteps": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "goalWater": "Drink {liters} L of water",
+  "@goalWater": {
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "goalProtein": "Eat {grams} g of protein",
+  "@goalProtein": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "goalMeals": "Log {count} meals",
+  "@goalMeals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyOnTargetDays": "Goal {goal} ± 10% · on target {count} of {total} days",
+  "@historyOnTargetDays": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -17,6 +17,7 @@ import '../../../workouts/presentation/controllers/workout_providers.dart';
 import '../../domain/measurement_repository.dart';
 import '../controllers/measurement_providers.dart';
 import '../controllers/progress_providers.dart';
+import '../widgets/activity_history_tab.dart';
 import '../widgets/consistency_heatmap.dart';
 import '../../../workouts/presentation/workout_names.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -39,6 +40,13 @@ String _measurementLabel(AppLocalizations l10n, String key) => switch (key) {
       _ => key,
     };
 
+/// Set to a tab index to switch the Progress tab there (e.g. from a home
+/// screen card); the screen clears it once it has moved.
+final progressTabRequestProvider = StateProvider<int?>((ref) => null);
+
+/// Index of the Activity tab.
+const progressActivityTab = 1;
+
 class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key});
 
@@ -47,7 +55,16 @@ class ProgressScreen extends ConsumerStatefulWidget {
 }
 
 class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabController = TabController(length: 4, vsync: this);
+  late final TabController _tabController =
+      TabController(length: 5, vsync: this, initialIndex: ref.read(progressTabRequestProvider) ?? 0);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(progressTabRequestProvider.notifier).state = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -58,6 +75,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    ref.listen(progressTabRequestProvider, (_, tab) {
+      if (tab == null) return;
+      _tabController.animateTo(tab);
+      ref.read(progressTabRequestProvider.notifier).state = null;
+    });
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.progressScreenTitle),
@@ -74,6 +96,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
           tabAlignment: TabAlignment.start,
           tabs: [
             Tab(text: l10n.progressTabWeight),
+            Tab(text: l10n.progressTabActivity),
             Tab(text: l10n.progressTabStrength),
             Tab(text: l10n.progressTabConsistency),
             Tab(text: l10n.progressTabMeasurements),
@@ -82,7 +105,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [_WeightTab(), _StrengthTab(), _ConsistencyTab(), _MeasurementsTab()],
+        children: const [_WeightTab(), ActivityHistoryTab(), _StrengthTab(), _ConsistencyTab(), _MeasurementsTab()],
       ),
     );
   }
@@ -296,9 +319,12 @@ class _ConsistencyTab extends ConsumerWidget {
           error: (e, st) => const SizedBox.shrink(),
           data: (c) => Row(
             children: [
-              Expanded(child: StatCard(icon: AppIcons.fire, value: '${c.currentStreak}', label: l10n.progressCurrentStreak)),
+              Expanded(
+                  child: StatCard(icon: AppIcons.fire, value: '${c.currentStreak}', label: l10n.progressCurrentStreak)),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: StatCard(icon: AppIcons.trophy, value: '${c.longestStreak}', label: l10n.progressLongestStreak)),
+              Expanded(
+                  child:
+                      StatCard(icon: AppIcons.trophy, value: '${c.longestStreak}', label: l10n.progressLongestStreak)),
             ],
           ),
         ),
@@ -358,10 +384,7 @@ class _MeasurementsTabState extends ConsumerState<_MeasurementsTab> {
           data: (metrics) {
             final byKey = <String, List<ChartPoint>>{};
             for (final key in measurementKeys) {
-              byKey[key] = metrics
-                  .where((m) => m.metricKey == key)
-                  .map((m) => ChartPoint(m.date, m.value))
-                  .toList();
+              byKey[key] = metrics.where((m) => m.metricKey == key).map((m) => ChartPoint(m.date, m.value)).toList();
             }
             if (metrics.isEmpty) {
               return EmptyState(

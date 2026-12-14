@@ -20,7 +20,10 @@ import '../../../profile/presentation/controllers/profile_providers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../workouts/presentation/controllers/workout_providers.dart';
 import '../../../workouts/presentation/workout_names.dart';
+import '../widgets/daily_goals_card.dart';
 import '../widgets/streak_tracker_card.dart';
+import '../../../goals/presentation/controllers/daily_goal_providers.dart';
+import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../../shared/utils/text_case.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../subscription/presentation/controllers/subscription_providers.dart';
@@ -40,9 +43,8 @@ class HomeScreen extends ConsumerWidget {
     final consistencyAsync = ref.watch(consistencyProvider);
 
     final hour = DateTime.now().hour;
-    final greeting = hour < 12
-        ? l10n.homeGreetingMorning
-        : (hour < 18 ? l10n.homeGreetingAfternoon : l10n.homeGreetingEvening);
+    final greeting =
+        hour < 12 ? l10n.homeGreetingMorning : (hour < 18 ? l10n.homeGreetingAfternoon : l10n.homeGreetingEvening);
     final name = profileAsync.valueOrNull?.name.isNotEmpty == true
         ? profileAsync.valueOrNull!.name
         : (user?.displayName ?? l10n.homeDefaultAthleteName);
@@ -82,6 +84,7 @@ class HomeScreen extends ConsumerWidget {
           ref.invalidate(todaysWorkoutDayProvider);
           ref.invalidate(weightEntriesProvider);
           ref.invalidate(dailyHealthStatsProvider);
+          ref.invalidate(customGoalsProvider);
         },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -96,6 +99,8 @@ class HomeScreen extends ConsumerWidget {
               error: (e, st) => const SizedBox.shrink(),
               data: (c) => StreakTrackerCard(consistency: c),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const DailyGoalsCard(),
             if (ref.watch(checkInDueProvider).valueOrNull == true) ...[
               const SizedBox(height: AppSpacing.md),
               AppCard(
@@ -253,13 +258,9 @@ class _WeightGoalCard extends ConsumerWidget {
     final target = goal?.targetWeightKg;
     if (start == null || target == null) return const SizedBox.shrink();
 
-    final latest = entries.isEmpty
-        ? start
-        : entries.reduce((a, b) => a.date.isAfter(b.date) ? a : b).weightKg;
+    final latest = entries.isEmpty ? start : entries.reduce((a, b) => a.date.isAfter(b.date) ? a : b).weightKg;
     final totalChange = (start - target).abs();
-    final progress = totalChange < 0.01
-        ? 1.0
-        : ((start - latest) / (start - target)).clamp(0.0, 1.0);
+    final progress = totalChange < 0.01 ? 1.0 : ((start - latest) / (start - target)).clamp(0.0, 1.0);
     final remaining = (latest - target).abs();
 
     return Padding(
@@ -324,6 +325,11 @@ class _HealthStatsCard extends ConsumerWidget {
           );
         }
         return AppCard(
+          // History lives in Progress > Activity.
+          onTap: () {
+            ref.read(progressTabRequestProvider.notifier).state = progressActivityTab;
+            context.go('/progress');
+          },
           child: Row(
             children: [
               Expanded(

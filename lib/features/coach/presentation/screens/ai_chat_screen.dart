@@ -7,9 +7,13 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/ai/ai_providers.dart';
+import '../../../../shared/ai/ai_consent.dart';
 import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
+import '../../../subscription/domain/premium_limits.dart';
+import '../../../subscription/presentation/controllers/subscription_gate.dart';
+import '../../../subscription/presentation/controllers/subscription_providers.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/utils/locale_resolver.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -67,6 +71,19 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     });
   }
 
+  /// Premium, or no paywall configured at all.
+  Future<bool> _hasFullChat() async =>
+      !ref.read(premiumGateEnabledProvider) || await ref.read(subscriptionStatusProvider.future);
+
+  Future<void> _seePremium() async {
+    if (await requirePremium(context, ref) && mounted) {
+      setState(() {
+        _limitReached = false;
+        _remainingToday = null;
+      });
+    }
+  }
+
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending || _limitReached) return;
@@ -75,6 +92,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
 
     final l10n = AppLocalizations.of(context)!;
     final locale = resolveLanguageCode(ref.read(settingsControllerProvider).languageCode);
+    if (!await ensureAiConsent(context, ref) || !mounted || _sending) return;
 
     setState(() {
       _messages.add(ChatMessage(
@@ -89,13 +107,18 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     _scrollToBottom();
 
     try {
-      final reply = await service.sendMessage(text, locale: locale);
+      final reply = await service.sendMessage(text, locale: locale, isPremium: await _hasFullChat());
       if (!mounted) return;
       setState(() {
         _remainingToday = reply.remainingToday;
         if (reply.limitReached || reply.text == null) {
+          // Never sent: hand the question back instead of leaving it
+          // hanging in the chat unanswered.
           _limitReached = true;
+          _messages.removeLast();
+          _input.text = text;
         } else {
+          _limitReached = reply.remainingToday <= 0;
           _messages.add(ChatMessage(
             id: const Uuid().v4(),
             role: ChatRole.assistant,
@@ -185,7 +208,20 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           if (_limitReached)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin, vertical: AppSpacing.sm),
-              child: Text(l10n.aiChatLimitReached, style: AppTypography.caption),
+              child: ref.watch(premiumGateEnabledProvider) && ref.watch(subscriptionStatusProvider).valueOrNull == false
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.aiChatFreeLimitReached(premiumChatMessagesPerDay),
+                            style: AppTypography.bodyMd,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        TextButton(onPressed: _seePremium, child: Text(l10n.premiumSeePlans)),
+                      ],
+                    )
+                  : Text(l10n.aiChatLimitReached, style: AppTypography.caption),
             ),
           DecoratedBox(
             decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.surfaceBorder))),

@@ -11,10 +11,12 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/ai/ai_providers.dart';
+import '../../../../shared/ai/ai_consent.dart';
 import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../subscription/presentation/controllers/subscription_gate.dart';
+import '../../../subscription/presentation/controllers/subscription_providers.dart';
 import '../../data/dish_catalog.dart';
 import '../controllers/nutrition_providers.dart';
 import '../portion_labels.dart';
@@ -141,6 +143,7 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
             onSearch: _onSearchChanged,
             onSelectFood: (food) => _showQuantitySheet(food),
             onPhoto: ref.watch(aiFoodParserProvider) == null ? null : _logFromPhoto,
+            freePhotosLeft: ref.watch(freePhotosLeftProvider).valueOrNull,
           ),
           _QuickAddTab(onSave: _addEntries),
         ],
@@ -152,7 +155,11 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     final l10n = AppLocalizations.of(context)!;
     final parser = ref.read(aiFoodParserProvider);
     if (parser == null) return;
-    if (!await requirePremium(context, ref)) return;
+    // Free users get a few photos to try before the paywall.
+    final freeLeft = await ref.read(freePhotosLeftProvider.future);
+    if (!mounted) return;
+    if (freeLeft == 0 && !await requirePremium(context, ref)) return;
+    if (!mounted || !await ensureAiConsent(context, ref)) return;
     if (!mounted) return;
 
     final source = await showModalBottomSheet<ImageSource>(
@@ -217,6 +224,9 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.photoNoFood)));
       return;
     }
+    // Only photos that found something use up a free try.
+    if (freeLeft != null && freeLeft > 0) await countFreePhoto(ref);
+    if (!mounted) return;
     final kept = await showMealReviewSheet(context, entries);
     if (kept != null && kept.isNotEmpty) await _addEntries(kept);
   }
@@ -271,12 +281,16 @@ class _SearchTab extends StatelessWidget {
   final ValueChanged<Food> onSelectFood;
   final VoidCallback? onPhoto;
 
+  /// Free photo tries left; null when photos aren't limited.
+  final int? freePhotosLeft;
+
   const _SearchTab({
     required this.searchController,
     required this.results,
     required this.onSearch,
     required this.onSelectFood,
     this.onPhoto,
+    this.freePhotosLeft,
   });
 
   @override
@@ -311,6 +325,11 @@ class _SearchTab extends StatelessWidget {
                       children: [
                         Text(l10n.photoLogButton, style: AppTypography.headingSm),
                         Text(l10n.photoLogHint, style: AppTypography.caption),
+                        if (freePhotosLeft != null)
+                          Text(
+                            l10n.photoFreeLeft(freePhotosLeft!),
+                            style: AppTypography.caption.copyWith(color: AppColors.primary),
+                          ),
                       ],
                     ),
                   ),
@@ -536,6 +555,8 @@ class _QuickAddTabState extends ConsumerState<_QuickAddTab> {
     if (parser == null || _aiText.text.trim().isEmpty) return;
     final locale = Localizations.localeOf(context).languageCode;
     if (!await requirePremium(context, ref)) return;
+    if (!mounted || !await ensureAiConsent(context, ref)) return;
+    if (!mounted) return;
     setState(() => _aiLoading = true);
     try {
       final entries = await parser.parseMealText(_aiText.text.trim(), locale: locale);

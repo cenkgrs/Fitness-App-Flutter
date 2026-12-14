@@ -934,7 +934,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paywallTitle => 'GainStack Premium';
 
   @override
-  String get paywallSubtitle => 'Reklamsız kullanım ve AI koç.';
+  String get paywallSubtitle =>
+      'Öğününü fotoğrafla kaydet, seni tanıyan bir koçla çalış.';
 
   @override
   String get paywallFeatureNoAds => 'Reklamsız';
@@ -1756,4 +1757,219 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exerciseEditorRemove => 'Hareketi çıkar';
+
+  @override
+  String get paywallFeaturePhoto => 'Tabağını çek, kalori ve makroları gör';
+
+  @override
+  String get paywallFeatureWeeklyReview => 'Koçundan haftalık değerlendirme';
+
+  @override
+  String paywallFeatureChat(int premium, int free) {
+    return 'Koça günde $free yerine $premium mesaj';
+  }
+
+  @override
+  String get paywallPlanYearly => 'Yıllık';
+
+  @override
+  String get paywallPlanMonthly => 'Aylık';
+
+  @override
+  String get paywallPlanWeekly => 'Haftalık';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price / yıl';
+  }
+
+  @override
+  String paywallPricePerMonth(String price) {
+    return '$price / ay';
+  }
+
+  @override
+  String paywallPricePerWeek(String price) {
+    return '$price / hafta';
+  }
+
+  @override
+  String paywallMonthlyEquivalent(String price) {
+    return 'Ayda $price tutarında';
+  }
+
+  @override
+  String paywallSave(int percent) {
+    return '%$percent tasarruf';
+  }
+
+  @override
+  String paywallTrialButton(int days) {
+    return '$days gün ücretsiz dene';
+  }
+
+  @override
+  String paywallTrialNote(int days, String price) {
+    return '$days gün ücretsiz, sonra $price.';
+  }
+
+  @override
+  String get paywallWelcome => 'Artık Premium kullanıyorsun.';
+
+  @override
+  String photoFreeLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ücretsiz fotoğraf hakkın kaldı',
+      zero: 'Ücretsiz fotoğraf hakkın doldu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiChatFreeLimitReached(int premium) {
+    return 'Bugünkü ücretsiz mesajların bitti. Premium ile günde $premium mesaj gönderebilirsin.';
+  }
+
+  @override
+  String get premiumSeePlans => 'Premium\'a bak';
+
+  @override
+  String get aiConsentTitle =>
+      'Verilerin Google\'ın yapay zekâsıyla paylaşılsın mı?';
+
+  @override
+  String get aiConsentIntro =>
+      'GainStack\'in yapay zekâ özellikleri Google Gemini ile çalışır. Birini kullandığında Google\'a şunlar gönderilir:';
+
+  @override
+  String get aiConsentItemMeals => 'Öğün fotoğrafların ve yazdıkların';
+
+  @override
+  String get aiConsentItemChat => 'Koça yazdığın mesajlar';
+
+  @override
+  String get aiConsentItemProfile =>
+      'Program için: yaş, cinsiyet, boy, kilo, hedef, antrenman tercihlerin ve ekipmanın';
+
+  @override
+  String get aiConsentItemProgress =>
+      'Haftalık değerlendirme için: kalori, kilo değişimi ve antrenman özetin';
+
+  @override
+  String get aiConsentUse =>
+      'Adın ve e-postan gönderilmez. Google bu içeriği ürünlerini geliştirmek için kullanabilir, insan denetçiler okuyabilir. Uygulamanın geri kalanı yapay zekâ olmadan da çalışır; kararını Ayarlar\'dan değiştirebilirsin.';
+
+  @override
+  String get aiConsentAllow => 'İzin ver';
+
+  @override
+  String get aiConsentDecline => 'Şimdi değil';
+
+  @override
+  String get settingsAiConsent => 'Google yapay zekâsıyla veri paylaş';
+
+  @override
+  String get progressTabActivity => 'Aktivite';
+
+  @override
+  String historyRange(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get historyCaloriesEaten => 'Alınan kalori';
+
+  @override
+  String get historyWater => 'Su';
+
+  @override
+  String historyDailyAverage(String value) {
+    return 'Günde ortalama $value';
+  }
+
+  @override
+  String historyGoalDays(String goal, int count, int total) {
+    return 'Hedef $goal · $total günün $count\'inde tuttu';
+  }
+
+  @override
+  String historyBest(String value) {
+    return 'En iyi: $value';
+  }
+
+  @override
+  String get historyNoData => 'Bu dönemde henüz kayıt yok';
+
+  @override
+  String get historyHealthPrompt =>
+      'Adım ve aktif kalori geçmişini görmek için Apple Sağlık\'ı bağla';
+
+  @override
+  String get goalsTitle => 'Bugünün hedefleri';
+
+  @override
+  String goalsStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün seri',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsStreakHint =>
+      'Hedeflerinin en az %80\'ini tutturduğun ardışık günler';
+
+  @override
+  String get goalsAllDone => 'Bugünlük hepsi tamam. Harika iş.';
+
+  @override
+  String get goalsAskTitle => 'Bugün kendine ne hedef koyuyorsun?';
+
+  @override
+  String get goalsAskBody =>
+      'Uygulamanın senin için takip ettiklerine kendi hedeflerini ekle.';
+
+  @override
+  String get goalsAdd => 'Hedef ekle';
+
+  @override
+  String get goalsSkip => 'Bugün değil';
+
+  @override
+  String get goalsAddHint => 'örn. 100 squat, şekersiz gün';
+
+  @override
+  String get goalsRecent => 'Son günlerden';
+
+  @override
+  String get goalWorkout => 'Bugünkü antrenmanı bitir';
+
+  @override
+  String goalSteps(String steps) {
+    return '$steps adım at';
+  }
+
+  @override
+  String goalWater(String liters) {
+    return '$liters L su iç';
+  }
+
+  @override
+  String goalProtein(int grams) {
+    return '$grams g protein al';
+  }
+
+  @override
+  String goalMeals(int count) {
+    return '$count öğün kaydet';
+  }
+
+  @override
+  String historyOnTargetDays(String goal, int count, int total) {
+    return 'Hedef $goal ± %10 · $total günün $count\'inde hedefte';
+  }
 }

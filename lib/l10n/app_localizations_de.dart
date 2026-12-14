@@ -942,7 +942,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get paywallTitle => 'GainStack Premium';
 
   @override
-  String get paywallSubtitle => 'Keine Werbung, dazu der KI-Coach.';
+  String get paywallSubtitle =>
+      'Mahlzeiten per Foto erfassen und mit einem Coach trainieren, der deine Werte kennt.';
 
   @override
   String get paywallFeatureNoAds => 'Keine Werbung';
@@ -1777,4 +1778,222 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exerciseEditorRemove => 'Übung entfernen';
+
+  @override
+  String get paywallFeaturePhoto =>
+      'Teller fotografieren, Kalorien und Makros sehen';
+
+  @override
+  String get paywallFeatureWeeklyReview =>
+      'Wöchentliche Auswertung von deinem Coach';
+
+  @override
+  String paywallFeatureChat(int premium, int free) {
+    return '$premium Coach-Nachrichten am Tag statt $free';
+  }
+
+  @override
+  String get paywallPlanYearly => 'Jährlich';
+
+  @override
+  String get paywallPlanMonthly => 'Monatlich';
+
+  @override
+  String get paywallPlanWeekly => 'Wöchentlich';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price / Jahr';
+  }
+
+  @override
+  String paywallPricePerMonth(String price) {
+    return '$price / Monat';
+  }
+
+  @override
+  String paywallPricePerWeek(String price) {
+    return '$price / Woche';
+  }
+
+  @override
+  String paywallMonthlyEquivalent(String price) {
+    return 'Umgerechnet $price im Monat';
+  }
+
+  @override
+  String paywallSave(int percent) {
+    return '$percent % sparen';
+  }
+
+  @override
+  String paywallTrialButton(int days) {
+    return '$days Tage kostenlos testen';
+  }
+
+  @override
+  String paywallTrialNote(int days, String price) {
+    return '$days Tage kostenlos, danach $price.';
+  }
+
+  @override
+  String get paywallWelcome => 'Du hast jetzt Premium.';
+
+  @override
+  String photoFreeLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Gratis-Fotos',
+      one: 'Noch 1 Gratis-Foto',
+      zero: 'Deine Gratis-Fotos sind aufgebraucht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiChatFreeLimitReached(int premium) {
+    return 'Deine kostenlosen Nachrichten für heute sind verbraucht. Mit Premium sind es $premium am Tag.';
+  }
+
+  @override
+  String get premiumSeePlans => 'Premium ansehen';
+
+  @override
+  String get aiConsentTitle => 'Daten mit der KI von Google teilen?';
+
+  @override
+  String get aiConsentIntro =>
+      'Die KI-Funktionen von GainStack laufen über Google Gemini. Wenn du eine nutzt, wird Folgendes an Google gesendet:';
+
+  @override
+  String get aiConsentItemMeals => 'Fotos und Beschreibungen deiner Mahlzeiten';
+
+  @override
+  String get aiConsentItemChat => 'Deine Nachrichten an den Coach';
+
+  @override
+  String get aiConsentItemProfile =>
+      'Für Programme: Alter, Geschlecht, Größe, Gewicht, Ziel, Trainingsvorlieben und Geräte';
+
+  @override
+  String get aiConsentItemProgress =>
+      'Für die Wochenauswertung: eine Übersicht zu Kalorien, Gewichtsverlauf und Training';
+
+  @override
+  String get aiConsentUse =>
+      'Dein Name und deine E-Mail sind nicht dabei. Google kann diese Inhalte zur Verbesserung seiner Produkte nutzen, und Prüfer können sie lesen. Alles andere in der App funktioniert ohne KI, und du kannst deine Wahl in den Einstellungen ändern.';
+
+  @override
+  String get aiConsentAllow => 'Erlauben';
+
+  @override
+  String get aiConsentDecline => 'Jetzt nicht';
+
+  @override
+  String get settingsAiConsent => 'Daten mit der KI von Google teilen';
+
+  @override
+  String get progressTabActivity => 'Aktivität';
+
+  @override
+  String historyRange(int days) {
+    return '$days Tage';
+  }
+
+  @override
+  String get historyCaloriesEaten => 'Gegessene Kalorien';
+
+  @override
+  String get historyWater => 'Wasser';
+
+  @override
+  String historyDailyAverage(String value) {
+    return 'Im Schnitt $value am Tag';
+  }
+
+  @override
+  String historyGoalDays(String goal, int count, int total) {
+    return 'Ziel $goal · an $count von $total Tagen erreicht';
+  }
+
+  @override
+  String historyBest(String value) {
+    return 'Bestwert: $value';
+  }
+
+  @override
+  String get historyNoData => 'In diesem Zeitraum noch nichts erfasst';
+
+  @override
+  String get historyHealthPrompt =>
+      'Verbinde Apple Health, um Schritte und aktive Kalorien im Verlauf zu sehen';
+
+  @override
+  String get goalsTitle => 'Ziele für heute';
+
+  @override
+  String goalsStreak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage in Folge',
+      one: '1 Tag in Folge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalsStreakHint =>
+      'Tage in Folge mit mindestens 80 % deiner Ziele';
+
+  @override
+  String get goalsAllDone => 'Für heute alles erledigt. Stark.';
+
+  @override
+  String get goalsAskTitle => 'Was ist dein Ziel für heute?';
+
+  @override
+  String get goalsAskBody =>
+      'Ergänze eigene Ziele zu denen, die die App für dich verfolgt.';
+
+  @override
+  String get goalsAdd => 'Ziel hinzufügen';
+
+  @override
+  String get goalsSkip => 'Heute nicht';
+
+  @override
+  String get goalsAddHint => 'z. B. 100 Kniebeugen, kein Zucker';
+
+  @override
+  String get goalsRecent => 'Aus den letzten Tagen';
+
+  @override
+  String get goalWorkout => 'Heutiges Training abschließen';
+
+  @override
+  String goalSteps(String steps) {
+    return '$steps Schritte gehen';
+  }
+
+  @override
+  String goalWater(String liters) {
+    return '$liters L Wasser trinken';
+  }
+
+  @override
+  String goalProtein(int grams) {
+    return '$grams g Protein essen';
+  }
+
+  @override
+  String goalMeals(int count) {
+    return '$count Mahlzeiten erfassen';
+  }
+
+  @override
+  String historyOnTargetDays(String goal, int count, int total) {
+    return 'Ziel $goal ± 10 % · an $count von $total Tagen im Ziel';
+  }
 }

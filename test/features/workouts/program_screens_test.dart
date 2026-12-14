@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:repwise/core/theme/app_theme.dart';
+import 'package:repwise/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:repwise/features/profile/presentation/controllers/profile_providers.dart';
 import 'package:repwise/features/settings/domain/settings_repository.dart';
 import 'package:repwise/features/settings/presentation/controllers/settings_controller.dart';
@@ -20,6 +21,7 @@ import 'package:repwise/l10n/app_localizations.dart';
 import 'package:repwise/shared/ai/ai_providers.dart';
 import 'package:repwise/shared/ai/ai_workout_coach.dart';
 import 'package:repwise/shared/models/models.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _profile = UserProfile(
   userId: 'u1',
@@ -106,6 +108,7 @@ void main() {
   late _FakeCoach coach;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({'ai_data_consent_local': true});
     final starter = const WorkoutProgramGenerator().generate(_profile).copyWith(id: 'p1', isActive: true);
     final old = const WorkoutProgramGenerator()
         .generate(_profile)
@@ -134,13 +137,14 @@ void main() {
       key: UniqueKey(),
       overrides: [
         workoutRepositoryProvider.overrideWithValue(repo),
+        authStateProvider.overrideWith((ref) => Stream.value(null)),
         userProfileProvider.overrideWith((ref) async => _profile),
         workoutSessionsProvider.overrideWith((ref) async => const []),
         settingsRepositoryProvider.overrideWithValue(_FakeSettings()),
         aiWorkoutCoachProvider.overrideWithValue(coach),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         locale: Locale(lang),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -267,7 +271,7 @@ void main() {
         settingsRepositoryProvider.overrideWithValue(_FakeSettings()),
       ],
       child: MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

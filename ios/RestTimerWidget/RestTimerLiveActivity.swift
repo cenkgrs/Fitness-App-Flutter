@@ -2,10 +2,11 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-private let accent = Color(red: 0xD0 / 255, green: 0x66 / 255, blue: 0x43 / 255)
-private let cream = Color(red: 0xF3 / 255, green: 0xEE / 255, blue: 0xE7 / 255)
-private let muted = Color(red: 0xA3 / 255, green: 0x9A / 255, blue: 0x8F / 255)
-private let charcoal = Color(red: 0x14 / 255, green: 0x12 / 255, blue: 0x10 / 255)
+// Olive palette: deep olive banner, cream text, light olive accent.
+private let accent = Color(red: 0xC3 / 255, green: 0xCF / 255, blue: 0x9E / 255)
+private let cream = Color(red: 0xEB / 255, green: 0xEB / 255, blue: 0xD8 / 255)
+private let muted = Color(red: 0xB4 / 255, green: 0xBA / 255, blue: 0x9E / 255)
+private let deepOlive = Color(red: 0x2C / 255, green: 0x35 / 255, blue: 0x1E / 255)
 
 /// Rest countdown on the Lock Screen and in the Dynamic Island. The timer
 /// is date-based, so it stays right while the app is suspended.
@@ -13,7 +14,7 @@ struct RestTimerLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: RestActivityAttributes.self) { context in
       LockScreenView(context: context)
-        .activityBackgroundTint(charcoal)
+        .activityBackgroundTint(deepOlive)
         .activitySystemActionForegroundColor(cream)
     } dynamicIsland: { context in
       DynamicIsland {

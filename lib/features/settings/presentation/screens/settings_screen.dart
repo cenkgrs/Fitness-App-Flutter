@@ -5,6 +5,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/ai/ai_consent.dart';
+import '../../../../shared/ai/ai_providers.dart';
 import '../../../../shared/models/enums.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -118,6 +120,14 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/profile/settings/subscription'),
           ),
           ListTile(title: Text(l10n.settingsSendFeedback), trailing: const Icon(AppIcons.caretRight)),
+          if (ref.watch(aiWorkoutCoachProvider) != null)
+            _SwitchTile(
+              label: l10n.settingsAiConsent,
+              value: ref.watch(aiConsentProvider).valueOrNull ?? false,
+              // Turning it on shows what's shared first; off is immediate.
+              onChanged: (on) =>
+                  on ? ensureAiConsent(context, ref) : ref.read(aiConsentProvider.notifier).set(false),
+            ),
           ListTile(
             title: Text(l10n.settingsPrivacyPolicy),
             trailing: const Icon(AppIcons.caretRight),

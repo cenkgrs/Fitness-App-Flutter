@@ -148,6 +148,17 @@ class SupabaseNutritionRepository implements NutritionRepository {
   }
 
   @override
+  Future<List<Meal>> getMealsBetween(String userId, DateTime start, DateTime end) async {
+    final rows = await _client
+        .from('meals')
+        .select()
+        .eq('user_id', userId)
+        .gte('date', _dateOnly(start))
+        .lte('date', _dateOnly(end));
+    return (rows as List).cast<Map<String, dynamic>>().map(_mealFromRow).toList();
+  }
+
+  @override
   Future<void> saveMeal(Meal meal) async {
     await _client.from('meals').upsert(_mealToRow(meal), onConflict: 'user_id,date,type');
   }
@@ -184,6 +195,20 @@ class SupabaseNutritionRepository implements NutritionRepository {
     final list = (rows as List).cast<Map<String, dynamic>>();
     if (list.isEmpty) return 0;
     return (list.first['amount_ml'] as num).toInt();
+  }
+
+  @override
+  Future<Map<DateTime, int>> getWaterBetween(String userId, DateTime start, DateTime end) async {
+    final rows = await _client
+        .from('water_intake')
+        .select('date, amount_ml')
+        .eq('user_id', userId)
+        .gte('date', _dateOnly(start))
+        .lte('date', _dateOnly(end));
+    return {
+      for (final row in (rows as List).cast<Map<String, dynamic>>())
+        DateTime.parse(row['date'] as String): (row['amount_ml'] as num).toInt(),
+    };
   }
 
   @override

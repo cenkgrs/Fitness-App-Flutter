@@ -47,6 +47,45 @@ class HealthService {
     }
   }
 
+  /// Steps and active calories for each of the [days] days ending today
+  /// (oldest first), or null without access — same rules as [getTodayStats].
+  static Future<List<DailyHealthStats>?> getDailyHistory(int days) async {
+    try {
+      _health.configure();
+      if (!await _hasAccess()) return null;
+      final now = DateTime.now();
+      final first = DateTime(now.year, now.month, now.day - (days - 1));
+      final starts = [for (var i = 0; i < days; i++) DateTime(first.year, first.month, first.day + i)];
+
+      // The total-steps query de-duplicates phone and watch; summing raw
+      // samples would count a walk twice.
+      final steps = await Future.wait([
+        for (final start in starts)
+          _health
+              .getTotalStepsInInterval(start, DateTime(start.year, start.month, start.day + 1))
+              .catchError((_) => null),
+      ]);
+      final energy = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.ACTIVE_ENERGY_BURNED],
+        startTime: first,
+        endTime: now,
+      );
+      final kcal = List<double>.filled(days, 0);
+      for (final point in energy) {
+        final value = point.value;
+        if (value is! NumericHealthValue) continue;
+        final from = point.dateFrom;
+        final index = DateTime(from.year, from.month, from.day).difference(first).inDays;
+        if (index >= 0 && index < days) kcal[index] += value.numericValue.toDouble();
+      }
+      return [
+        for (var i = 0; i < days; i++) DailyHealthStats(steps: steps[i] ?? 0, activeCaloriesBurned: kcal[i]),
+      ];
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Null if permissions aren't granted or health data isn't available on
   /// this device — callers should treat that as "hide the card", not error.
   static Future<DailyHealthStats?> getTodayStats() async {

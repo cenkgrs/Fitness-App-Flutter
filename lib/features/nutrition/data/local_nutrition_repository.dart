@@ -98,6 +98,25 @@ class LocalNutritionRepository implements NutritionRepository {
     return _storage.waterIntakeBox.get(_waterKey(userId, date)) as int? ?? 0;
   }
 
+  static Iterable<DateTime> _days(DateTime start, DateTime end) sync* {
+    for (var d = DateTime(start.year, start.month, start.day);
+        !d.isAfter(end);
+        d = DateTime(d.year, d.month, d.day + 1)) {
+      yield d;
+    }
+  }
+
+  @override
+  Future<List<Meal>> getMealsBetween(String userId, DateTime start, DateTime end) async => [
+        for (final day in _days(start, end)) ...await getMealsForDate(userId, day),
+      ];
+
+  @override
+  Future<Map<DateTime, int>> getWaterBetween(String userId, DateTime start, DateTime end) async => {
+        for (final day in _days(start, end))
+          if (_storage.waterIntakeBox.get(_waterKey(userId, day)) case final int ml when ml > 0) day: ml,
+      };
+
   @override
   Future<void> addWater(String userId, DateTime date, int amountMl) async {
     final key = _waterKey(userId, date);
