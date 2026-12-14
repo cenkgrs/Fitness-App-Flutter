@@ -3502,6 +3502,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goal {goal} ± 10% · on target {count} of {total} days'**
   String historyOnTargetDays(String goal, int count, int total);
+
+  /// No description provided for @feedbackSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'GainStack feedback'**
+  String get feedbackSubject;
+
+  /// No description provided for @feedbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what\'s working, what isn\'t, or what you\'d like to see:\n\n\n\n---\nApp {version} · {os} · {language}'**
+  String feedbackBody(String version, String os, String language);
+
+  /// No description provided for @feedbackNoMailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app set up. Write to us at {email}'**
+  String feedbackNoMailApp(String email);
+
+  /// No description provided for @feedbackCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get feedbackCopy;
+
+  /// No description provided for @goalsTodayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Today only'**
+  String get goalsTodayOnly;
+
+  /// No description provided for @goalsEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get goalsEveryDay;
+
+  /// No description provided for @goalsEveryDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'ll be on your list every day until you remove it.'**
+  String get goalsEveryDayHint;
+
+  /// No description provided for @goalsStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop “{title}” coming back every day?'**
+  String goalsStopTitle(String title);
+
+  /// No description provided for @goalsStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves your list from today. Past days still count for your streak.'**
+  String get goalsStopBody;
+
+  /// No description provided for @goalsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get goalsStop;
+
+  /// No description provided for @goalsAskTitleExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything extra for today?'**
+  String get goalsAskTitleExtra;
 }
 
 class _AppLocalizationsDelegate

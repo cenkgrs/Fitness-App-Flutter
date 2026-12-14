@@ -1972,4 +1972,44 @@ class AppLocalizationsTr extends AppLocalizations {
   String historyOnTargetDays(String goal, int count, int total) {
     return 'Hedef $goal ± %10 · $total günün $count\'inde hedefte';
   }
+
+  @override
+  String get feedbackSubject => 'GainStack geri bildirimi';
+
+  @override
+  String feedbackBody(String version, String os, String language) {
+    return 'Neyin iyi çalıştığını, neyin çalışmadığını ya da ne görmek istediğini yaz:\n\n\n\n---\nUygulama $version · $os · $language';
+  }
+
+  @override
+  String feedbackNoMailApp(String email) {
+    return 'Kurulu bir e-posta uygulaması yok. Bize $email adresinden yazabilirsin';
+  }
+
+  @override
+  String get feedbackCopy => 'Kopyala';
+
+  @override
+  String get goalsTodayOnly => 'Sadece bugün';
+
+  @override
+  String get goalsEveryDay => 'Her gün';
+
+  @override
+  String get goalsEveryDayHint => 'Sen kaldırana kadar her gün listende olur.';
+
+  @override
+  String goalsStopTitle(String title) {
+    return '“$title” artık her gün gelmesin mi?';
+  }
+
+  @override
+  String get goalsStopBody =>
+      'Bugünden itibaren listenden kalkar. Geçmiş günler serinde sayılmaya devam eder.';
+
+  @override
+  String get goalsStop => 'Kaldır';
+
+  @override
+  String get goalsAskTitleExtra => 'Bugüne özel ekstra bir hedefin var mı?';
 }

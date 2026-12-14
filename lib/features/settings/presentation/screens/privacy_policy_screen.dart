@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/config/app_info.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ Last updated: $_lastUpdated
 This Privacy Policy explains what data GainStack ("the App") collects, how it is used, and the choices you have.
 
 1. WHO WE ARE
-GainStack is developed and operated by SilverOak Technologies ("we", "us"). Contact: support@silveroaktech.app
+GainStack is developed and operated by SilverOak Technologies ("we", "us"). Contact: $supportEmail
 
 2. DATA WE COLLECT
 - Account data: email address and authentication identifiers, handled by our backend provider, Supabase.
@@ -80,7 +81,7 @@ We use industry-standard measures (encrypted transport, row-level security on ou
 We may update this policy from time to time. Material changes will be reflected by updating the "Last updated" date above.
 
 10. CONTACT
-Questions about this policy: support@silveroaktech.app
+Questions about this policy: $supportEmail
 ''';
 
 const _trContent = '''
@@ -93,7 +94,7 @@ Son güncelleme: $_lastUpdated
 Bu Gizlilik Politikası, GainStack ("Uygulama") tarafından hangi verilerin toplandığını, nasıl kullanıldığını ve sahip olduğunuz seçenekleri açıklar.
 
 1. BİZ KİMİZ
-GainStack, SilverOak Technologies ("biz") tarafından geliştirilmekte ve işletilmektedir. İletişim: support@silveroaktech.app
+GainStack, SilverOak Technologies ("biz") tarafından geliştirilmekte ve işletilmektedir. İletişim: $supportEmail
 
 2. TOPLADIĞIMIZ VERİLER
 - Hesap verileri: e-posta adresi ve kimlik doğrulama bilgileri, backend sağlayıcımız Supabase üzerinden işlenir.
@@ -133,5 +134,5 @@ Verilerinizi korumak için endüstri standardı önlemler (şifreli iletim, veri
 Bu politikayı zaman zaman güncelleyebiliriz. Önemli değişiklikler yukarıdaki "Son güncelleme" tarihine yansıtılacaktır.
 
 10. İLETİŞİM
-Bu politikayla ilgili sorularınız için: support@silveroaktech.app
+Bu politikayla ilgili sorularınız için: $supportEmail
 ''';

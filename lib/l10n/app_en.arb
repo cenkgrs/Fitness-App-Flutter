@@ -1271,5 +1271,43 @@
         "type": "int"
       }
     }
-  }
+  },
+  "feedbackSubject": "GainStack feedback",
+  "feedbackBody": "Tell us what's working, what isn't, or what you'd like to see:\n\n\n\n---\nApp {version} · {os} · {language}",
+  "@feedbackBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "os": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackNoMailApp": "No mail app set up. Write to us at {email}",
+  "@feedbackNoMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackCopy": "Copy",
+  "goalsTodayOnly": "Today only",
+  "goalsEveryDay": "Every day",
+  "goalsEveryDayHint": "It'll be on your list every day until you remove it.",
+  "goalsStopTitle": "Stop “{title}” coming back every day?",
+  "@goalsStopTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsStopBody": "It leaves your list from today. Past days still count for your streak.",
+  "goalsStop": "Stop",
+  "goalsAskTitleExtra": "Anything extra for today?"
 }

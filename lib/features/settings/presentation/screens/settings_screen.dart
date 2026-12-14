@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/config/app_info.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -119,7 +125,11 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(AppIcons.caretRight),
             onTap: () => context.push('/profile/settings/subscription'),
           ),
-          ListTile(title: Text(l10n.settingsSendFeedback), trailing: const Icon(AppIcons.caretRight)),
+          ListTile(
+            title: Text(l10n.settingsSendFeedback),
+            trailing: const Icon(AppIcons.caretRight),
+            onTap: () => _sendFeedback(context),
+          ),
           if (ref.watch(aiWorkoutCoachProvider) != null)
             _SwitchTile(
               label: l10n.settingsAiConsent,
@@ -142,6 +152,36 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Opens the mail app with a feedback email to [supportEmail], with the app
+/// version, OS and language filled in for us. Without a mail app the
+/// address is shown so it can be copied.
+Future<void> _sendFeedback(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  final language = Localizations.localeOf(context).languageCode;
+  final messenger = ScaffoldMessenger.of(context);
+  final info = await PackageInfo.fromPlatform();
+  final os = '${Platform.isIOS ? 'iOS' : 'Android'} ${Platform.operatingSystemVersion}';
+  final body = l10n.feedbackBody('${info.version} (${info.buildNumber})', os, language);
+  // Encoded by hand: Uri's query encoding turns spaces into "+", which
+  // mail apps show literally.
+  final uri = Uri.parse(
+    'mailto:$supportEmail?subject=${Uri.encodeComponent(l10n.feedbackSubject)}&body=${Uri.encodeComponent(body)}',
+  );
+  var opened = false;
+  try {
+    opened = await launchUrl(uri);
+  } catch (_) {}
+  if (opened) return;
+  messenger.showSnackBar(SnackBar(
+    content: Text(l10n.feedbackNoMailApp(supportEmail)),
+    duration: const Duration(seconds: 8),
+    action: SnackBarAction(
+      label: l10n.feedbackCopy,
+      onPressed: () => Clipboard.setData(const ClipboardData(text: supportEmail)),
+    ),
+  ));
 }
 
 Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {

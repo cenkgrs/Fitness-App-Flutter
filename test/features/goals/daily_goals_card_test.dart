@@ -149,10 +149,77 @@ void main() {
     expect(find.text(l10n.goalsStreak(goalHistoryDays - 1)), findsOneWidget);
   });
 
+  testWidgets('an every-day goal comes back each day and asks before it stops', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    // Added three days ago, ticked the day before yesterday only.
+    final repo = LocalDailyGoalRepository();
+    final added = DateTime(_today().year, _today().month, _today().day - 3);
+    await repo.addRecurring(RecurringGoal(id: 'r1', userId: 'local', title: 'Stretch', createdAt: added));
+    await repo.add(DailyGoal(
+      id: 't1',
+      userId: 'local',
+      date: DateTime(_today().year, _today().month, _today().day - 2),
+      title: 'Stretch',
+      done: true,
+      recurringGoalId: 'r1',
+    ));
+    await pump(tester, const DailyGoalsCard());
+    expect(find.text('Stretch'), findsOneWidget);
+    expect(find.text(l10n.goalsEveryDay), findsOneWidget);
+    expect(find.text(l10n.goalsAskTitleExtra), findsOneWidget, reason: 'still asks for extras');
+    expect(find.text('2/5'), findsOneWidget);
+
+    await tester.tap(find.text('Stretch'));
+    await tester.pumpAndSettle();
+    expect(find.text('3/5'), findsOneWidget);
+    final rows = await repo.getBetween('local', _today(), _today());
+    expect(rows.single.recurringGoalId, 'r1');
+    expect(rows.single.done, isTrue);
+
+    // Swiping asks first; cancelling keeps it.
+    await tester.drag(find.text('Stretch'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.goalsStopBody), findsOneWidget);
+    await tester.tap(find.text(l10n.commonCancel));
+    await tester.pumpAndSettle();
+    expect(find.text('Stretch'), findsOneWidget);
+
+    await tester.drag(find.text('Stretch'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.goalsStop));
+    await tester.pumpAndSettle();
+    expect(find.text('Stretch'), findsNothing);
+    final stopped = (await repo.getRecurring('local')).single;
+    expect(stopped.archivedAt, isNotNull);
+    expect(stopped.isActiveOn(DateTime(_today().year, _today().month, _today().day - 1)), isTrue);
+    expect(stopped.isActiveOn(_today()), isFalse);
+  });
+
+  testWidgets('adding with "every day" makes a recurring goal', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await pump(tester, const DailyGoalsCard());
+    await tester.tap(find.text(l10n.goalsAdd));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '10 min walk');
+    await tester.tap(find.text(l10n.goalsEveryDay));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.goalsEveryDayHint), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, l10n.goalsAdd));
+    await tester.pumpAndSettle();
+    expect((await LocalDailyGoalRepository().getRecurring('local')).single.title, '10 min walk');
+    expect(find.text('10 min walk'), findsOneWidget);
+    expect(find.text(l10n.goalsEveryDay), findsOneWidget);
+  });
+
   for (final lang in ['en', 'tr', 'de', 'es', 'fr']) {
     testWidgets('goals and activity fit a small phone ($lang)', (tester) async {
       await pump(tester, const DailyGoalsCard(), lang: lang);
       expect(tester.takeException(), isNull);
+      await tester.tap(find.text(lookupAppLocalizations(Locale(lang)).goalsAdd).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(lookupAppLocalizations(Locale(lang)).goalsEveryDay));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'add sheet');
       await pump(tester, const SizedBox(height: 1300, child: ActivityHistoryTab()), lang: lang);
       expect(tester.takeException(), isNull);
       await pump(tester, const SizedBox(height: 1300, child: ActivityHistoryTab()), lang: lang, health: false);

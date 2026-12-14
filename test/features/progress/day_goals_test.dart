@@ -3,6 +3,7 @@ import 'package:repwise/features/progress/domain/day_goals.dart';
 import 'package:repwise/features/progress/domain/day_metrics.dart';
 import 'package:repwise/shared/models/models.dart';
 import 'package:repwise/shared/services/health_service.dart';
+import 'package:repwise/features/goals/presentation/controllers/daily_goal_providers.dart';
 
 DayMetrics _day({int? steps = 9000, int water = 2600, double protein = 170, int meals = 3, bool trained = true}) =>
     DayMetrics(
@@ -93,5 +94,22 @@ void main() {
 
     final noHealth = DayMetrics.build(first: first, days: 3, meals: const [], water: const {}, sessions: const [], health: null);
     expect(noHealth.every((d) => d.steps == null), isTrue);
+  });
+
+  test('recurring goals show from the day they were added until stopped, ticks per day', () {
+    final r = RecurringGoal(id: 'r', userId: 'u', title: 'Stretch', createdAt: DateTime(2026, 12, 10, 21));
+    final stopped = r.archived(DateTime(2026, 12, 13, 8));
+    expect(r.isActiveOn(DateTime(2026, 12, 9)), isFalse);
+    expect(r.isActiveOn(DateTime(2026, 12, 10)), isTrue);
+    expect(stopped.isActiveOn(DateTime(2026, 12, 12)), isTrue);
+    expect(stopped.isActiveOn(DateTime(2026, 12, 13)), isFalse);
+
+    final tick = DailyGoal(id: 't', userId: 'u', date: DateTime(2026, 12, 11), title: 'Stretch', done: true, recurringGoalId: 'r');
+    final oneOff = DailyGoal(id: 'o', userId: 'u', date: DateTime(2026, 12, 11), title: 'Read');
+    final day = ownGoalsOn(DateTime(2026, 12, 11), [r], [tick, oneOff]);
+    expect(day.map((g) => (g.title, g.done, g.isRecurring)), [('Stretch', true, true), ('Read', false, false)]);
+    final next = ownGoalsOn(DateTime(2026, 12, 12), [r], const []);
+    expect(next.single.done, isFalse);
+    expect(next.single.row, isNull);
   });
 }

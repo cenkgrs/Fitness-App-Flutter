@@ -565,5 +565,16 @@
   "goalWater": "{liters} L su iç",
   "goalProtein": "{grams} g protein al",
   "goalMeals": "{count} öğün kaydet",
-  "historyOnTargetDays": "Hedef {goal} ± %10 · {total} günün {count}'inde hedefte"
+  "historyOnTargetDays": "Hedef {goal} ± %10 · {total} günün {count}'inde hedefte",
+  "feedbackSubject": "GainStack geri bildirimi",
+  "feedbackBody": "Neyin iyi çalıştığını, neyin çalışmadığını ya da ne görmek istediğini yaz:\n\n\n\n---\nUygulama {version} · {os} · {language}",
+  "feedbackNoMailApp": "Kurulu bir e-posta uygulaması yok. Bize {email} adresinden yazabilirsin",
+  "feedbackCopy": "Kopyala",
+  "goalsTodayOnly": "Sadece bugün",
+  "goalsEveryDay": "Her gün",
+  "goalsEveryDayHint": "Sen kaldırana kadar her gün listende olur.",
+  "goalsStopTitle": "“{title}” artık her gün gelmesin mi?",
+  "goalsStopBody": "Bugünden itibaren listenden kalkar. Geçmiş günler serinde sayılmaya devam eder.",
+  "goalsStop": "Kaldır",
+  "goalsAskTitleExtra": "Bugüne özel ekstra bir hedefin var mı?"
 }

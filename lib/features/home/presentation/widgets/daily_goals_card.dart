@@ -10,7 +10,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/models/models.dart';
 import '../../../../shared/utils/text_case.dart';
 import '../../../goals/presentation/controllers/daily_goal_providers.dart';
 import '../../../progress/domain/day_goals.dart';
@@ -53,7 +52,7 @@ class _GoalsBodyState extends ConsumerState<_GoalsBody> {
   void didUpdateWidget(_GoalsBody old) {
     super.didUpdateWidget(old);
     // Drop overrides the saved data now agrees with.
-    final saved = {for (final g in widget.goals.custom) g.id: g.done};
+    final saved = {for (final g in widget.goals.custom) g.key: g.done};
     _removed.removeWhere((id) => !saved.containsKey(id));
     _doneOverride.removeWhere((id, done) => saved[id] == done || !saved.containsKey(id));
   }
@@ -62,7 +61,7 @@ class _GoalsBodyState extends ConsumerState<_GoalsBody> {
   Widget build(BuildContext context) {
     final custom = [
       for (final g in widget.goals.custom)
-        if (!_removed.contains(g.id)) g.copyWith(done: _doneOverride[g.id] ?? g.done),
+        if (!_removed.contains(g.key)) g.withDone(_doneOverride[g.key] ?? g.done),
     ];
     final goals = TodayGoals(
       auto: widget.goals.auto,
@@ -130,28 +129,33 @@ class _GoalsBodyState extends ConsumerState<_GoalsBody> {
           AnimatedSize(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
-            child: goals.ask ? _AskPanel(suggestions: goals.suggestions) : const SizedBox(width: double.infinity),
+            child: goals.ask
+                ? _AskPanel(suggestions: goals.suggestions, hasRecurring: goals.hasRecurring)
+                : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: AppSpacing.sm),
           for (final g in goals.auto) _AutoGoalTile(goal: g),
           for (final g in goals.custom)
             Dismissible(
-              key: ValueKey(g.id),
+              key: ValueKey(g.key),
               direction: DismissDirection.endToStart,
+              // Stopping an every-day goal is bigger than removing today's,
+              // so it asks first.
+              confirmDismiss: (_) async => !g.isRecurring || await _confirmStop(context, g.title),
               background: Container(
                 alignment: Alignment.centerRight,
                 padding: const EdgeInsets.only(right: AppSpacing.lg),
                 child: const Icon(AppIcons.trash, color: AppColors.error),
               ),
               onDismissed: (_) {
-                setState(() => _removed.add(g.id));
+                setState(() => _removed.add(g.key));
                 controller.remove(g);
               },
               child: _CustomGoalTile(
                 goal: g,
                 onToggle: () {
                   if (!g.done) HapticFeedback.mediumImpact();
-                  setState(() => _doneOverride[g.id] = !g.done);
+                  setState(() => _doneOverride[g.key] = !g.done);
                   controller.setDone(g, !g.done);
                 },
               ),
@@ -171,21 +175,42 @@ class _GoalsBodyState extends ConsumerState<_GoalsBody> {
   }
 }
 
-/// Asks for a goal and saves it.
+Future<bool> _confirmStop(BuildContext context, String title) async {
+  final l10n = AppLocalizations.of(context)!;
+  return await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.goalsStopTitle(title)),
+          content: Text(l10n.goalsStopBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.goalsStop, style: const TextStyle(color: AppColors.error)),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
+
+/// Asks for a goal (today only or every day) and saves it.
 Future<void> addGoalFlow(BuildContext context, WidgetRef ref, List<String> suggestions) async {
-  final title = await showModalBottomSheet<String>(
+  final result = await showModalBottomSheet<(String, bool)>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface1,
     builder: (_) => _AddGoalSheet(suggestions: suggestions),
   );
-  if (title != null && title.trim().isNotEmpty) await ref.read(dailyGoalsControllerProvider).add(title);
+  if (result == null || result.$1.trim().isEmpty) return;
+  await ref.read(dailyGoalsControllerProvider).add(result.$1, everyDay: result.$2);
 }
 
 class _AskPanel extends ConsumerWidget {
   final List<String> suggestions;
-  const _AskPanel({required this.suggestions});
+  final bool hasRecurring;
+  const _AskPanel({required this.suggestions, required this.hasRecurring});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -198,7 +223,7 @@ class _AskPanel extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.goalsAskTitle, style: AppTypography.headingSm),
+          Text(hasRecurring ? l10n.goalsAskTitleExtra : l10n.goalsAskTitle, style: AppTypography.headingSm),
           const SizedBox(height: 2),
           Text(l10n.goalsAskBody, style: AppTypography.bodyMd),
           if (suggestions.isNotEmpty) ...[
@@ -292,7 +317,7 @@ class _AutoGoalTile extends ConsumerWidget {
 }
 
 class _CustomGoalTile extends StatelessWidget {
-  final DailyGoal goal;
+  final OwnGoal goal;
   final VoidCallback onToggle;
   const _CustomGoalTile({required this.goal, required this.onToggle});
 
@@ -300,8 +325,13 @@ class _CustomGoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return _GoalRow(
       done: goal.done,
-      leading: Icon(AppIcons.flag, size: 20, color: goal.done ? AppColors.primary : AppColors.textSecondary),
+      leading: Icon(
+        goal.isRecurring ? AppIcons.arrowsClockwise : AppIcons.flag,
+        size: 20,
+        color: goal.done ? AppColors.primary : AppColors.textSecondary,
+      ),
       title: goal.title,
+      trailing: goal.isRecurring ? AppLocalizations.of(context)!.goalsEveryDay : null,
       onTap: onToggle,
     );
   }
@@ -445,6 +475,7 @@ class _AddGoalSheet extends StatefulWidget {
 
 class _AddGoalSheetState extends State<_AddGoalSheet> {
   final _text = TextEditingController();
+  bool _everyDay = false;
 
   @override
   void dispose() {
@@ -474,8 +505,37 @@ class _AddGoalSheetState extends State<_AddGoalSheet> {
             maxLength: 80,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(hintText: l10n.goalsAddHint),
-            onSubmitted: (v) => Navigator.pop(context, v),
+            onSubmitted: (v) => Navigator.pop(context, (v, _everyDay)),
           ),
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.goalsTodayOnly), icon: const Icon(AppIcons.flag, size: 16)),
+              ButtonSegment(
+                value: true,
+                label: Text(l10n.goalsEveryDay),
+                icon: const Icon(AppIcons.arrowsClockwise, size: 16),
+              ),
+            ],
+            selected: {_everyDay},
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: AppColors.primarySoft,
+              selectedForegroundColor: AppColors.primary,
+              foregroundColor: AppColors.textSecondary,
+              side: const BorderSide(color: AppColors.surfaceBorder),
+            ),
+            onSelectionChanged: (v) => setState(() => _everyDay = v.first),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: _everyDay
+                ? Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(l10n.goalsEveryDayHint, style: AppTypography.caption),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (widget.suggestions.isNotEmpty) ...[
             Text(l10n.goalsRecent, style: AppTypography.caption),
             const SizedBox(height: AppSpacing.xs),
@@ -484,12 +544,12 @@ class _AddGoalSheetState extends State<_AddGoalSheet> {
               runSpacing: AppSpacing.xs,
               children: [
                 for (final s in widget.suggestions)
-                  ActionChip(label: Text(s), onPressed: () => Navigator.pop(context, s)),
+                  ActionChip(label: Text(s), onPressed: () => Navigator.pop(context, (s, _everyDay))),
               ],
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          PrimaryButton(label: l10n.goalsAdd, onPressed: () => Navigator.pop(context, _text.text)),
+          PrimaryButton(label: l10n.goalsAdd, onPressed: () => Navigator.pop(context, (_text.text, _everyDay))),
         ],
       ),
     );

@@ -565,5 +565,16 @@
   "goalWater": "Bois {liters} L d'eau",
   "goalProtein": "Mange {grams} g de protéines",
   "goalMeals": "Enregistre {count} repas",
-  "historyOnTargetDays": "Objectif {goal} ± 10 % · dans la cible {count} jours sur {total}"
+  "historyOnTargetDays": "Objectif {goal} ± 10 % · dans la cible {count} jours sur {total}",
+  "feedbackSubject": "Avis sur GainStack",
+  "feedbackBody": "Dis-nous ce qui marche, ce qui ne marche pas ou ce que tu aimerais voir :\n\n\n\n---\nApp {version} · {os} · {language}",
+  "feedbackNoMailApp": "Aucune app de mail configurée. Écris-nous à {email}",
+  "feedbackCopy": "Copier",
+  "goalsTodayOnly": "Aujourd'hui seulement",
+  "goalsEveryDay": "Tous les jours",
+  "goalsEveryDayHint": "Il sera sur ta liste chaque jour jusqu'à ce que tu le retires.",
+  "goalsStopTitle": "Ne plus afficher « {title} » chaque jour ?",
+  "goalsStopBody": "Il quitte ta liste dès aujourd'hui. Les jours passés comptent toujours pour ta série.",
+  "goalsStop": "Retirer",
+  "goalsAskTitleExtra": "Quelque chose en plus aujourd'hui ?"
 }

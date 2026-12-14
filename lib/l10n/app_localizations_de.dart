@@ -1996,4 +1996,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String historyOnTargetDays(String goal, int count, int total) {
     return 'Ziel $goal ± 10 % · an $count von $total Tagen im Ziel';
   }
+
+  @override
+  String get feedbackSubject => 'GainStack-Feedback';
+
+  @override
+  String feedbackBody(String version, String os, String language) {
+    return 'Was funktioniert, was nicht, und was wünschst du dir?\n\n\n\n---\nApp $version · $os · $language';
+  }
+
+  @override
+  String feedbackNoMailApp(String email) {
+    return 'Keine Mail-App eingerichtet. Schreib uns an $email';
+  }
+
+  @override
+  String get feedbackCopy => 'Kopieren';
+
+  @override
+  String get goalsTodayOnly => 'Nur heute';
+
+  @override
+  String get goalsEveryDay => 'Jeden Tag';
+
+  @override
+  String get goalsEveryDayHint =>
+      'Steht jeden Tag auf deiner Liste, bis du es entfernst.';
+
+  @override
+  String goalsStopTitle(String title) {
+    return '„$title“ nicht mehr jeden Tag anzeigen?';
+  }
+
+  @override
+  String get goalsStopBody =>
+      'Es verschwindet ab heute von deiner Liste. Vergangene Tage zählen weiter für deine Serie.';
+
+  @override
+  String get goalsStop => 'Entfernen';
+
+  @override
+  String get goalsAskTitleExtra => 'Heute noch etwas extra?';
 }

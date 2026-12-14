@@ -565,5 +565,16 @@
   "goalWater": "{liters} L Wasser trinken",
   "goalProtein": "{grams} g Protein essen",
   "goalMeals": "{count} Mahlzeiten erfassen",
-  "historyOnTargetDays": "Ziel {goal} ± 10 % · an {count} von {total} Tagen im Ziel"
+  "historyOnTargetDays": "Ziel {goal} ± 10 % · an {count} von {total} Tagen im Ziel",
+  "feedbackSubject": "GainStack-Feedback",
+  "feedbackBody": "Was funktioniert, was nicht, und was wünschst du dir?\n\n\n\n---\nApp {version} · {os} · {language}",
+  "feedbackNoMailApp": "Keine Mail-App eingerichtet. Schreib uns an {email}",
+  "feedbackCopy": "Kopieren",
+  "goalsTodayOnly": "Nur heute",
+  "goalsEveryDay": "Jeden Tag",
+  "goalsEveryDayHint": "Steht jeden Tag auf deiner Liste, bis du es entfernst.",
+  "goalsStopTitle": "„{title}“ nicht mehr jeden Tag anzeigen?",
+  "goalsStopBody": "Es verschwindet ab heute von deiner Liste. Vergangene Tage zählen weiter für deine Serie.",
+  "goalsStop": "Entfernen",
+  "goalsAskTitleExtra": "Heute noch etwas extra?"
 }

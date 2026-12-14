@@ -28,7 +28,13 @@ DateTime _today() {
 
 String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
-/// The user's own goals over the last [goalHistoryDays] days.
+/// The user's recurring goals, stopped ones included.
+final recurringGoalsProvider = FutureProvider<List<RecurringGoal>>((ref) async {
+  final userId = (await ref.watch(authStateProvider.future))?.id ?? 'local';
+  return ref.watch(dailyGoalRepositoryProvider).getRecurring(userId);
+});
+
+/// The user's own daily rows over the last [goalHistoryDays] days.
 final customGoalsProvider = FutureProvider<List<DailyGoal>>((ref) async {
   final userId = (await ref.watch(authStateProvider.future))?.id ?? 'local';
   final today = _today();
@@ -44,12 +50,48 @@ final goalsAnsweredTodayProvider = FutureProvider<bool>((ref) async {
   return (await SharedPreferences.getInstance()).getBool(_answeredKey(user?.id, _today())) ?? false;
 });
 
+/// One of the user's own goals on a given day: a one-off goal, or a
+/// recurring one (with that day's tick row once it has been ticked).
+class OwnGoal {
+  final String title;
+  final bool done;
+
+  /// The day's saved row; null for a recurring goal not yet ticked that day.
+  final DailyGoal? row;
+  final RecurringGoal? recurring;
+
+  const OwnGoal({required this.title, required this.done, this.row, this.recurring});
+
+  bool get isRecurring => recurring != null;
+
+  /// Stable across reloads: the recurring goal's id, or the row's.
+  String get key => recurring != null ? 'r:${recurring!.id}' : row!.id;
+
+  OwnGoal withDone(bool value) => OwnGoal(title: title, done: value, row: row, recurring: recurring);
+}
+
+/// The user's own goals on [day]: recurring ones active that day first,
+/// then that day's one-offs.
+List<OwnGoal> ownGoalsOn(DateTime day, List<RecurringGoal> recurring, List<DailyGoal> rowsOfDay) {
+  final byRecurring = {
+    for (final r in rowsOfDay)
+      if (r.recurringGoalId != null) r.recurringGoalId!: r
+  };
+  return [
+    for (final g in recurring)
+      if (g.isActiveOn(day))
+        OwnGoal(title: g.title, done: byRecurring[g.id]?.done ?? false, row: byRecurring[g.id], recurring: g),
+    for (final r in rowsOfDay)
+      if (r.recurringGoalId == null) OwnGoal(title: r.title, done: r.done, row: r),
+  ];
+}
+
 class TodayGoals {
   final List<AutoGoal> auto;
-  final List<DailyGoal> custom;
+  final List<OwnGoal> custom;
   final int streak;
 
-  /// Ask for today's own goals: none set yet and not put off.
+  /// Ask for today's own goals: no one-off goal added yet and not put off.
   final bool ask;
 
   /// Recent goal titles not on today's list, newest first.
@@ -66,11 +108,13 @@ class TodayGoals {
   int get total => auto.length + custom.length;
   int get done => auto.where((g) => g.done).length + custom.where((g) => g.done).length;
   bool get allDone => total > 0 && done == total;
+  bool get hasRecurring => custom.any((g) => g.isRecurring);
 }
 
 final todayGoalsProvider = FutureProvider<TodayGoals>((ref) async {
   final history = await ref.watch(dailyHistoryProvider(goalHistoryDays).future);
-  final customs = await ref.watch(customGoalsProvider.future);
+  final rows = await ref.watch(customGoalsProvider.future);
+  final recurring = await ref.watch(recurringGoalsProvider.future);
   final answered = await ref.watch(goalsAnsweredTodayProvider.future);
   final goal = await ref.watch(activeGoalProvider.future);
   final program = await ref.watch(activeProgramProvider.future).catchError((_) => null);
@@ -80,41 +124,42 @@ final todayGoalsProvider = FutureProvider<TodayGoals>((ref) async {
   };
 
   DateTime dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
-  final customsByDay = <DateTime, List<DailyGoal>>{};
-  for (final g in customs) {
-    customsByDay.putIfAbsent(dayOf(g.date), () => []).add(g);
+  final rowsByDay = <DateTime, List<DailyGoal>>{};
+  for (final g in rows) {
+    rowsByDay.putIfAbsent(dayOf(g.date), () => []).add(g);
   }
-  List<AutoGoal> autosFor(DateTime date, int i) => autoGoalsFor(
+  List<AutoGoal> autosFor(int i) => autoGoalsFor(
         history[i],
-        isTrainingDay: trainingWeekdays.contains(date.weekday),
+        isTrainingDay: trainingWeekdays.contains(history[i].date.weekday),
         proteinTarget: goal?.dailyProteinTarget ?? 0,
         waterGoalMl: waterGoalMl,
       );
+  List<OwnGoal> ownFor(DateTime day) => ownGoalsOn(day, recurring, rowsByDay[day] ?? const []);
 
   final perDay = <(int, int)>[
     for (var i = 0; i < history.length; i++)
       () {
-        final autos = autosFor(history[i].date, i);
-        final own = customsByDay[history[i].date] ?? const <DailyGoal>[];
+        final autos = autosFor(i);
+        final own = ownFor(history[i].date);
         return (autos.where((g) => g.done).length + own.where((g) => g.done).length, autos.length + own.length);
       }(),
   ];
 
   final today = _today();
-  final todayCustom = customsByDay[today] ?? const <DailyGoal>[];
-  final taken = {for (final g in todayCustom) g.title.toLowerCase()};
+  final todayOwn = ownFor(today);
+  final taken = {for (final g in todayOwn) g.title.toLowerCase()};
   final suggestions = <String>[];
-  for (final g in customs.reversed) {
-    if (dayOf(g.date) == today) continue;
+  for (final g in rows.reversed) {
+    if (dayOf(g.date) == today || g.recurringGoalId != null) continue;
     if (taken.add(g.title.toLowerCase())) suggestions.add(g.title);
     if (suggestions.length == 6) break;
   }
 
   return TodayGoals(
-    auto: autosFor(today, history.length - 1),
-    custom: todayCustom,
+    auto: autosFor(history.length - 1),
+    custom: todayOwn,
     streak: goalStreak(perDay),
-    ask: todayCustom.isEmpty && !answered,
+    ask: !todayOwn.any((g) => !g.isRecurring) && !answered,
     suggestions: suggestions,
   );
 });
@@ -128,26 +173,58 @@ class DailyGoalsController {
 
   Future<String> _userId() async => (await _ref.read(authStateProvider.future))?.id ?? 'local';
 
-  Future<void> add(String title) async {
+  static String _clean(String title) {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) return;
-    await _repo.add(DailyGoal(
-      id: const Uuid().v4(),
-      userId: await _userId(),
-      date: _today(),
-      title: trimmed.length > 80 ? trimmed.substring(0, 80) : trimmed,
-    ));
+    return trimmed.length > 80 ? trimmed.substring(0, 80) : trimmed;
+  }
+
+  /// Adds a goal for today only, or (with [everyDay]) one that comes back
+  /// every day from today on.
+  Future<void> add(String title, {bool everyDay = false}) async {
+    final clean = _clean(title);
+    if (clean.isEmpty) return;
+    if (everyDay) {
+      await _repo.addRecurring(RecurringGoal(
+        id: const Uuid().v4(),
+        userId: await _userId(),
+        title: clean,
+        createdAt: DateTime.now(),
+      ));
+      _ref.invalidate(recurringGoalsProvider);
+      return;
+    }
+    await _repo.add(DailyGoal(id: const Uuid().v4(), userId: await _userId(), date: _today(), title: clean));
     _ref.invalidate(customGoalsProvider);
   }
 
-  Future<void> setDone(DailyGoal goal, bool done) async {
-    await _repo.setDone(goal, done);
+  Future<void> setDone(OwnGoal goal, bool done) async {
+    final row = goal.row;
+    if (row != null) {
+      await _repo.setDone(row, done);
+    } else {
+      // A recurring goal's first tick of the day creates that day's row.
+      await _repo.add(DailyGoal(
+        id: const Uuid().v4(),
+        userId: await _userId(),
+        date: _today(),
+        title: goal.title,
+        done: done,
+        recurringGoalId: goal.recurring!.id,
+      ));
+    }
     _ref.invalidate(customGoalsProvider);
   }
 
-  Future<void> remove(DailyGoal goal) async {
-    await _repo.remove(goal);
-    _ref.invalidate(customGoalsProvider);
+  /// Removes a one-off goal, or stops a recurring one from today on (the
+  /// days it was on keep counting).
+  Future<void> remove(OwnGoal goal) async {
+    if (goal.recurring != null) {
+      await _repo.stopRecurring(goal.recurring!, DateTime.now());
+      _ref.invalidate(recurringGoalsProvider);
+    } else {
+      await _repo.remove(goal.row!);
+      _ref.invalidate(customGoalsProvider);
+    }
   }
 
   /// Stop asking for today's goals until tomorrow.
