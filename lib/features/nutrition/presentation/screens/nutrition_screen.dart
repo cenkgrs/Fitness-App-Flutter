@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/edit_entry_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +14,7 @@ import '../controllers/nutrition_providers.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../widgets/fuel_banner.dart';
 import '../widgets/nutrition_summary_card.dart';
+import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
 
 class NutritionScreen extends ConsumerWidget {
   const NutritionScreen({super.key});
@@ -81,6 +83,7 @@ class NutritionScreen extends ConsumerWidget {
                     type: type,
                     meal: mealFor[type],
                     onAddFood: () => context.push('/nutrition/log/${type.name}'),
+                    onTapEntry: (entry) => showEditEntrySheet(context, meal: mealFor[type]!, entry: entry),
                     onRemoveEntry: (entry) {
                       final meal = mealFor[type];
                       if (meal != null) {
@@ -92,6 +95,8 @@ class NutritionScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                const FreeUserAdBanner(),
                 const SizedBox(height: 80),
               ],
             ),

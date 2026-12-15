@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/services/ad_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -17,6 +18,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../subscription/presentation/controllers/subscription_gate.dart';
 import '../../../subscription/presentation/controllers/subscription_providers.dart';
+import '../../../subscription/presentation/widgets/reward_or_premium_sheet.dart';
 import '../../data/dish_catalog.dart';
 import '../controllers/nutrition_providers.dart';
 import '../portion_labels.dart';
@@ -156,9 +158,18 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     final parser = ref.read(aiFoodParserProvider);
     if (parser == null) return;
     // Free users get a few photos to try before the paywall.
-    final freeLeft = await ref.read(freePhotosLeftProvider.future);
+    var freeLeft = await ref.read(freePhotosLeftProvider.future);
     if (!mounted) return;
-    if (freeLeft == 0 && !await requirePremium(context, ref)) return;
+    if (freeLeft == 0) {
+      switch (await _unlockPhoto()) {
+        case UnlockChoice.watchVideo:
+          freeLeft = 1;
+        case UnlockChoice.seePremium:
+          freeLeft = null;
+        case null:
+          return;
+      }
+    }
     if (!mounted || !await ensureAiConsent(context, ref)) return;
     if (!mounted) return;
 
@@ -229,6 +240,34 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     if (!mounted) return;
     final kept = await showMealReviewSheet(context, entries);
     if (kept != null && kept.isNotEmpty) await _addEntries(kept);
+  }
+
+  /// Out of free photo meals: a rewarded video buys one more (a few times
+  /// a day), or Premium unlocks them all. Says which one worked, or null.
+  Future<UnlockChoice?> _unlockPhoto() async {
+    final l10n = AppLocalizations.of(context)!;
+    final ads = ref.read(adServiceProvider);
+    if (ads.rewardedAvailable && await photoAdRewardsLeft(ref) > 0 && mounted) {
+      ads.preloadRewarded();
+      final choice = await showRewardOrPremiumSheet(
+        context,
+        title: l10n.photoFreeUsedUp,
+        videoLabel: l10n.photoWatchAdForOne,
+      );
+      if (!mounted || choice == null) return null;
+      if (choice == UnlockChoice.watchVideo) {
+        final result = await ads.showRewarded();
+        if (!mounted) return null;
+        if (result == RewardedResult.unavailable) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.rewardedAdUnavailable)));
+        }
+        if (result != RewardedResult.earned) return null;
+        await grantPhotoForAd(ref);
+        return UnlockChoice.watchVideo;
+      }
+    }
+    if (!mounted) return null;
+    return await requirePremium(context, ref) ? UnlockChoice.seePremium : null;
   }
 
   Future<void> _scanBarcode() async {

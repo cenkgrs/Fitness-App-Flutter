@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
+import '../widgets/notched_nav_bar.dart';
 
-/// Bottom navigation shell wrapping the 5 primary tabs, per spec section
-/// "EKRAN 15: BOTTOM NAVIGATION BAR". The selected tab swaps to the filled
-/// icon weight instead of relying on color alone.
+/// Bottom navigation shell wrapping the 5 primary tabs. The selected tab
+/// rises out of the bar as a filled circle (see [NotchedNavBar]).
 class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -15,35 +14,31 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    BottomNavigationBarItem item(IconData icon, IconData activeIcon, String label) =>
-        BottomNavigationBarItem(icon: Icon(icon), activeIcon: Icon(activeIcon), label: label);
-
     return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.surfaceBorder)),
+      // The selected tab's circle rises above the bar; as a bottom inset,
+      // SafeAreas and bottom action bars in the tabs keep clear of it.
+      body: Builder(
+        builder: (context) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(padding: media.padding.copyWith(bottom: NotchedNavBar.overhang)),
+            child: navigationShell,
+          );
+        },
+      ),
+      bottomNavigationBar: NotchedNavBar(
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
         ),
-        child: SafeArea(
-          child: SizedBox(
-            height: 64,
-            child: BottomNavigationBar(
-              currentIndex: navigationShell.currentIndex,
-              onTap: (index) => navigationShell.goBranch(
-                index,
-                initialLocation: index == navigationShell.currentIndex,
-              ),
-              items: [
-                item(AppIcons.house, AppIcons.houseFill, l10n.navHome),
-                item(AppIcons.barbell, AppIcons.barbellFill, l10n.navWorkouts),
-                item(AppIcons.forkKnife, AppIcons.forkKnifeFill, l10n.navNutrition),
-                item(AppIcons.chartLineUp, AppIcons.chartLineUpFill, l10n.navProgress),
-                item(AppIcons.user, AppIcons.userFill, l10n.navProfile),
-              ],
-            ),
-          ),
-        ),
+        items: [
+          NavBarItem(icon: AppIcons.house, activeIcon: AppIcons.houseFill, label: l10n.navHome),
+          NavBarItem(icon: AppIcons.barbell, activeIcon: AppIcons.barbellFill, label: l10n.navWorkouts),
+          NavBarItem(icon: AppIcons.forkKnife, activeIcon: AppIcons.forkKnifeFill, label: l10n.navNutrition),
+          NavBarItem(icon: AppIcons.chartLineUp, activeIcon: AppIcons.chartLineUpFill, label: l10n.navProgress),
+          NavBarItem(icon: AppIcons.user, activeIcon: AppIcons.userFill, label: l10n.navProfile),
+        ],
       ),
     );
   }

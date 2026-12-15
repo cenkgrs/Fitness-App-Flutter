@@ -16,6 +16,7 @@ import 'core/providers/notification_scheduler.dart';
 import 'core/providers/remote_sync.dart';
 import 'core/routing/app_router.dart';
 import 'core/services/notification_service.dart';
+import 'core/providers/health_providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/controllers/auth_controller.dart';
 import 'features/settings/presentation/controllers/settings_controller.dart';
@@ -88,6 +89,7 @@ class GainStackApp extends ConsumerWidget {
     ref.watch(authSyncProvider);
     ref.watch(notificationSchedulerProvider);
     ref.watch(homeWidgetSyncProvider);
+    ref.watch(healthRefreshProvider);
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
     final languageCode = settings.languageCode;

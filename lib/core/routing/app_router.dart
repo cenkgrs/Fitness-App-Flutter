@@ -50,6 +50,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      // Sign-in and password-reset links (…://login-callback?code=…) are
+      // handled by Supabase itself; if one ever reaches the router, start
+      // from the splash screen, which routes on the new session.
+      if (state.uri.path.startsWith('/login-callback') || state.uri.host == 'login-callback') return '/splash';
       final loc = state.matchedLocation;
       if (loc == '/splash') return null;
 

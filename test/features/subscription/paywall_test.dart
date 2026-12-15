@@ -19,6 +19,7 @@ import 'package:repwise/features/subscription/presentation/screens/paywall_scree
 import 'package:repwise/l10n/app_localizations.dart';
 import 'package:repwise/shared/ai/ai_providers.dart';
 import 'package:repwise/shared/ai/supabase_ai_chat_service.dart';
+import 'package:repwise/core/services/ad_service.dart';
 import 'package:repwise/shared/models/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,7 +48,12 @@ class _FakeSettings implements SettingsRepository {
 
 class _FakeChat implements SupabaseAiChatService {
   int used = 0;
+  int rewards = 0;
   bool? lastPremium;
+
+  int _limit(bool isPremium) =>
+      isPremium ? premiumChatMessagesPerDay : freeChatMessagesPerDay + rewards * chatMessagesPerAd;
+  int get _rewardsLeft => chatAdRewardsPerDay - rewards;
 
   @override
   Future<List<ChatMessage>> getHistory(String userId) async => const [];
@@ -55,11 +61,40 @@ class _FakeChat implements SupabaseAiChatService {
   @override
   Future<ChatReply> sendMessage(String message, {String locale = 'en', bool isPremium = false}) async {
     lastPremium = isPremium;
-    final limit = isPremium ? premiumChatMessagesPerDay : freeChatMessagesPerDay;
-    if (used >= limit) return const ChatReply(limitReached: true, remainingToday: 0);
+    final limit = _limit(isPremium);
+    final adRewardsLeft = isPremium ? 0 : _rewardsLeft;
+    if (used >= limit) return ChatReply(limitReached: true, remainingToday: 0, adRewardsLeft: adRewardsLeft);
     used++;
-    return ChatReply(text: 'Reply $used', limitReached: false, remainingToday: limit - used);
+    return ChatReply(text: 'Reply $used', limitReached: false, remainingToday: limit - used, adRewardsLeft: adRewardsLeft);
   }
+
+  @override
+  Future<ChatAdReward> claimAdReward() async {
+    final granted = _rewardsLeft > 0;
+    if (granted) rewards++;
+    return ChatAdReward(granted: granted, remainingToday: _limit(false) - used, adRewardsLeft: _rewardsLeft);
+  }
+}
+
+class _FakeAds implements AdService {
+  _FakeAds(this.result);
+  final RewardedResult result;
+  int shown = 0;
+
+  @override
+  bool get rewardedAvailable => true;
+  @override
+  void preloadRewarded() {}
+  @override
+  Future<RewardedResult> showRewarded() async {
+    shown++;
+    return result;
+  }
+
+  @override
+  void preloadInterstitial() {}
+  @override
+  Future<void> showInterstitialIfDue() async {}
 }
 
 void main() {
@@ -81,6 +116,7 @@ void main() {
     Map<String, int> trials = const {'yearly': 7},
     List<Package> packages = const [_monthly, _yearly],
     _FakeChat? chat,
+    AdService? ads,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(375, 667);
@@ -100,6 +136,7 @@ void main() {
         authStateProvider.overrideWith((ref) => Stream.value(null)),
         settingsRepositoryProvider.overrideWithValue(_FakeSettings()),
         aiChatServiceProvider.overrideWithValue(chat),
+        if (ads != null) adServiceProvider.overrideWithValue(ads),
       ],
       child: MaterialApp.router(
         theme: AppTheme.light,
@@ -242,5 +279,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(chat.lastPremium, isTrue);
     expect(find.text('Reply 4'), findsOneWidget);
+  });
+
+  Future<void> ask(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a video unlocks three more chat messages, twice a day', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final chat = _FakeChat()..used = 3;
+    final ads = _FakeAds(RewardedResult.earned);
+    await pump(tester, const AiChatScreen(), chat: chat, ads: ads);
+    final watch = find.text(l10n.aiChatWatchAdForMessages(chatMessagesPerAd));
+
+    await ask(tester, 'Over the limit');
+    for (var round = 0; round < chatAdRewardsPerDay; round++) {
+      expect(watch, findsOneWidget);
+      await tester.tap(watch);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.aiChatRemainingToday(chatMessagesPerAd)), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+      for (var i = 0; i < chatMessagesPerAd; i++) {
+        await ask(tester, 'Question');
+      }
+      expect(chat.used, 3 + (round + 1) * chatMessagesPerAd);
+    }
+    expect(ads.shown, chatAdRewardsPerDay);
+    expect(watch, findsNothing);
+    expect(find.text(l10n.premiumSeePlans), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('closing the video early unlocks nothing', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final chat = _FakeChat()..used = 3;
+    await pump(tester, const AiChatScreen(), chat: chat, ads: _FakeAds(RewardedResult.closedEarly));
+    await ask(tester, 'Over the limit');
+    await tester.tap(find.text(l10n.aiChatWatchAdForMessages(chatMessagesPerAd)));
+    await tester.pumpAndSettle();
+    expect(chat.rewards, 0);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+  });
+
+  testWidgets('no video is offered when ads cannot show', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await pump(tester, const AiChatScreen(), chat: _FakeChat()..used = 3);
+    await ask(tester, 'Over the limit');
+    expect(find.text(l10n.aiChatWatchAdForMessages(chatMessagesPerAd)), findsNothing);
+    expect(find.text(l10n.premiumSeePlans), findsOneWidget);
+  });
+
+  testWidgets('a watched video gives back one photo meal, three times a day', (tester) async {
+    int? left;
+    int? videosLeft;
+    final probe = Consumer(
+      builder: (context, ref, _) {
+        left = ref.watch(freePhotosLeftProvider).valueOrNull;
+        return Scaffold(
+          body: Column(children: [
+            TextButton(onPressed: () => countFreePhoto(ref), child: const Text('use')),
+            TextButton(
+              onPressed: () async {
+                await grantPhotoForAd(ref);
+                videosLeft = await photoAdRewardsLeft(ref);
+              },
+              child: const Text('video'),
+            ),
+          ]),
+        );
+      },
+    );
+    await pump(tester, probe);
+    for (var i = 0; i < freePhotoMeals; i++) {
+      await tester.tap(find.text('use'));
+      await tester.pumpAndSettle();
+    }
+    expect(left, 0);
+    for (var i = 1; i <= photoAdRewardsPerDay; i++) {
+      await tester.tap(find.text('video'));
+      await tester.pumpAndSettle();
+      expect(left, 1);
+      expect(videosLeft, photoAdRewardsPerDay - i);
+      await tester.tap(find.text('use'));
+      await tester.pumpAndSettle();
+      expect(left, 0);
+    }
   });
 }

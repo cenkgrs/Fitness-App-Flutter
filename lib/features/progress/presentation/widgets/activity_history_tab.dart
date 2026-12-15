@@ -76,10 +76,10 @@ class _ActivityHistoryTabState extends ConsumerState<ActivityHistoryTab> {
                 if (hasHealth) ...[
                   chart(l10n.healthStepsLabel, [for (final d in history) (d.steps ?? 0).toDouble()],
                       (v) => number.format(v.round()),
-                      target: dailyStepGoal.toDouble()),
+                      target: dailyStepGoal.toDouble(), color: AppColors.teal),
                   chart(l10n.healthCaloriesBurnedLabel, [for (final d in history) d.activeKcal ?? 0],
                       (v) => '${number.format(v.round())} kcal',
-                      color: AppColors.warning),
+                      color: AppColors.amber),
                 ] else
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -100,14 +100,14 @@ class _ActivityHistoryTabState extends ConsumerState<ActivityHistoryTab> {
                 chart(l10n.historyCaloriesEaten, [for (final d in history) d.eatenKcal],
                     (v) => '${number.format(v.round())} kcal',
                     target: goal?.dailyCalorieTarget.toDouble(),
-                    color: AppColors.calories,
+                    color: AppColors.terracotta,
                     onTarget: (v) =>
                         goal != null && (v - goal.dailyCalorieTarget).abs() <= goal.dailyCalorieTarget * 0.1),
                 chart(l10n.macroProtein, [for (final d in history) d.proteinG], (v) => '${v.round()} g',
                     target: goal?.dailyProteinTarget.toDouble(), color: AppColors.protein),
                 chart(l10n.historyWater, [for (final d in history) d.waterMl.toDouble()],
                     (v) => '${(v / 1000).toStringAsFixed(1)} L',
-                    target: waterGoalMl.toDouble(), color: AppColors.water),
+                    target: waterGoalMl.toDouble(), color: AppColors.sky),
               ],
             );
           },

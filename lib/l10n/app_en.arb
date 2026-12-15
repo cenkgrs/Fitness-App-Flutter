@@ -1309,5 +1309,55 @@
   },
   "goalsStopBody": "It leaves your list from today. Past days still count for your streak.",
   "goalsStop": "Stop",
-  "goalsAskTitleExtra": "Anything extra for today?"
+  "goalsAskTitleExtra": "Anything extra for today?",
+  "editEntryTitle": "Edit food",
+  "editEntryName": "Name",
+  "editEntryAmount": "Amount (g)",
+  "editEntryMeal": "Meal",
+  "editEntryDelete": "Remove from log",
+  "activeWorkoutEndExercise": "Finish this exercise ({done}/{total} sets)",
+  "@activeWorkoutEndExercise": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "activeWorkoutExercisesHint": "Tap any exercise to do it now.",
+  "activeWorkoutDoNow": "Do now",
+  "activeWorkoutSkipped": "Skipped",
+  "rewardedAdUnavailable": "No video available right now. Try again in a bit.",
+  "aiChatWatchAdForMessages": "Watch a video: +{count} messages",
+  "@aiChatWatchAdForMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoFreeUsedUp": "You've used your free photo scans",
+  "photoWatchAdForOne": "Watch a video for 1 more scan",
+  "weightChangeSince": "{change} since {date}",
+  "@weightChangeSince": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weightToGoal": "{amount} to goal",
+  "@weightToGoal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "weightGoalReached": "Goal reached"
 }

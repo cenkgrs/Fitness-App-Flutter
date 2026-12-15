@@ -2012,4 +2012,62 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalsAskTitleExtra => 'Bugüne özel ekstra bir hedefin var mı?';
+
+  @override
+  String get editEntryTitle => 'Yemeği düzenle';
+
+  @override
+  String get editEntryName => 'Ad';
+
+  @override
+  String get editEntryAmount => 'Miktar (g)';
+
+  @override
+  String get editEntryMeal => 'Öğün';
+
+  @override
+  String get editEntryDelete => 'Kayıttan çıkar';
+
+  @override
+  String activeWorkoutEndExercise(int done, int total) {
+    return 'Bu hareketi bitir ($done/$total set)';
+  }
+
+  @override
+  String get activeWorkoutExercisesHint =>
+      'Şimdi yapmak istediğin harekete dokun.';
+
+  @override
+  String get activeWorkoutDoNow => 'Şimdi yap';
+
+  @override
+  String get activeWorkoutSkipped => 'Atlandı';
+
+  @override
+  String get rewardedAdUnavailable =>
+      'Şu an video yok. Biraz sonra tekrar dene.';
+
+  @override
+  String aiChatWatchAdForMessages(int count) {
+    return 'Video izle: +$count mesaj';
+  }
+
+  @override
+  String get photoFreeUsedUp => 'Ücretsiz fotoğraf haklarını kullandın';
+
+  @override
+  String get photoWatchAdForOne => 'Video izle, 1 fotoğraf daha';
+
+  @override
+  String weightChangeSince(String change, String date) {
+    return '$date tarihinden beri $change';
+  }
+
+  @override
+  String weightToGoal(String amount) {
+    return 'Hedefe $amount';
+  }
+
+  @override
+  String get weightGoalReached => 'Hedefe ulaştın';
 }

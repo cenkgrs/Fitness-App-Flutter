@@ -576,5 +576,21 @@
   "goalsStopTitle": "“{title}” artık her gün gelmesin mi?",
   "goalsStopBody": "Bugünden itibaren listenden kalkar. Geçmiş günler serinde sayılmaya devam eder.",
   "goalsStop": "Kaldır",
-  "goalsAskTitleExtra": "Bugüne özel ekstra bir hedefin var mı?"
+  "goalsAskTitleExtra": "Bugüne özel ekstra bir hedefin var mı?",
+  "editEntryTitle": "Yemeği düzenle",
+  "editEntryName": "Ad",
+  "editEntryAmount": "Miktar (g)",
+  "editEntryMeal": "Öğün",
+  "editEntryDelete": "Kayıttan çıkar",
+  "activeWorkoutEndExercise": "Bu hareketi bitir ({done}/{total} set)",
+  "activeWorkoutExercisesHint": "Şimdi yapmak istediğin harekete dokun.",
+  "activeWorkoutDoNow": "Şimdi yap",
+  "activeWorkoutSkipped": "Atlandı",
+  "rewardedAdUnavailable": "Şu an video yok. Biraz sonra tekrar dene.",
+  "aiChatWatchAdForMessages": "Video izle: +{count} mesaj",
+  "photoFreeUsedUp": "Ücretsiz fotoğraf haklarını kullandın",
+  "photoWatchAdForOne": "Video izle, 1 fotoğraf daha",
+  "weightChangeSince": "{date} tarihinden beri {change}",
+  "weightToGoal": "Hedefe {amount}",
+  "weightGoalReached": "Hedefe ulaştın"
 }

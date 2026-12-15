@@ -34,6 +34,16 @@ class AppColors {
   static const Color calories = primary;
   static const Color water = Color(0xFF3F7FA6);
 
+  // Accents — earthy tones that sit well on the olive cream, used to tell
+  // charts and muscle groups apart at a glance.
+  static const Color teal = Color(0xFF2E7D6F);
+  static const Color terracotta = Color(0xFFC0663F);
+  static const Color amber = Color(0xFFB8862F);
+  static const Color slate = Color(0xFF4F7591);
+  static const Color plum = Color(0xFF8A5A83);
+  static const Color rose = Color(0xFFB5657A);
+  static const Color sky = Color(0xFF3F7FA6);
+
   // Status
   static const Color success = olive;
   static const Color warning = Color(0xFFB8862F);

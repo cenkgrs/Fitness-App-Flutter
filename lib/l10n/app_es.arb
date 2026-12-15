@@ -576,5 +576,21 @@
   "goalsStopTitle": "¿Dejar de mostrar «{title}» cada día?",
   "goalsStopBody": "Sale de tu lista desde hoy. Los días pasados siguen contando para tu racha.",
   "goalsStop": "Quitar",
-  "goalsAskTitleExtra": "¿Algo extra para hoy?"
+  "goalsAskTitleExtra": "¿Algo extra para hoy?",
+  "editEntryTitle": "Editar alimento",
+  "editEntryName": "Nombre",
+  "editEntryAmount": "Cantidad (g)",
+  "editEntryMeal": "Comida",
+  "editEntryDelete": "Quitar del registro",
+  "activeWorkoutEndExercise": "Terminar este ejercicio ({done}/{total} series)",
+  "activeWorkoutExercisesHint": "Toca cualquier ejercicio para hacerlo ahora.",
+  "activeWorkoutDoNow": "Hacer ya",
+  "activeWorkoutSkipped": "Omitido",
+  "rewardedAdUnavailable": "Ahora no hay ningún vídeo disponible. Inténtalo de nuevo en un rato.",
+  "aiChatWatchAdForMessages": "Ver un vídeo: +{count} mensajes",
+  "photoFreeUsedUp": "Has usado tus escaneos de fotos gratis",
+  "photoWatchAdForOne": "Vídeo: 1 escaneo más",
+  "weightChangeSince": "{change} desde el {date}",
+  "weightToGoal": "{amount} para tu meta",
+  "weightGoalReached": "Meta alcanzada"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,6 +22,7 @@ import '../widgets/activity_history_tab.dart';
 import '../widgets/consistency_heatmap.dart';
 import '../../../workouts/presentation/workout_names.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
 
 String _bodyFatCategoryLabel(AppLocalizations l10n, BodyFatCategory category) => switch (category) {
       BodyFatCategory.essential => l10n.bodyFatCategoryEssential,
@@ -103,9 +105,22 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [_WeightTab(), ActivityHistoryTab(), _StrengthTab(), _ConsistencyTab(), _MeasurementsTab()],
+      body: Column(
+        children: [
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: const [
+                _WeightTab(),
+                ActivityHistoryTab(),
+                _StrengthTab(),
+                _ConsistencyTab(),
+                _MeasurementsTab(),
+              ],
+            ),
+          ),
+          const FreeUserAdBanner(),
+        ],
       ),
     );
   }
@@ -127,13 +142,19 @@ class _WeightTab extends ConsumerWidget {
         pointsAsync.when(
           loading: () => const LoadingShimmer(height: 220),
           error: (e, st) => Text(l10n.genericError(e.toString())),
-          data: (points) => LineChartCard(
-            title: l10n.progressWeightChartTitle,
-            points: points.map((p) => ChartPoint(p.date, formatter.fromKg(p.value))).toList(),
-            unit: ' ${formatter.suffix}',
-            targetValue: goalAsync.valueOrNull?.targetWeightKg != null
-                ? formatter.fromKg(goalAsync.valueOrNull!.targetWeightKg!)
-                : null,
+          data: (points) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LineChartCard(
+                title: l10n.progressWeightChartTitle,
+                points: points.map((p) => ChartPoint(p.date, formatter.fromKg(p.value))).toList(),
+                unit: ' ${formatter.suffix}',
+                targetValue: goalAsync.valueOrNull?.targetWeightKg != null
+                    ? formatter.fromKg(goalAsync.valueOrNull!.targetWeightKg!)
+                    : null,
+              ),
+              _WeightChips(points: points, targetKg: goalAsync.valueOrNull?.targetWeightKg),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -148,6 +169,81 @@ class _WeightTab extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// How the weight has moved since the first entry, and what's left to the
+/// goal, as colored chips: teal when heading toward the goal, terracotta
+/// when moving away from it.
+class _WeightChips extends ConsumerWidget {
+  final List<ChartPoint> points;
+  final double? targetKg;
+
+  const _WeightChips({required this.points, required this.targetKg});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (points.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    final formatter = ref.watch(weightFormatterProvider);
+    final sorted = [...points]..sort((a, b) => a.date.compareTo(b.date));
+    final first = sorted.first;
+    final last = sorted.last;
+    final target = targetKg;
+
+    final chips = <Widget>[];
+    final change = last.value - first.value;
+    if (sorted.length > 1 && change.abs() >= 0.05) {
+      final towardGoal = target == null || (target - first.value).sign == change.sign;
+      final date = DateFormat.MMMd(Localizations.localeOf(context).toString()).format(first.date);
+      chips.add(_Chip(
+        icon: change < 0 ? AppIcons.trendDown : AppIcons.trendUp,
+        label: l10n.weightChangeSince('${change < 0 ? '−' : '+'}${formatter.format(change.abs())}', date),
+        color: towardGoal ? AppColors.teal : AppColors.terracotta,
+      ));
+    }
+    if (target != null) {
+      final left = (target - last.value).abs();
+      chips.add(_Chip(
+        icon: AppIcons.flag,
+        label: left < 0.05 ? l10n.weightGoalReached : l10n.weightToGoal(formatter.format(left)),
+        color: AppColors.amber,
+      ));
+    }
+    if (chips.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: chips),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _Chip({required this.icon, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(label, style: AppTypography.bodyMd.copyWith(color: color, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
     );
   }
 }

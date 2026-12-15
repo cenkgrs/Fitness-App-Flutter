@@ -26,7 +26,7 @@ import '../../../goals/presentation/controllers/daily_goal_providers.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../../shared/utils/text_case.dart';
 import '../../../../core/theme/app_icons.dart';
-import '../../../subscription/presentation/controllers/subscription_providers.dart';
+import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -211,9 +211,7 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            // Premium removes ads; while the status is loading, hold off
-            // rather than flash a banner at a subscriber.
-            if (ref.watch(subscriptionStatusProvider).valueOrNull == false) const Center(child: AdBanner()),
+            const FreeUserAdBanner(),
           ],
         ),
       ),

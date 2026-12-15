@@ -14,6 +14,7 @@ import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../subscription/domain/premium_limits.dart';
 import '../../../subscription/presentation/controllers/subscription_gate.dart';
 import '../../../subscription/presentation/controllers/subscription_providers.dart';
+import '../../../../core/services/ad_service.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/utils/locale_resolver.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -33,6 +34,8 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   bool _sending = false;
   bool _limitReached = false;
   int? _remainingToday;
+  int _adRewardsLeft = 0;
+  bool _watchingAd = false;
 
   @override
   void initState() {
@@ -84,6 +87,38 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     }
   }
 
+  /// Free users can watch a rewarded video for a few more messages today.
+  bool get _canWatchAdForMessages =>
+      _adRewardsLeft > 0 && ref.read(adServiceProvider).rewardedAvailable;
+
+  Future<void> _watchAdForMessages() async {
+    final service = ref.read(aiChatServiceProvider);
+    if (service == null || _watchingAd) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _watchingAd = true);
+    try {
+      final result = await ref.read(adServiceProvider).showRewarded();
+      if (!mounted) return;
+      if (result == RewardedResult.unavailable) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.rewardedAdUnavailable)));
+      }
+      if (result != RewardedResult.earned) return;
+      final reward = await service.claimAdReward();
+      if (!mounted) return;
+      setState(() {
+        _adRewardsLeft = reward.adRewardsLeft;
+        _remainingToday = reward.remainingToday;
+        _limitReached = reward.remainingToday <= 0;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.genericError(e.toString()))));
+      }
+    } finally {
+      if (mounted) setState(() => _watchingAd = false);
+    }
+  }
+
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty || _sending || _limitReached) return;
@@ -111,6 +146,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       if (!mounted) return;
       setState(() {
         _remainingToday = reply.remainingToday;
+        _adRewardsLeft = reply.adRewardsLeft;
         if (reply.limitReached || reply.text == null) {
           // Never sent: hand the question back instead of leaving it
           // hanging in the chat unanswered.
@@ -128,6 +164,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         }
       });
       _scrollToBottom();
+      if (_limitReached && _adRewardsLeft > 0) ref.read(adServiceProvider).preloadRewarded();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -209,16 +246,33 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin, vertical: AppSpacing.sm),
               child: ref.watch(premiumGateEnabledProvider) && ref.watch(subscriptionStatusProvider).valueOrNull == false
-                  ? Row(
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            l10n.aiChatFreeLimitReached(premiumChatMessagesPerDay),
-                            style: AppTypography.bodyMd,
-                          ),
+                        Text(
+                          l10n.aiChatFreeLimitReached(premiumChatMessagesPerDay),
+                          style: AppTypography.bodyMd,
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        TextButton(onPressed: _seePremium, child: Text(l10n.premiumSeePlans)),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (_canWatchAdForMessages)
+                              FilledButton.icon(
+                                onPressed: _watchingAd ? null : _watchAdForMessages,
+                                icon: _watchingAd
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
+                                      )
+                                    : const Icon(AppIcons.playCircleFill, size: 18),
+                                label: Text(l10n.aiChatWatchAdForMessages(chatMessagesPerAd)),
+                              ),
+                            TextButton(onPressed: _seePremium, child: Text(l10n.premiumSeePlans)),
+                          ],
+                        ),
                       ],
                     )
                   : Text(l10n.aiChatLimitReached, style: AppTypography.caption),

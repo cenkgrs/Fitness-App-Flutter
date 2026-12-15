@@ -203,6 +203,66 @@ function languageInstruction(payload: Record<string, unknown>): string {
 // Mirrored in lib/features/subscription/domain/premium_limits.dart.
 const CHAT_DAILY_LIMIT_FREE = 3;
 const CHAT_DAILY_LIMIT_PREMIUM = 15;
+// A free user can watch up to CHAT_AD_REWARDS_PER_DAY rewarded videos a day,
+// each unlocking CHAT_MESSAGES_PER_AD more messages.
+const CHAT_AD_REWARDS_PER_DAY = 2;
+const CHAT_MESSAGES_PER_AD = 3;
+
+function serviceDb() {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const headers = {
+    apikey: serviceRoleKey!,
+    Authorization: `Bearer ${serviceRoleKey}`,
+    "Content-Type": "application/json",
+  };
+  return { supabaseUrl, headers };
+}
+
+function utcDayStart(): string {
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  return todayStart.toISOString();
+}
+
+/** Rows of [table] the user created today (UTC), counted server-side. */
+async function countToday(table: string, userId: string, filter = ""): Promise<number> {
+  const { supabaseUrl, headers } = serviceDb();
+  const res = await fetch(
+    `${supabaseUrl}/rest/v1/${table}?user_id=eq.${userId}${filter}&created_at=gte.${utcDayStart()}&select=id`,
+    { headers: { ...headers, Prefer: "count=exact" } },
+  );
+  const range = res.headers.get("content-range"); // "0-4/5"
+  return range ? Number(range.split("/")[1] ?? 0) : 0;
+}
+
+async function chatAllowance(userId: string, isPremium: boolean) {
+  if (isPremium) return { dailyLimit: CHAT_DAILY_LIMIT_PREMIUM, adRewardsLeft: 0 };
+  const rewards = await countToday("ai_chat_ad_rewards", userId);
+  return {
+    dailyLimit: CHAT_DAILY_LIMIT_FREE + rewards * CHAT_MESSAGES_PER_AD,
+    adRewardsLeft: Math.max(0, CHAT_AD_REWARDS_PER_DAY - rewards),
+  };
+}
+
+/** Grants extra chat messages for a rewarded video the user watched. The
+ * claim comes from the app, but the daily cap keeps a tampered client to a
+ * handful of extra messages. */
+async function handleChatAdReward(userId: string) {
+  const { supabaseUrl, headers } = serviceDb();
+  const rewards = await countToday("ai_chat_ad_rewards", userId);
+  if (rewards < CHAT_AD_REWARDS_PER_DAY) {
+    await fetch(`${supabaseUrl}/rest/v1/ai_chat_ad_rewards`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify([{ user_id: userId }]),
+    });
+  }
+  const granted = rewards < CHAT_AD_REWARDS_PER_DAY;
+  const { dailyLimit, adRewardsLeft } = await chatAllowance(userId, false);
+  const usedToday = await countToday("ai_chat_messages", userId, "&role=eq.user");
+  return { granted, remainingToday: Math.max(0, dailyLimit - usedToday), adRewardsLeft };
+}
 
 /** Free-form AI chat coach. Unlike the other actions (which just call
  * Gemini and return), this one owns its own persistence: it reads/writes
@@ -215,26 +275,12 @@ async function handleChat(userId: string, payload: Record<string, unknown>) {
   // The app says whether the user is premium. A tampered client could lie,
   // but only up to the premium limit; switch to the subscriptions table
   // once a RevenueCat webhook fills it.
-  const dailyLimit = payload.isPremium === true ? CHAT_DAILY_LIMIT_PREMIUM : CHAT_DAILY_LIMIT_FREE;
+  const { dailyLimit, adRewardsLeft } = await chatAllowance(userId, payload.isPremium === true);
+  const { supabaseUrl, headers: dbHeaders } = serviceDb();
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const dbHeaders = {
-    apikey: serviceRoleKey!,
-    Authorization: `Bearer ${serviceRoleKey}`,
-    "Content-Type": "application/json",
-  };
-
-  const todayStart = new Date();
-  todayStart.setUTCHours(0, 0, 0, 0);
-  const countRes = await fetch(
-    `${supabaseUrl}/rest/v1/ai_chat_messages?user_id=eq.${userId}&role=eq.user&created_at=gte.${todayStart.toISOString()}&select=id`,
-    { headers: { ...dbHeaders, Prefer: "count=exact" } },
-  );
-  const countHeader = countRes.headers.get("content-range"); // "0-4/5"
-  const usedToday = countHeader ? Number(countHeader.split("/")[1] ?? 0) : 0;
+  const usedToday = await countToday("ai_chat_messages", userId, "&role=eq.user");
   if (usedToday >= dailyLimit) {
-    return { reply: null, limitReached: true, remainingToday: 0 };
+    return { reply: null, limitReached: true, remainingToday: 0, adRewardsLeft };
   }
 
   const historyRes = await fetch(
@@ -267,13 +313,17 @@ async function handleChat(userId: string, payload: Record<string, unknown>) {
     ]),
   });
 
-  return { reply, limitReached: false, remainingToday: dailyLimit - usedToday - 1 };
+  return { reply, limitReached: false, remainingToday: dailyLimit - usedToday - 1, adRewardsLeft };
 }
 
 async function handleAction(action: string, payload: Record<string, unknown>, userId: string | null) {
   if (action === "chat") {
     if (!userId) throw new Error("Not authenticated");
     return await handleChat(userId, payload);
+  }
+  if (action === "chat_ad_reward") {
+    if (!userId) throw new Error("Not authenticated");
+    return await handleChatAdReward(userId);
   }
 
   switch (action) {

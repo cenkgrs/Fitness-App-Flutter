@@ -22,6 +22,8 @@ import '../controllers/workout_providers.dart';
 import '../widgets/progression_badge.dart';
 import '../controllers/workout_runner_controller.dart';
 import '../workout_names.dart';
+import '../../../../core/services/ad_service.dart';
+import '../../../subscription/presentation/controllers/subscription_providers.dart';
 
 class ActiveWorkoutScreen extends ConsumerWidget {
   final String dayId;
@@ -65,10 +67,16 @@ class _RunnerView extends ConsumerWidget {
     final formatter = ref.watch(weightFormatterProvider);
     final history = ref.watch(workoutSessionsProvider).valueOrNull ?? const <WorkoutSession>[];
 
-    ref.listen(workoutRunnerProvider(day), (prev, next) {
+    final showAds = ref.watch(subscriptionStatusProvider).valueOrNull == false;
+    ref.listen(workoutRunnerProvider(day), (prev, next) async {
+      // Free users see one full-screen ad between the workout and its
+      // summary: a natural break, never mid-workout. Loaded during the
+      // workout so the summary isn't held up waiting for it.
+      if (showAds && !next.isSaved) ref.read(adServiceProvider).preloadInterstitial();
       if (next.isSaved && prev?.isSaved != true) {
         if (next.session.sets.any((s) => s.isCompleted)) {
-          context.pushReplacement('/workout/summary/${next.session.id}');
+          if (showAds) await ref.read(adServiceProvider).showInterstitialIfDue();
+          if (context.mounted) context.pushReplacement('/workout/summary/${next.session.id}');
         } else {
           context.pop();
         }
@@ -218,8 +226,8 @@ class _RunnerView extends ConsumerWidget {
                         onTapValue: editWeight,
                         onIncrement: () =>
                             notifier.updateDraftWeight(runnerState.draftWeightKg + _weightStepKg(formatter)),
-                        onDecrement: () => notifier.updateDraftWeight(
-                            (runnerState.draftWeightKg - _weightStepKg(formatter)).clamp(0, 999)),
+                        onDecrement: () => notifier
+                            .updateDraftWeight((runnerState.draftWeightKg - _weightStepKg(formatter)).clamp(0, 999)),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -236,12 +244,15 @@ class _RunnerView extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 Text(l10n.activeWorkoutExercisesHeader, style: AppTypography.overline),
+                const SizedBox(height: 2),
+                Text(l10n.activeWorkoutExercisesHint, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.sm),
                 for (var i = 0; i < runnerState.day.exercises.length; i++)
                   _ExerciseRow(
                     index: i,
                     exercise: runnerState.day.exercises[i],
                     done: WorkoutRunnerLogic.completedSetCount(runnerState.session, runnerState.day.exercises[i].id),
+                    ended: runnerState.endedExerciseIds.contains(runnerState.day.exercises[i].id),
                     isCurrent: i == runnerState.exerciseIndex,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -251,11 +262,19 @@ class _RunnerView extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Align(
                   alignment: Alignment.centerLeft,
+                  // With sets done it's "finish early" (they count); with none
+                  // it's a skip.
                   child: TextButton.icon(
-                    onPressed: notifier.skipExercise,
-                    icon: const Icon(AppIcons.caretRight, size: 16, color: AppColors.textSecondary),
+                    onPressed: notifier.endExercise,
+                    icon: Icon(
+                      loggedHere.isEmpty ? AppIcons.caretRight : AppIcons.checkBold,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
                     label: Text(
-                      l10n.activeWorkoutSkipExercise,
+                      loggedHere.isEmpty
+                          ? l10n.activeWorkoutSkipExercise
+                          : l10n.activeWorkoutEndExercise(loggedHere.length, exercise.sets.length),
                       style: AppTypography.bodyMd,
                     ),
                   ),
@@ -280,8 +299,7 @@ class _RunnerView extends ConsumerWidget {
 
   /// Most recent earlier session that logged this exercise, by set number.
   Map<int, WorkoutSet> _previousSets(List<WorkoutSession> history, String exerciseId) {
-    final sessions = history.where((s) => s.isCompleted).toList()
-      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final sessions = history.where((s) => s.isCompleted).toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     for (final session in sessions) {
       final sets = session.sets.where((s) => s.isCompleted && s.exerciseId == exerciseId).toList();
       if (sets.isNotEmpty) return {for (final s in sets) s.setNumber: s};
@@ -485,8 +503,10 @@ class _SetTable extends StatelessWidget {
               children: [
                 SizedBox(width: 36, child: Text(l10n.activeWorkoutSetHeader, style: header)),
                 Expanded(child: Text(l10n.activeWorkoutPreviousHeader, style: header)),
-                SizedBox(width: 64, child: Text(formatter.suffix.toUpperCase(), style: header, textAlign: TextAlign.right)),
-                SizedBox(width: 52, child: Text(l10n.activeWorkoutRepsLabel, style: header, textAlign: TextAlign.right)),
+                SizedBox(
+                    width: 64, child: Text(formatter.suffix.toUpperCase(), style: header, textAlign: TextAlign.right)),
+                SizedBox(
+                    width: 52, child: Text(l10n.activeWorkoutRepsLabel, style: header, textAlign: TextAlign.right)),
                 const SizedBox(width: 36),
               ],
             ),
@@ -619,6 +639,9 @@ class _ExerciseRow extends StatelessWidget {
   final int index;
   final Exercise exercise;
   final int done;
+
+  /// Ended by the user before all sets: early (some sets) or skipped (none).
+  final bool ended;
   final bool isCurrent;
   final VoidCallback onTap;
 
@@ -626,6 +649,7 @@ class _ExerciseRow extends StatelessWidget {
     required this.index,
     required this.exercise,
     required this.done,
+    required this.ended,
     required this.isCurrent,
     required this.onTap,
   });
@@ -634,9 +658,13 @@ class _ExerciseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final total = exercise.sets.length;
-    final finished = done >= total;
+    final skipped = ended && done == 0;
+    final finished = done >= total || (ended && done > 0);
+    // Anything not fully logged can be picked, including a skipped or
+    // early-ended exercise (which reopens it).
+    final canPick = !isCurrent && done < total;
     return InkWell(
-      onTap: finished || isCurrent ? null : onTap,
+      onTap: canPick ? onTap : null,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -650,26 +678,33 @@ class _ExerciseRow extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: finished ? AppColors.primary : (isCurrent ? AppColors.textPrimary : AppColors.surface2),
               ),
-              child: finished
-                  ? const Icon(AppIcons.checkBold, size: 14, color: AppColors.onPrimary)
-                  : Text(
-                      '${index + 1}',
-                      style: AppTypography.caption.copyWith(
-                        color: isCurrent ? AppColors.background : AppColors.textSecondary,
-                      ),
-                    ),
+              child: skipped
+                  ? const Icon(AppIcons.minus, size: 14, color: AppColors.textTertiary)
+                  : finished
+                      ? const Icon(AppIcons.checkBold, size: 14, color: AppColors.onPrimary)
+                      : Text(
+                          '${index + 1}',
+                          style: AppTypography.caption.copyWith(
+                            color: isCurrent ? AppColors.background : AppColors.textSecondary,
+                          ),
+                        ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
                 exerciseName(l10n, exercise.name),
                 style: AppTypography.bodyLg.copyWith(
-                  color: finished ? AppColors.textTertiary : AppColors.textPrimary,
+                  color: finished || skipped ? AppColors.textTertiary : AppColors.textPrimary,
                   fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),
-            Text('$done/$total', style: AppTypography.caption),
+            if (canPick && !ended && done == 0)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: Text(l10n.activeWorkoutDoNow, style: AppTypography.caption.copyWith(color: AppColors.primary)),
+              ),
+            Text(skipped ? l10n.activeWorkoutSkipped : '$done/$total', style: AppTypography.caption),
           ],
         ),
       ),

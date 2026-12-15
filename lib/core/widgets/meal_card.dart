@@ -14,12 +14,16 @@ class MealCard extends StatelessWidget {
   final VoidCallback onAddFood;
   final void Function(MealEntry entry)? onRemoveEntry;
 
+  /// Opens the entry for editing (amount, meal, name).
+  final void Function(MealEntry entry)? onTapEntry;
+
   const MealCard({
     super.key,
     required this.type,
     required this.meal,
     required this.onAddFood,
     this.onRemoveEntry,
+    this.onTapEntry,
   });
 
   String _title(AppLocalizations l10n) => switch (type) {
@@ -67,22 +71,29 @@ class MealCard extends StatelessWidget {
                   color: AppColors.error,
                   child: const Icon(AppIcons.trash, color: AppColors.textPrimary),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.name, style: AppTypography.bodyLg, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            if (e.quantityGrams > 0)
-                              Text('${e.quantityGrams.round()} g', style: AppTypography.caption),
-                          ],
+                child: InkWell(
+                  onTap: onTapEntry == null ? null : () => onTapEntry!(e),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(e.name, style: AppTypography.bodyLg, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              if (e.quantityGrams > 0)
+                                Text('${e.quantityGrams.round()} g', style: AppTypography.caption),
+                            ],
+                          ),
                         ),
-                      ),
-                      Text('${e.calories.round()} kcal', style: AppTypography.bodyMd),
-                    ],
+                        Text('${e.calories.round()} kcal', style: AppTypography.bodyMd),
+                        if (onTapEntry != null) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          const Icon(AppIcons.caretRight, size: 16, color: AppColors.textTertiary),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),

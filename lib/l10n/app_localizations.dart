@@ -3568,6 +3568,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anything extra for today?'**
   String get goalsAskTitleExtra;
+
+  /// No description provided for @editEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit food'**
+  String get editEntryTitle;
+
+  /// No description provided for @editEntryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get editEntryName;
+
+  /// No description provided for @editEntryAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (g)'**
+  String get editEntryAmount;
+
+  /// No description provided for @editEntryMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get editEntryMeal;
+
+  /// No description provided for @editEntryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from log'**
+  String get editEntryDelete;
+
+  /// No description provided for @activeWorkoutEndExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this exercise ({done}/{total} sets)'**
+  String activeWorkoutEndExercise(int done, int total);
+
+  /// No description provided for @activeWorkoutExercisesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any exercise to do it now.'**
+  String get activeWorkoutExercisesHint;
+
+  /// No description provided for @activeWorkoutDoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Do now'**
+  String get activeWorkoutDoNow;
+
+  /// No description provided for @activeWorkoutSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get activeWorkoutSkipped;
+
+  /// No description provided for @rewardedAdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No video available right now. Try again in a bit.'**
+  String get rewardedAdUnavailable;
+
+  /// No description provided for @aiChatWatchAdForMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video: +{count} messages'**
+  String aiChatWatchAdForMessages(int count);
+
+  /// No description provided for @photoFreeUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used your free photo scans'**
+  String get photoFreeUsedUp;
+
+  /// No description provided for @photoWatchAdForOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video for 1 more scan'**
+  String get photoWatchAdForOne;
+
+  /// No description provided for @weightChangeSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} since {date}'**
+  String weightChangeSince(String change, String date);
+
+  /// No description provided for @weightToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to goal'**
+  String weightToGoal(String amount);
+
+  /// No description provided for @weightGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get weightGoalReached;
 }
 
 class _AppLocalizationsDelegate

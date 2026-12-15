@@ -2044,4 +2044,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalsAskTitleExtra => 'Quelque chose en plus aujourd\'hui ?';
+
+  @override
+  String get editEntryTitle => 'Modifier l\'aliment';
+
+  @override
+  String get editEntryName => 'Nom';
+
+  @override
+  String get editEntryAmount => 'Quantité (g)';
+
+  @override
+  String get editEntryMeal => 'Repas';
+
+  @override
+  String get editEntryDelete => 'Retirer du journal';
+
+  @override
+  String activeWorkoutEndExercise(int done, int total) {
+    return 'Terminer cet exercice ($done/$total séries)';
+  }
+
+  @override
+  String get activeWorkoutExercisesHint =>
+      'Touche un exercice pour le faire maintenant.';
+
+  @override
+  String get activeWorkoutDoNow => 'Faire';
+
+  @override
+  String get activeWorkoutSkipped => 'Passé';
+
+  @override
+  String get rewardedAdUnavailable =>
+      'Aucune vidéo disponible pour le moment. Réessaie dans un instant.';
+
+  @override
+  String aiChatWatchAdForMessages(int count) {
+    return 'Regarder une vidéo : +$count messages';
+  }
+
+  @override
+  String get photoFreeUsedUp => 'Tu as utilisé tes analyses photo gratuites';
+
+  @override
+  String get photoWatchAdForOne => 'Vidéo : 1 analyse de plus';
+
+  @override
+  String weightChangeSince(String change, String date) {
+    return '$change depuis le $date';
+  }
+
+  @override
+  String weightToGoal(String amount) {
+    return 'Encore $amount avant l\'objectif';
+  }
+
+  @override
+  String get weightGoalReached => 'Objectif atteint';
 }

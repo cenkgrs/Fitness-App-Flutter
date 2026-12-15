@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -38,22 +39,17 @@ class WorkoutDetailScreen extends ConsumerWidget {
 
           final sessions = sessionsAsync.valueOrNull ?? [];
           final restSeconds = ref.watch(settingsControllerProvider).defaultRestTime.inSeconds;
-          final muscles = day.exercises.map((e) => muscleGroupLabel(l10n, e.muscleGroup)).toSet().join(', ');
+          final muscles = day.exercises.map((e) => e.muscleGroup).toSet();
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.xxl),
             children: [
-              Text(workoutDayName(l10n, day.name), style: AppTypography.displayMd),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.homeWorkoutSummary(day.estimatedDuration.inMinutes, day.exercises.length),
-                style: AppTypography.bodyLg.copyWith(color: AppColors.textSecondary),
+              _WorkoutHeader(
+                title: workoutDayName(l10n, day.name),
+                summary: l10n.homeWorkoutSummary(day.estimatedDuration.inMinutes, day.exercises.length),
+                muscles: muscles,
               ),
-              if (muscles.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(muscles, style: AppTypography.bodyMd),
-              ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               AppCard(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
                 child: Column(
@@ -105,6 +101,70 @@ class WorkoutDetailScreen extends ConsumerWidget {
   }
 }
 
+class _WorkoutHeader extends StatelessWidget {
+  final String title;
+  final String summary;
+  final Set<MuscleGroup> muscles;
+
+  const _WorkoutHeader({required this.title, required this.summary, required this.muscles});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg + 8),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: AppTypography.displayMd.copyWith(color: AppColors.onPrimary)),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Icon(AppIcons.timer, size: 18, color: AppColors.onPrimary.withValues(alpha: 0.75)),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  summary,
+                  style: AppTypography.bodyLg.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.75)),
+                ),
+              ),
+            ],
+          ),
+          if (muscles.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final group in muscles)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: muscleGroupColor(group),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Text(
+                      muscleGroupLabel(l10n, group),
+                      style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _ExerciseLine extends StatelessWidget {
   final int index;
   final Exercise exercise;
@@ -126,23 +186,36 @@ class _ExerciseLine extends StatelessWidget {
     final working = exercise.sets.where((s) => !s.isWarmup).toList();
     final reps = working.isNotEmpty ? working.first.targetReps : 0;
     final weight = working.isNotEmpty ? working.first.targetWeightKg : 0.0;
+    final accent = muscleGroupColor(exercise.muscleGroup);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 28,
-            child: Text('${index + 1}', style: AppTypography.headingSm.copyWith(color: AppColors.textTertiary)),
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), shape: BoxShape.circle),
+            child: Text('${index + 1}', style: AppTypography.headingSm.copyWith(color: accent, fontSize: 14)),
           ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(exerciseName(l10n, exercise.name), style: AppTypography.bodyLg),
                 const SizedBox(height: 2),
-                Text(
-                  '${muscleGroupLabel(l10n, exercise.muscleGroup)} · ${l10n.workoutDetailRest(restSeconds)}',
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: muscleGroupLabel(l10n, exercise.muscleGroup),
+                        style: TextStyle(color: accent, fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(text: ' · ${l10n.workoutDetailRest(restSeconds)}'),
+                    ],
+                  ),
                   style: AppTypography.caption,
                 ),
                 if (previousBest != null)
@@ -154,8 +227,18 @@ class _ExerciseLine extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l10n.exerciseCardSetsReps(working.length, reps), style: AppTypography.headingSm),
-              if (weight > 0) Text(formatter.format(weight), style: AppTypography.caption),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.surface2,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
+                child: Text(l10n.exerciseCardSetsReps(working.length, reps), style: AppTypography.headingSm),
+              ),
+              if (weight > 0) ...[
+                const SizedBox(height: 4),
+                Text(formatter.format(weight), style: AppTypography.caption),
+              ],
             ],
           ),
         ],

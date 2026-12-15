@@ -2019,4 +2019,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalsAskTitleExtra => 'Anything extra for today?';
+
+  @override
+  String get editEntryTitle => 'Edit food';
+
+  @override
+  String get editEntryName => 'Name';
+
+  @override
+  String get editEntryAmount => 'Amount (g)';
+
+  @override
+  String get editEntryMeal => 'Meal';
+
+  @override
+  String get editEntryDelete => 'Remove from log';
+
+  @override
+  String activeWorkoutEndExercise(int done, int total) {
+    return 'Finish this exercise ($done/$total sets)';
+  }
+
+  @override
+  String get activeWorkoutExercisesHint => 'Tap any exercise to do it now.';
+
+  @override
+  String get activeWorkoutDoNow => 'Do now';
+
+  @override
+  String get activeWorkoutSkipped => 'Skipped';
+
+  @override
+  String get rewardedAdUnavailable =>
+      'No video available right now. Try again in a bit.';
+
+  @override
+  String aiChatWatchAdForMessages(int count) {
+    return 'Watch a video: +$count messages';
+  }
+
+  @override
+  String get photoFreeUsedUp => 'You\'ve used your free photo scans';
+
+  @override
+  String get photoWatchAdForOne => 'Watch a video for 1 more scan';
+
+  @override
+  String weightChangeSince(String change, String date) {
+    return '$change since $date';
+  }
+
+  @override
+  String weightToGoal(String amount) {
+    return '$amount to goal';
+  }
+
+  @override
+  String get weightGoalReached => 'Goal reached';
 }

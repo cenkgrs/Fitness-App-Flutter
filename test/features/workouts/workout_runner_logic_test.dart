@@ -175,20 +175,57 @@ void main() {
     expect(next.phase, WorkoutRunnerPhase.exercising);
   });
 
-  test('finishing a jumped-to exercise returns to the next unfinished one, not a done one', () {
+  test('finishing a jumped-to exercise wraps back to ones not done yet', () {
     var state = initialState();
     state = WorkoutRunnerLogic.goToExercise(state, 1);
     state = WorkoutRunnerLogic.completeSet(state, actualWeight: 22, actualReps: 10);
-    // ex2 was the last exercise; nothing unfinished after it, so the session ends
-    // even though ex1 was never started — same as skipping it.
-    expect(state.phase, WorkoutRunnerPhase.finished);
+    // ex2 was last, but ex1 hasn't been done: the workout goes back to it
+    // instead of ending.
+    expect(state.phase, WorkoutRunnerPhase.resting);
+    expect(state.exerciseIndex, 0);
+    expect(state.setIndex, 0);
 
     var other = initialState();
     other = WorkoutRunnerLogic.completeSet(other, actualWeight: 60, actualReps: 8);
     other = WorkoutRunnerLogic.goToExercise(other, 1);
     other = WorkoutRunnerLogic.completeSet(other, actualWeight: 22, actualReps: 10);
+    // Back to ex1 for its second set.
+    expect(other.exerciseIndex, 0);
+    expect(other.setIndex, 1);
+    other = WorkoutRunnerLogic.completeSet(other, actualWeight: 60, actualReps: 8);
     expect(other.phase, WorkoutRunnerPhase.finished);
-    expect(WorkoutRunnerLogic.completedSetCount(other.session, 'ex1'), 1);
+  });
+
+  test('ending an exercise early keeps its sets and counts it as done', () {
+    var state = initialState();
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 60, actualReps: 8); // 1 of 2
+    state = WorkoutRunnerLogic.endExercise(state);
+    expect(state.exerciseIndex, 1);
+    expect(state.phase, WorkoutRunnerPhase.exercising);
+    expect(WorkoutRunnerLogic.completedSetCount(state.session, 'ex1'), 1);
+    expect(WorkoutRunnerLogic.isExerciseDone(state, 0), isTrue);
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 22, actualReps: 10);
+    expect(state.phase, WorkoutRunnerPhase.finished, reason: 'nothing left once ex2 is done');
+  });
+
+  test('a skipped exercise can be reopened later', () {
+    var state = initialState();
+    state = WorkoutRunnerLogic.skipExercise(state); // skip ex1 with no sets
+    expect(state.exerciseIndex, 1);
+    expect(state.endedExerciseIds, {'ex1'});
+    state = WorkoutRunnerLogic.goToExercise(state, 0);
+    expect(state.exerciseIndex, 0);
+    expect(state.endedExerciseIds, isEmpty);
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 60, actualReps: 8);
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 60, actualReps: 8);
+    expect(state.exerciseIndex, 1, reason: 'ex2 still open');
+  });
+
+  test('extra sets keep the ended exercises', () {
+    var state = initialState();
+    state = WorkoutRunnerLogic.skipExercise(state);
+    state = WorkoutRunnerLogic.addExtraSet(state);
+    expect(state.endedExerciseIds, {'ex1'});
   });
 
   test('goToExercise ignores exercises whose sets are all logged', () {

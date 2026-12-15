@@ -99,8 +99,9 @@ class WorkoutRunnerNotifier extends StateNotifier<WorkoutRunnerState> {
 
   void updateDraftReps(int reps) => state = WorkoutRunnerLogic.updateDraft(state, reps: reps);
 
-  void skipExercise() {
-    state = WorkoutRunnerLogic.skipExercise(state);
+  /// Ends the current exercise (keeping any sets done) and moves on.
+  void endExercise() {
+    state = WorkoutRunnerLogic.endExercise(state);
     if (state.phase == WorkoutRunnerPhase.finished) {
       _finish();
     }

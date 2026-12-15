@@ -50,9 +50,10 @@ class WorkoutRunnerLogic {
       );
     }
 
-    // Move on to the next exercise that still has sets left — exercises the
-    // user already finished out of order (via goToExercise) are passed over.
-    final nextIndex = _nextIncompleteExercise(state.day, updatedSession, after: state.exerciseIndex);
+    // Move on to the next exercise that still has sets left, wrapping round
+    // to ones passed over earlier: finished, ended or out-of-order exercises
+    // are skipped, and the workout only ends when nothing is left.
+    final nextIndex = _nextOpenExercise(state.copyWith(session: updatedSession));
     if (nextIndex != null) {
       final nextExercise = state.day.exercises[nextIndex];
       final nextSetIndex = completedSetCount(updatedSession, nextExercise.id);
@@ -84,27 +85,29 @@ class WorkoutRunnerLogic {
   static int completedSetCount(WorkoutSession session, String exerciseId) =>
       session.sets.where((s) => s.isCompleted && s.exerciseId == exerciseId).length;
 
-  /// Whether every planned set of the exercise at [index] has been logged.
+  /// Whether the exercise at [index] needs nothing more: every planned set
+  /// logged, or ended early by the user.
   static bool isExerciseDone(WorkoutRunnerState state, int index) {
     final exercise = state.day.exercises[index];
-    return completedSetCount(state.session, exercise.id) >= exercise.sets.length;
+    return state.endedExerciseIds.contains(exercise.id) ||
+        completedSetCount(state.session, exercise.id) >= exercise.sets.length;
   }
 
-  static int? _nextIncompleteExercise(WorkoutDay day, WorkoutSession session, {required int after}) {
-    for (var i = after + 1; i < day.exercises.length; i++) {
-      final exercise = day.exercises[i];
-      if (completedSetCount(session, exercise.id) < exercise.sets.length) return i;
+  /// The next exercise after the current one that isn't done, wrapping
+  /// round to the start; null when every exercise is done.
+  static int? _nextOpenExercise(WorkoutRunnerState state) {
+    final count = state.day.exercises.length;
+    for (var step = 1; step < count; step++) {
+      final i = (state.exerciseIndex + step) % count;
+      if (!isExerciseDone(state, i)) return i;
     }
     return null;
   }
 
-  /// Jumps to another exercise (e.g. when its equipment frees up first),
-  /// resuming at its first unlogged set. Finished exercises are left alone.
-  static WorkoutRunnerState goToExercise(WorkoutRunnerState state, int index) {
-    if (index < 0 || index >= state.day.exercises.length) return state;
-    if (index == state.exerciseIndex || isExerciseDone(state, index)) return state;
+  /// [state] moved onto the exercise at [index], at its first unlogged set.
+  static WorkoutRunnerState _moveTo(WorkoutRunnerState state, int index) {
     final exercise = state.day.exercises[index];
-    final setIndex = completedSetCount(state.session, exercise.id);
+    final setIndex = completedSetCount(state.session, exercise.id).clamp(0, exercise.sets.length - 1);
     final set = exercise.sets[setIndex];
     return state.copyWith(
       exerciseIndex: index,
@@ -114,6 +117,33 @@ class WorkoutRunnerLogic {
       phase: WorkoutRunnerPhase.exercising,
       restRemaining: Duration.zero,
     );
+  }
+
+  static WorkoutRunnerState _finished(WorkoutRunnerState state) => state.copyWith(
+        session: state.session.copyWith(status: WorkoutSessionStatus.completed, completedAt: DateTime.now()),
+        phase: WorkoutRunnerPhase.finished,
+        restRemaining: Duration.zero,
+      );
+
+  /// Jumps to another exercise (e.g. when its equipment frees up first),
+  /// resuming at its first unlogged set. Fully logged exercises are left
+  /// alone; one the user ended early is reopened.
+  static WorkoutRunnerState goToExercise(WorkoutRunnerState state, int index) {
+    if (index < 0 || index >= state.day.exercises.length || index == state.exerciseIndex) return state;
+    final exercise = state.day.exercises[index];
+    if (completedSetCount(state.session, exercise.id) >= exercise.sets.length) return state;
+    final reopened = state.endedExerciseIds.contains(exercise.id)
+        ? state.copyWith(endedExerciseIds: {...state.endedExerciseIds}..remove(exercise.id))
+        : state;
+    return _moveTo(reopened, index);
+  }
+
+  /// Ends the current exercise now, keeping the sets already done (none
+  /// means it was skipped), and moves to the next open exercise.
+  static WorkoutRunnerState endExercise(WorkoutRunnerState state) {
+    final ended = state.copyWith(endedExerciseIds: {...state.endedExerciseIds, state.currentExercise.id});
+    final next = _nextOpenExercise(ended);
+    return next == null ? _finished(ended) : _moveTo(ended, next);
   }
 
   /// Ends the workout now, keeping whatever sets were logged so far.
@@ -165,28 +195,9 @@ class WorkoutRunnerLogic {
     return state.copyWith(draftWeightKg: weight, draftReps: reps);
   }
 
-  /// Skips the remainder of the current exercise's sets and advances.
-  static WorkoutRunnerState skipExercise(WorkoutRunnerState state) {
-    if (state.isLastExercise) {
-      return state.copyWith(
-        session: state.session.copyWith(
-          status: WorkoutSessionStatus.completed,
-          completedAt: DateTime.now(),
-        ),
-        phase: WorkoutRunnerPhase.finished,
-      );
-    }
-    final nextExercise = state.day.exercises[state.exerciseIndex + 1];
-    final firstSet = nextExercise.sets.isNotEmpty ? nextExercise.sets.first : null;
-    return state.copyWith(
-      exerciseIndex: state.exerciseIndex + 1,
-      setIndex: 0,
-      draftWeightKg: firstSet?.targetWeightKg ?? 0,
-      draftReps: firstSet?.targetReps ?? 0,
-      phase: WorkoutRunnerPhase.exercising,
-      restRemaining: Duration.zero,
-    );
-  }
+  /// Skips the rest of the current exercise (same as [endExercise]; the
+  /// sets already done still count).
+  static WorkoutRunnerState skipExercise(WorkoutRunnerState state) => endExercise(state);
 
   /// Appends an extra ad-hoc set to the current exercise (program-deviation
   /// allowance from the spec) by returning a state whose [WorkoutDay] has
@@ -223,6 +234,7 @@ class WorkoutRunnerLogic {
       elapsed: state.elapsed,
       isPaused: state.isPaused,
       isSaved: state.isSaved,
+      endedExerciseIds: state.endedExerciseIds,
     );
   }
 }

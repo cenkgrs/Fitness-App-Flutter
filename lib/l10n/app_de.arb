@@ -576,5 +576,21 @@
   "goalsStopTitle": "„{title}“ nicht mehr jeden Tag anzeigen?",
   "goalsStopBody": "Es verschwindet ab heute von deiner Liste. Vergangene Tage zählen weiter für deine Serie.",
   "goalsStop": "Entfernen",
-  "goalsAskTitleExtra": "Heute noch etwas extra?"
+  "goalsAskTitleExtra": "Heute noch etwas extra?",
+  "editEntryTitle": "Eintrag bearbeiten",
+  "editEntryName": "Name",
+  "editEntryAmount": "Menge (g)",
+  "editEntryMeal": "Mahlzeit",
+  "editEntryDelete": "Aus dem Protokoll entfernen",
+  "activeWorkoutEndExercise": "Übung beenden ({done}/{total} Sätze)",
+  "activeWorkoutExercisesHint": "Tippe auf eine Übung, um sie jetzt zu machen.",
+  "activeWorkoutDoNow": "Jetzt",
+  "activeWorkoutSkipped": "Übersprungen",
+  "rewardedAdUnavailable": "Gerade ist kein Video verfügbar. Versuch es gleich noch mal.",
+  "aiChatWatchAdForMessages": "Video ansehen: +{count} Nachrichten",
+  "photoFreeUsedUp": "Deine kostenlosen Foto-Scans sind aufgebraucht",
+  "photoWatchAdForOne": "Video: 1 weiterer Scan",
+  "weightChangeSince": "{change} seit {date}",
+  "weightToGoal": "Noch {amount} bis zum Ziel",
+  "weightGoalReached": "Ziel erreicht"
 }

@@ -29,7 +29,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   }
 }
 
-const _lastUpdated = '11 December 2026';
+const _lastUpdated = '14 December 2026';
 
 const _enContent = '''
 PRIVACY POLICY
@@ -72,7 +72,7 @@ Your data is retained as long as your account exists. You can permanently delete
 Depending on your location, you may have rights to access, correct, export, or delete your data. You can exercise deletion directly in the app; for other requests, contact us at the address above.
 
 7. CHILDREN
-GainStack is not directed at children under 13 (or the minimum age required by your local law). We do not knowingly collect data from children.
+GainStack is intended for adults aged 18 and over and is not directed at anyone younger. We do not knowingly collect data from anyone under 18; if you believe a minor has created an account, contact us and we will delete it.
 
 8. SECURITY
 We use industry-standard measures (encrypted transport, row-level security on our database) to protect your data, but no method of transmission or storage is 100% secure.
@@ -125,7 +125,7 @@ Verileriniz hesabınız var olduğu sürece saklanır. Hesabınızı ve ilişkil
 Bulunduğunuz konuma bağlı olarak verilerinize erişme, düzeltme, dışa aktarma veya silme hakkına sahip olabilirsiniz. Silme işlemini doğrudan uygulama üzerinden yapabilirsiniz; diğer talepler için yukarıdaki adresten bizimle iletişime geçin.
 
 7. ÇOCUKLAR
-GainStack, 13 yaşın altındaki çocuklara (veya bulunduğunuz yerdeki yasal asgari yaşın altındakilere) yönelik değildir. Çocuklardan bilerek veri toplamıyoruz.
+GainStack 18 yaş ve üzeri yetişkinler içindir; daha küçüklere yönelik değildir. 18 yaşından küçüklerden bilerek veri toplamıyoruz; reşit olmayan birinin hesap açtığını düşünüyorsanız bize yazın, hesabı sileriz.
 
 8. GÜVENLİK
 Verilerinizi korumak için endüstri standardı önlemler (şifreli iletim, veritabanımızda satır düzeyinde güvenlik) kullanıyoruz, ancak hiçbir iletim veya depolama yöntemi %100 güvenli değildir.

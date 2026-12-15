@@ -16,15 +16,30 @@ final premiumGateEnabledProvider = Provider<bool>((ref) => RevenueCatConfig.isCo
 /// features). Always false when RevenueCat isn't configured yet — see
 /// RevenueCatConfig — so the app runs fully in "free" mode until real
 /// API keys are supplied.
+///
+/// It follows the signed-in account: switching accounts re-reads the
+/// status, and RevenueCat is pointed at the new account first, so one
+/// account's subscription never shows up under another.
 final subscriptionStatusProvider = FutureProvider<bool>((ref) async {
   if (!RevenueCatConfig.isConfigured) return false;
+  final userId = (await ref.watch(authStateProvider.future))?.id;
   try {
-    final info = await Purchases.getCustomerInfo();
+    final info = await _customerInfoFor(userId);
     return info.entitlements.active.containsKey(RevenueCatConfig.premiumEntitlementId);
   } catch (_) {
     return false;
   }
 });
+
+/// RevenueCat's view of [userId], switching its identity first if it is
+/// still on another account (or on a signed-out one).
+Future<CustomerInfo> _customerInfoFor(String? userId) async {
+  if (userId == null) {
+    return await Purchases.isAnonymous ? Purchases.getCustomerInfo() : Purchases.logOut();
+  }
+  if (await Purchases.appUserID != userId) return (await Purchases.logIn(userId)).customerInfo;
+  return Purchases.getCustomerInfo();
+}
 
 /// Available subscription packages to show on the paywall. Empty when
 /// RevenueCat isn't configured, or if the dashboard has no offerings yet.
@@ -81,4 +96,25 @@ Future<int?> countFreePhoto(WidgetRef ref) async {
   await prefs.setInt(key, (prefs.getInt(key) ?? 0) + 1);
   ref.invalidate(freePhotosLeftProvider);
   return ref.read(freePhotosLeftProvider.future);
+}
+
+String _photoAdRewardsKey(String? userId, DateTime day) =>
+    'photo_ad_rewards_${userId ?? 'local'}_${day.year}-${day.month}-${day.day}';
+
+/// Rewarded videos a free user can still watch today for another photo meal.
+Future<int> photoAdRewardsLeft(WidgetRef ref) async {
+  final userId = (await ref.read(authStateProvider.future))?.id;
+  final prefs = await SharedPreferences.getInstance();
+  return max(0, photoAdRewardsPerDay - (prefs.getInt(_photoAdRewardsKey(userId, DateTime.now())) ?? 0));
+}
+
+/// Hands back one free photo meal for a rewarded video the user watched.
+Future<void> grantPhotoForAd(WidgetRef ref) async {
+  final userId = (await ref.read(authStateProvider.future))?.id;
+  final prefs = await SharedPreferences.getInstance();
+  final rewardsKey = _photoAdRewardsKey(userId, DateTime.now());
+  await prefs.setInt(rewardsKey, (prefs.getInt(rewardsKey) ?? 0) + 1);
+  final usedKey = _freePhotosKey(userId);
+  await prefs.setInt(usedKey, max(0, (prefs.getInt(usedKey) ?? 0) - 1));
+  ref.invalidate(freePhotosLeftProvider);
 }

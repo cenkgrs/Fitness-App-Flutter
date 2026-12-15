@@ -18,6 +18,10 @@ class WorkoutRunnerState {
   final Duration elapsed;
   final bool isPaused;
 
+  /// Exercises the user ended before all planned sets: finished early with
+  /// the sets they did, or skipped with none. They count as done.
+  final Set<String> endedExerciseIds;
+
   /// Set once a finished session has been written (or, with no sets
   /// logged, deliberately not written) — the screen waits for this before
   /// leaving, so the summary never looks the session up before it exists.
@@ -36,6 +40,7 @@ class WorkoutRunnerState {
     required this.elapsed,
     this.isPaused = false,
     this.isSaved = false,
+    this.endedExerciseIds = const {},
   });
 
   Exercise get currentExercise => day.exercises[exerciseIndex];
@@ -63,6 +68,7 @@ class WorkoutRunnerState {
     Duration? elapsed,
     bool? isPaused,
     bool? isSaved,
+    Set<String>? endedExerciseIds,
   }) {
     return WorkoutRunnerState(
       day: day,
@@ -77,13 +83,13 @@ class WorkoutRunnerState {
       elapsed: elapsed ?? this.elapsed,
       isPaused: isPaused ?? this.isPaused,
       isSaved: isSaved ?? this.isSaved,
+      endedExerciseIds: endedExerciseIds ?? this.endedExerciseIds,
     );
   }
 
   factory WorkoutRunnerState.initial(WorkoutDay day, WorkoutSession session) {
-    final firstSet = day.exercises.isNotEmpty && day.exercises.first.sets.isNotEmpty
-        ? day.exercises.first.sets.first
-        : null;
+    final firstSet =
+        day.exercises.isNotEmpty && day.exercises.first.sets.isNotEmpty ? day.exercises.first.sets.first : null;
     return WorkoutRunnerState(
       day: day,
       session: session,

@@ -82,31 +82,26 @@ class AuthController extends AsyncNotifier<void> {
     state = await AsyncValue.guard(() => _repo.signUpWithEmail(email: email, password: password));
   }
 
-  Future<void> signInWithGoogle() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _repo.signInWithGoogle());
-    _resetIfAwaitingOAuthRedirect();
-  }
+  Future<void> signInWithGoogle() => _signInWithProvider(() => _repo.signInWithGoogle());
 
-  Future<void> signInWithApple() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _repo.signInWithApple());
-    _resetIfAwaitingOAuthRedirect();
-  }
+  Future<void> signInWithApple() => _signInWithProvider(() => _repo.signInWithApple());
 
   /// The Supabase OAuth flow hands off to an external browser/native sheet
   /// and completes asynchronously via authStateProvider — it doesn't return
   /// a user synchronously, so [SupabaseAuthRepository] surfaces that as a
   /// StateError. That's an expected transitional state, not a real failure,
-  /// so it shouldn't show as an error banner to the user. Neither should
+  /// so it must never reach the state at all: listeners would see the error
+  /// and show a banner even if it were cleared right after. Neither should
   /// the user closing the native Apple sheet.
-  void _resetIfAwaitingOAuthRedirect() {
-    final error = state.error;
-    if (error is StateError &&
-        (error.message.contains('awaiting redirect') || error.message.contains('cancelled'))) {
-      state = const AsyncData(null);
-    }
+  Future<void> _signInWithProvider(Future<void> Function() signIn) async {
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(signIn);
+    state = _isAwaitingRedirect(result.error) ? const AsyncData(null) : result;
   }
+
+  static bool _isAwaitingRedirect(Object? error) =>
+      error is StateError &&
+      (error.message.contains('awaiting redirect') || error.message.contains('cancelled'));
 
   Future<void> signOut() async {
     state = const AsyncLoading();

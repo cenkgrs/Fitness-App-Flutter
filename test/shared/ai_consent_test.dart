@@ -47,6 +47,9 @@ class _FakeChat implements SupabaseAiChatService {
     sent.add(message);
     return const ChatReply(text: 'Sure', limitReached: false, remainingToday: 2);
   }
+
+  @override
+  Future<ChatAdReward> claimAdReward() => throw UnimplementedError();
 }
 
 void main() {

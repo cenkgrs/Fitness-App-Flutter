@@ -105,7 +105,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         return _NumberWheelStep(
           title: l10n.onboardingAgeTitle,
           value: draft.age.toDouble(),
-          min: 14,
+          // GainStack is 18+ (App Store rating, and Gemini's terms).
+          min: 18,
           max: 90,
           step: 1,
           suffix: '',
