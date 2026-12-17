@@ -88,6 +88,12 @@ class LocalNutritionRepository implements NutritionRepository {
 
   @override
   Future<void> addWeightEntry(WeightEntry entry) async {
+    for (final old in await getWeightEntries(entry.userId)) {
+      final d = old.date;
+      if (d.year == entry.date.year && d.month == entry.date.month && d.day == entry.date.day) {
+        await _storage.weightBox.delete(old.id);
+      }
+    }
     await _storage.weightBox.put(entry.id, entry.toJson());
   }
 

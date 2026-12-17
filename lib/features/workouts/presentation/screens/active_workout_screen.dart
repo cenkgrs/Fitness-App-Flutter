@@ -25,6 +25,7 @@ import '../widgets/exercise_sheets.dart';
 import '../workout_names.dart';
 import '../../../../core/services/ad_service.dart';
 import '../../../subscription/presentation/controllers/subscription_providers.dart';
+import '../../../../core/utils/number_input.dart';
 
 class ActiveWorkoutScreen extends ConsumerWidget {
   final String dayId;
@@ -177,7 +178,7 @@ class _RunnerView extends ConsumerWidget {
                           if (previous.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(
-                              l10n.activeWorkoutLastTime(_bestOf(previous.values, formatter)),
+                              l10n.activeWorkoutLastTime(_bestOf(l10n, previous.values, formatter)),
                               style: AppTypography.caption,
                             ),
                           ],
@@ -334,9 +335,9 @@ class _RunnerView extends ConsumerWidget {
     return const {};
   }
 
-  String _bestOf(Iterable<WorkoutSet> sets, WeightFormatter f) {
+  String _bestOf(AppLocalizations l10n, Iterable<WorkoutSet> sets, WeightFormatter f) {
     final best = sets.reduce((a, b) => a.actualWeightKg >= b.actualWeightKg ? a : b);
-    return '${f.format(best.actualWeightKg)} × ${best.actualReps}';
+    return setText(l10n, f, best);
   }
 
   String _nextLabel(AppLocalizations l10n, WorkoutRunnerState state, Exercise current) {
@@ -356,7 +357,7 @@ class _RunnerView extends ConsumerWidget {
     final controller = TextEditingController(text: initial)
       ..selection = TextSelection(baseOffset: 0, extentOffset: initial.length);
     final l10n = AppLocalizations.of(context)!;
-    double? parse() => double.tryParse(controller.text.replaceAll(',', '.'));
+    double? parse() => parseDecimal(controller.text);
     return showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(

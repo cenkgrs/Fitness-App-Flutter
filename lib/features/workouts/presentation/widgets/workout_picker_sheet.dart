@@ -46,6 +46,22 @@ List<(WorkoutDay, WorkoutDayStatus)> workoutDaysThisWeek(
   ];
 }
 
+/// The latest time the program day [dayId] was finished this week, if any.
+WorkoutSession? doneThisWeek(List<WorkoutSession> sessions, String dayId, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  final done = [
+    for (final s in sessions)
+      if (s.isCompleted && s.workoutDayId == dayId && !sessionDay(s).isBefore(monday)) s,
+  ]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+  return done.firstOrNull;
+}
+
+/// "Done today", or the weekday it was done on.
+String workoutDoneLabel(AppLocalizations l10n, WorkoutSession session, DateTime now) =>
+    sessionDay(session) == DateTime(now.year, now.month, now.day)
+        ? l10n.workoutDoneToday
+        : l10n.workoutDoneOn(weekdayName(l10n, sessionDay(session).weekday));
+
 /// Lets the user do any program day today, or a free workout, and starts it.
 Future<void> startOtherWorkout(BuildContext context, WidgetRef ref) async {
   final day = await showWorkoutPicker(context, ref, allowFree: true);

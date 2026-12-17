@@ -78,7 +78,6 @@ class AppIcons {
   static const dotsSixVertical = IconData(0xeae2, fontFamily: 'PhosphorRegular');
   static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorRegular');
   static const swap = IconData(0xe83c, fontFamily: 'PhosphorRegular');
-  static const arrowsLeftRight = IconData(0xe0a4, fontFamily: 'PhosphorRegular');
   static const calendar = IconData(0xe108, fontFamily: 'PhosphorRegular');
   static const listBullets = IconData(0xe2f2, fontFamily: 'PhosphorRegular');
   static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorRegular');

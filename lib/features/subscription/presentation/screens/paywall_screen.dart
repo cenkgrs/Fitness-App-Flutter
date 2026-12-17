@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/platform_names.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/plan_pricing.dart';
@@ -90,8 +91,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.screenMargin),
-                    child:
-                        Text(l10n.paywallAlreadySubscribed, style: AppTypography.headingSm, textAlign: TextAlign.center),
+                    child: Text(l10n.paywallAlreadySubscribed,
+                        style: AppTypography.headingSm, textAlign: TextAlign.center),
                   ),
                 )
               : _buildOffer(context, l10n),
@@ -127,24 +128,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 label: l10n.paywallFeatureChat(premiumChatMessagesPerDay, freeChatMessagesPerDay),
               ),
               _FeatureRow(icon: AppIcons.prohibit, label: l10n.paywallFeatureNoAds),
-              const SizedBox(height: AppSpacing.lg),
-              if (offeringsAsync.isLoading)
-                const Center(child: CircularProgressIndicator(color: AppColors.primary))
-              else if (plans.isEmpty)
-                Text(l10n.paywallUnavailable, style: AppTypography.bodyMd)
-              else
-                for (final plan in plans)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _PlanCard(
-                      plan: plan,
-                      selected: plan == selected,
-                      savingPercent: plan.packageType == PackageType.annual
-                          ? yearlySavingPercent(plan.storeProduct, monthly?.storeProduct)
-                          : null,
-                      onTap: _busy ? null : () => setState(() => _selectedId = plan.identifier),
-                    ),
-                  ),
             ],
           ),
         ),
@@ -153,6 +136,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (offeringsAsync.isLoading)
+                const Center(child: CircularProgressIndicator(color: AppColors.primary))
+              else if (plans.isEmpty)
+                Text(l10n.paywallUnavailable, style: AppTypography.bodyMd)
+              else
+                // Side by side and fixed above the button, so every plan is in
+                // view however long the feature list runs.
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, plan) in plans.indexed) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: _PlanCard(
+                            plan: plan,
+                            selected: plan == selected,
+                            savingPercent: plan.packageType == PackageType.annual
+                                ? yearlySavingPercent(plan.storeProduct, monthly?.storeProduct)
+                                : null,
+                            onTap: _busy ? null : () => setState(() => _selectedId = plan.identifier),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.md),
               if (selected != null) ...[
                 PrimaryButton(
                   label: selectedTrial != null ? l10n.paywallTrialButton(selectedTrial) : l10n.paywallSubscribeButton,
@@ -166,7 +177,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       l10n.paywallTrialNote(selectedTrial, _priceWithPeriod(l10n, selected))
                     else
                       '${_priceWithPeriod(l10n, selected)}.',
-                    l10n.paywallAutoRenewNote,
+                    l10n.paywallAutoRenewNote(storeName),
                   ].join(' '),
                   style: AppTypography.caption,
                   textAlign: TextAlign.center,
@@ -242,7 +253,7 @@ class _PlanCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

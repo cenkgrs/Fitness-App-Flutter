@@ -7,6 +7,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/local_settings_repository.dart';
 import '../../data/supabase_settings_repository.dart';
 import '../../domain/settings_repository.dart';
+import '../../../../shared/utils/length_formatter.dart';
 import '../../../../shared/utils/weight_formatter.dart';
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
@@ -47,3 +48,8 @@ final settingsControllerProvider = NotifierProvider<SettingsController, AppSetti
 final weightFormatterProvider = Provider<WeightFormatter>((ref) {
   return WeightFormatter(ref.watch(settingsControllerProvider).weightUnit);
 });
+
+/// Body measurements follow the weight unit: inches with pounds.
+final lengthFormatterProvider = Provider<LengthFormatter>(
+  (ref) => LengthFormatter(imperial: ref.watch(settingsControllerProvider).weightUnit == WeightUnit.lbs),
+);

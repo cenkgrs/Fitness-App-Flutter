@@ -8,38 +8,19 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/services/body_fat_calculator.dart';
 import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../goals/presentation/controllers/goal_providers.dart';
 import '../../../nutrition/presentation/controllers/nutrition_providers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
-import '../../domain/measurement_repository.dart';
-import '../controllers/measurement_providers.dart';
 import '../controllers/progress_providers.dart';
 import '../widgets/activity_history_tab.dart';
 import '../widgets/consistency_tab.dart';
+import '../widgets/measurements_tab.dart';
 import '../../../workouts/presentation/workout_names.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
-
-String _bodyFatCategoryLabel(AppLocalizations l10n, BodyFatCategory category) => switch (category) {
-      BodyFatCategory.essential => l10n.bodyFatCategoryEssential,
-      BodyFatCategory.athletic => l10n.bodyFatCategoryAthletic,
-      BodyFatCategory.fitness => l10n.bodyFatCategoryFitness,
-      BodyFatCategory.average => l10n.bodyFatCategoryAverage,
-      BodyFatCategory.high => l10n.bodyFatCategoryHigh,
-    };
-
-String _measurementLabel(AppLocalizations l10n, String key) => switch (key) {
-      'waist' => l10n.measurementWaist,
-      'neck' => l10n.measurementNeck,
-      'hip' => l10n.measurementHip,
-      'chest' => l10n.measurementChest,
-      'biceps' => l10n.measurementBiceps,
-      'thigh' => l10n.measurementThigh,
-      _ => key,
-    };
+import '../../../../core/utils/number_input.dart';
 
 /// Set to a tab index to switch the Progress tab there (e.g. from a home
 /// screen card); the screen clears it once it has moved.
@@ -114,7 +95,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
                 ActivityHistoryTab(),
                 _WeightTab(),
                 _StrengthTab(),
-                _MeasurementsTab(),
+                MeasurementsTab(),
               ],
             ),
           ),
@@ -265,7 +246,7 @@ class _LogWeightSheetState extends ConsumerState<_LogWeightSheet> {
   }
 
   Future<void> _save() async {
-    final entered = double.tryParse(_weight.text);
+    final entered = parseDecimal(_weight.text);
     if (entered == null || entered <= 0) return;
     setState(() => _saving = true);
     final formatter = ref.read(weightFormatterProvider);
@@ -301,6 +282,7 @@ class _LogWeightSheetState extends ConsumerState<_LogWeightSheet> {
             controller: _weight,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [decimalInputFormatter],
             decoration: InputDecoration(hintText: l10n.weightFieldHint, suffixText: formatter.suffix),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -387,179 +369,6 @@ class _StrengthTab extends ConsumerWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _MeasurementsTab extends ConsumerStatefulWidget {
-  const _MeasurementsTab();
-
-  @override
-  ConsumerState<_MeasurementsTab> createState() => _MeasurementsTabState();
-}
-
-class _MeasurementsTabState extends ConsumerState<_MeasurementsTab> {
-  String _selectedKey = 'waist';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final metricsAsync = ref.watch(measurementsProvider);
-    final bodyFatAsync = ref.watch(bodyFatResultProvider);
-
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenMargin),
-      children: [
-        bodyFatAsync.when(
-          loading: () => const LoadingShimmer(height: 96),
-          error: (e, st) => const SizedBox.shrink(),
-          data: (result) => result == null
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Text(
-                    l10n.measurementsBodyFatHint,
-                    style: AppTypography.caption,
-                  ),
-                )
-              : Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: StatCard(
-                    icon: AppIcons.ruler,
-                    value: '%${result.percent.toStringAsFixed(1)}',
-                    label: l10n.measurementsBodyFatLabel(_bodyFatCategoryLabel(l10n, result.category)),
-                  ),
-                ),
-        ),
-        SecondaryButton(
-          label: l10n.measurementsAddButton,
-          icon: AppIcons.plus,
-          onPressed: () => _showAddSheet(context),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        metricsAsync.when(
-          loading: () => const LoadingShimmer(height: 220),
-          error: (e, st) => Text(l10n.genericError(e.toString())),
-          data: (metrics) {
-            final byKey = <String, List<ChartPoint>>{};
-            for (final key in measurementKeys) {
-              byKey[key] = metrics.where((m) => m.metricKey == key).map((m) => ChartPoint(m.date, m.value)).toList();
-            }
-            if (metrics.isEmpty) {
-              return EmptyState(
-                icon: AppIcons.ruler,
-                title: l10n.measurementsEmptyTitle,
-                message: l10n.measurementsEmptyMessage,
-              );
-            }
-            return Column(
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final k in measurementKeys)
-                      ChoiceChip(
-                        label: Text(
-                          _measurementLabel(l10n, k),
-                          style: AppTypography.bodyMd.copyWith(
-                            color: k == _selectedKey ? AppColors.background : AppColors.textPrimary,
-                          ),
-                        ),
-                        selected: k == _selectedKey,
-                        onSelected: (_) => setState(() => _selectedKey = k),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                LineChartCard(
-                  title: l10n.measurementsChartTitle(_measurementLabel(l10n, _selectedKey)),
-                  points: byKey[_selectedKey] ?? const [],
-                  unit: ' cm',
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  void _showAddSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const _AddMeasurementSheet(),
-    );
-  }
-}
-
-class _AddMeasurementSheet extends ConsumerStatefulWidget {
-  const _AddMeasurementSheet();
-
-  @override
-  ConsumerState<_AddMeasurementSheet> createState() => _AddMeasurementSheetState();
-}
-
-class _AddMeasurementSheetState extends ConsumerState<_AddMeasurementSheet> {
-  final _controllers = {for (final k in measurementKeys) k: TextEditingController()};
-
-  @override
-  void dispose() {
-    for (final c in _controllers.values) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final state = ref.watch(measurementControllerProvider);
-
-    ref.listen(measurementControllerProvider, (prev, next) {
-      if (!next.isLoading && !next.hasError && prev?.isLoading == true) {
-        if (Navigator.canPop(context)) Navigator.pop(context);
-      }
-    });
-
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.xl,
-        right: AppSpacing.xl,
-        top: AppSpacing.xl,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.measurementsSheetTitle, style: AppTypography.headingMd),
-          const SizedBox(height: AppSpacing.lg),
-          for (final key in measurementKeys) ...[
-            TextField(
-              controller: _controllers[key],
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(hintText: l10n.measurementsFieldHint(_measurementLabel(l10n, key))),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          PrimaryButton(
-            label: l10n.commonSave,
-            isLoading: state.isLoading,
-            onPressed: () {
-              final values = <String, double>{};
-              for (final key in measurementKeys) {
-                final parsed = double.tryParse(_controllers[key]!.text);
-                if (parsed != null && parsed > 0) values[key] = parsed;
-              }
-              if (values.isEmpty) return;
-              ref.read(measurementControllerProvider.notifier).addMeasurements(values);
-            },
-          ),
-        ],
-      ),
     );
   }
 }

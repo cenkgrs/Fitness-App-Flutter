@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ import 'package:repwise/l10n/app_localizations.dart';
 import 'package:repwise/shared/ai/ai_providers.dart';
 import 'package:repwise/shared/ai/supabase_ai_chat_service.dart';
 import 'package:repwise/core/services/ad_service.dart';
+import 'package:repwise/core/widgets/primary_button.dart';
 import 'package:repwise/shared/models/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,7 +86,7 @@ class _FakeAds implements AdService {
   @override
   bool get rewardedAvailable => true;
   @override
-  void preloadRewarded() {}
+  Future<bool> loadRewarded() async => result != RewardedResult.unavailable;
   @override
   Future<RewardedResult> showRewarded() async {
     shown++;
@@ -328,6 +330,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(chat.rewards, 0);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+  });
+
+  testWidgets('no video is offered when there is none to show', (tester) async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final ads = _FakeAds(RewardedResult.unavailable);
+    await pump(tester, const AiChatScreen(), chat: _FakeChat()..used = 3, ads: ads);
+    await ask(tester, 'Over the limit');
+    expect(find.text(l10n.aiChatWatchAdForMessages(chatMessagesPerAd)), findsNothing);
+    expect(find.text(l10n.premiumSeePlans), findsOneWidget);
+  });
+
+  testWidgets('every plan is in view, and only this platform is named', (tester) async {
+    for (final (platform, own, other) in [
+      (TargetPlatform.iOS, 'App Store', 'Google Play'),
+      (TargetPlatform.android, 'Google Play', 'App Store'),
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      await pump(tester, const PaywallScreen());
+      expect(find.textContaining(own), findsOneWidget);
+      expect(find.textContaining(other), findsNothing);
+      for (final price in [r'$29.99', r'$4.99']) {
+        final card = find.textContaining(price).first;
+        expect(tester.getRect(card).bottom, lessThan(tester.getRect(find.byType(PrimaryButton)).top));
+      }
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('no video is offered when ads cannot show', (tester) async {

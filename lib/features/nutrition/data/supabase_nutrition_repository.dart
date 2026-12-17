@@ -181,12 +181,18 @@ class SupabaseNutritionRepository implements NutritionRepository {
 
   @override
   Future<void> addWeightEntry(WeightEntry entry) async {
+    // One weight per day: logging again corrects it. The new one goes in
+    // before the old comes out, so nothing is lost in between.
+    final day = _dateOnly(entry.date);
+    final old = await _client.from('weight_entries').select('id').eq('user_id', entry.userId).eq('date', day);
     await _client.from('weight_entries').insert({
       'user_id': entry.userId,
-      'date': _dateOnly(entry.date),
+      'date': day,
       'weight_kg': entry.weightKg,
       'note': entry.note,
     });
+    final oldIds = [for (final row in old as List) (row as Map)['id'] as String];
+    if (oldIds.isNotEmpty) await _client.from('weight_entries').delete().inFilter('id', oldIds);
   }
 
   @override

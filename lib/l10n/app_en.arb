@@ -286,7 +286,7 @@
     }
   },
   "aiChatLimitReached": "That's today's message limit. It resets tomorrow.",
-  "healthConnectPrompt": "Connect Apple Health or Health Connect to see steps and calories burned",
+  "healthConnectPrompt": "Connect {app} to see steps and calories burned",
   "healthStepsLabel": "Steps",
   "healthCaloriesBurnedLabel": "Active kcal",
   "achievementsTitle": "Achievements",
@@ -523,7 +523,7 @@
   "muscleGroupFullBody": "Full body",
   "settingsSubscription": "Subscription",
   "paywallTitle": "GainStack Premium",
-  "paywallSubtitle": "Log meals from a photo and train with a coach that knows your numbers.",
+  "paywallSubtitle": "Log meals from a photo, and let AI plan your training and your food.",
   "paywallFeatureNoAds": "No ads",
   "paywallFeatureAiWorkouts": "AI-built workout and meal plans",
   "paywallFeatureAiMeals": "Log meals by typing them out",
@@ -726,7 +726,7 @@
   "aiChatSuggestion1": "How much protein do I need a day?",
   "aiChatSuggestion2": "What should I eat before training?",
   "aiChatSuggestion3": "My bench press has stalled. What should I change?",
-  "paywallAutoRenewNote": "Renews automatically until cancelled. You can cancel anytime in your App Store or Google Play settings.",
+  "paywallAutoRenewNote": "Renews automatically until cancelled. You can cancel anytime in your {store} settings.",
   "paywallTerms": "Terms of Use",
   "progressionIncreaseWeight": "+{weight} today. You hit every rep last time",
   "@progressionIncreaseWeight": {
@@ -1562,5 +1562,62 @@
   "pastWorkoutAdd": "I trained this day",
   "pastWorkoutTitle": "Which workout did you do?",
   "pastWorkoutConfirm": "Every set will be logged with the weights and reps in your program.",
-  "dayDetailStandIn": "Swapped in"
+  "dayDetailStandIn": "Swapped in",
+  "@paywallAutoRenewNote": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "@healthConnectPrompt": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsHistory": "By date",
+  "measurementsNoChange": "No change",
+  "measurementsLast": "Last: {value}",
+  "@measurementsLast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsEditTitle": "Edit measurements",
+  "measurementsInvalid": "Check the number for {name}.",
+  "@measurementsInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "measurementsNothingEntered": "Enter at least one measurement.",
+  "measurementsDeleteTitle": "Delete the measurements of this date?",
+  "measurementShoulders": "Shoulders",
+  "measurementForearm": "Forearm",
+  "measurementCalf": "Calf",
+  "workoutDoneToday": "Done today",
+  "workoutDoneOn": "Done on {day}",
+  "@workoutDoneOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutSeeResult": "See how it went",
+  "workoutDoAgain": "Do it again",
+  "setRepsOnly": "{count, plural, =1{1 rep} other{{count} reps}}",
+  "@setRepsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

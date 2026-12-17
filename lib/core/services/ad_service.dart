@@ -14,8 +14,9 @@ abstract class AdService {
   /// unit configured). It may still fail to fill when shown.
   bool get rewardedAvailable;
 
-  /// Loads a rewarded video ahead of time, so it starts at once on tap.
-  void preloadRewarded();
+  /// Loads a rewarded video ahead of time and says whether there is one, so
+  /// it's only offered when it can be shown, and starts at once on tap.
+  Future<bool> loadRewarded();
 
   /// Shows a rewarded video and says how it went.
   Future<RewardedResult> showRewarded();
@@ -61,8 +62,9 @@ class AdMobAdService implements AdService {
   bool get rewardedAvailable => AdsConsent.ready.value && AdConfig.rewardedAdUnitId != null;
 
   @override
-  void preloadRewarded() {
-    if (rewardedAvailable) _loadRewarded();
+  Future<bool> loadRewarded() async {
+    if (!rewardedAvailable) return false;
+    return await _loadRewarded().timeout(const Duration(seconds: 10), onTimeout: () => null) != null;
   }
 
   Future<RewardedAd?> _loadRewarded() {

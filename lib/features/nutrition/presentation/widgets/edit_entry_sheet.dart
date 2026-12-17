@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/nutrition_providers.dart';
+import '../../../../core/utils/number_input.dart';
 
 /// Change a logged food after the fact: its amount (nutrients scale with
 /// it), which meal it belongs to, its name, or remove it. Entries without a
@@ -90,7 +91,7 @@ class _EditEntrySheetState extends ConsumerState<_EditEntrySheet> {
   bool get _byWeight => widget.entry.quantityGrams > 0;
 
   static String _fmt(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
-  static double? _parse(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.'));
+  static double? _parse(TextEditingController c) => parseDecimal(c.text);
 
   @override
   void dispose() {

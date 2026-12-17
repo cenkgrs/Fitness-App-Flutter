@@ -6,6 +6,7 @@ import '../../../../core/providers/health_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/platform_names.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/models.dart';
@@ -24,6 +25,7 @@ import '../../../workouts/presentation/workout_names.dart';
 import '../widgets/daily_goals_card.dart';
 import '../widgets/streak_tracker_card.dart';
 import '../../../goals/presentation/controllers/daily_goal_providers.dart';
+import '../../../progress/domain/training_adherence.dart' show sessionDay;
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../../shared/utils/text_case.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -131,6 +133,36 @@ class HomeScreen extends ConsumerWidget {
               loading: () => const LoadingShimmer(height: 140),
               error: (e, st) => const SizedBox.shrink(),
               data: (day) {
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
+                final done = (ref.watch(workoutSessionsProvider).valueOrNull ?? const <WorkoutSession>[])
+                    .where((s) => s.isCompleted && sessionDay(s) == today)
+                    .firstOrNull;
+                if (done != null) {
+                  return AppCard(
+                    accentColor: AppColors.olive,
+                    onTap: () => context.push('/workout/summary/${done.id}?review=1'),
+                    child: Row(
+                      children: [
+                        const Icon(AppIcons.checkCircleFill, color: AppColors.olive, size: 28),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(workoutDayName(l10n, done.workoutDayName), style: AppTypography.headingMd),
+                              Text(
+                                '${l10n.workoutDoneToday} · ${l10n.dayDetailSets(done.completedSetCount)}',
+                                style: AppTypography.bodyMd,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(AppIcons.caretRight, color: AppColors.textTertiary),
+                      ],
+                    ),
+                  );
+                }
                 if (day == null || day.isRestDay) {
                   return AppCard(
                     child: Row(
@@ -173,7 +205,7 @@ class HomeScreen extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => startOtherWorkout(context, ref),
-                icon: const Icon(AppIcons.arrowsLeftRight, size: 18),
+                icon: const Icon(AppIcons.swap, size: 18),
                 label: Text(l10n.homeOtherWorkout),
               ),
             ),
@@ -326,7 +358,7 @@ class _HealthStatsCard extends ConsumerWidget {
               children: [
                 const Icon(AppIcons.heartbeat, color: AppColors.textSecondary, size: 20),
                 const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text(l10n.healthConnectPrompt, style: AppTypography.bodyMd)),
+                Expanded(child: Text(l10n.healthConnectPrompt(healthAppName), style: AppTypography.bodyMd)),
                 const Icon(AppIcons.caretRight, color: AppColors.textTertiary, size: 18),
               ],
             ),

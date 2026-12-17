@@ -522,8 +522,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bugünkü mesaj hakkın doldu. Yarın yenilenir.';
 
   @override
-  String get healthConnectPrompt =>
-      'Adım ve yakılan kaloriyi görmek için Apple Sağlık veya Health Connect\'i bağla';
+  String healthConnectPrompt(String app) {
+    return 'Adım ve yakılan kaloriyi görmek için $app bağlantısını aç';
+  }
 
   @override
   String get healthStepsLabel => 'Adım';
@@ -935,7 +936,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallSubtitle =>
-      'Öğününü fotoğrafla kaydet, seni tanıyan bir koçla çalış.';
+      'Yemeğini fotoğrafla kaydet, antrenmanını ve beslenmeni yapay zeka planlasın.';
 
   @override
   String get paywallFeatureNoAds => 'Reklamsız';
@@ -1318,8 +1319,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bench press\'te ilerleyemiyorum. Neyi değiştirmeliyim?';
 
   @override
-  String get paywallAutoRenewNote =>
-      'İptal edilene kadar otomatik yenilenir. App Store veya Google Play ayarlarından istediğin zaman iptal edebilirsin.';
+  String paywallAutoRenewNote(String store) {
+    return 'İptal edilene kadar otomatik yenilenir. $store ayarlarından istediğin zaman iptal edebilirsin.';
+  }
 
   @override
   String get paywallTerms => 'Kullanım Koşulları';
@@ -2364,4 +2366,62 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dayDetailStandIn => 'Yerine yapıldı';
+
+  @override
+  String get measurementsHistory => 'Tarihlere göre';
+
+  @override
+  String get measurementsNoChange => 'Değişmedi';
+
+  @override
+  String measurementsLast(String value) {
+    return 'Son: $value';
+  }
+
+  @override
+  String get measurementsEditTitle => 'Ölçüleri düzenle';
+
+  @override
+  String measurementsInvalid(String name) {
+    return '$name için girdiğin sayıyı kontrol et.';
+  }
+
+  @override
+  String get measurementsNothingEntered => 'En az bir ölçü gir.';
+
+  @override
+  String get measurementsDeleteTitle => 'Bu tarihteki ölçüler silinsin mi?';
+
+  @override
+  String get measurementShoulders => 'Omuz';
+
+  @override
+  String get measurementForearm => 'Ön kol';
+
+  @override
+  String get measurementCalf => 'Baldır';
+
+  @override
+  String get workoutDoneToday => 'Bugün yapıldı';
+
+  @override
+  String workoutDoneOn(String day) {
+    return '$day günü yapıldı';
+  }
+
+  @override
+  String get workoutSeeResult => 'Sonucu gör';
+
+  @override
+  String get workoutDoAgain => 'Tekrar yap';
+
+  @override
+  String setRepsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tekrar',
+    );
+    return '$_temp0';
+  }
 }

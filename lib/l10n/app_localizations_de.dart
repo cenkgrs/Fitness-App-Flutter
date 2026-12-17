@@ -527,8 +527,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das war das Nachrichtenlimit für heute. Morgen geht\'s weiter.';
 
   @override
-  String get healthConnectPrompt =>
-      'Verbinde Apple Health oder Health Connect, um Schritte und verbrannte Kalorien zu sehen';
+  String healthConnectPrompt(String app) {
+    return 'Verbinde $app, um Schritte und verbrannte Kalorien zu sehen';
+  }
 
   @override
   String get healthStepsLabel => 'Schritte';
@@ -943,7 +944,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paywallSubtitle =>
-      'Mahlzeiten per Foto erfassen und mit einem Coach trainieren, der deine Werte kennt.';
+      'Erfasse Mahlzeiten per Foto und lass die KI dein Training und Essen planen.';
 
   @override
   String get paywallFeatureNoAds => 'Keine Werbung';
@@ -1339,8 +1340,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mein Bankdrücken stagniert. Was sollte ich ändern?';
 
   @override
-  String get paywallAutoRenewNote =>
-      'Verlängert sich automatisch bis zur Kündigung. Du kannst jederzeit in den Einstellungen von App Store oder Google Play kündigen.';
+  String paywallAutoRenewNote(String store) {
+    return 'Verlängert sich automatisch bis zur Kündigung. Du kannst jederzeit in den $store-Einstellungen kündigen.';
+  }
 
   @override
   String get paywallTerms => 'Nutzungsbedingungen';
@@ -2394,4 +2396,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dayDetailStandIn => 'Als Ersatz';
+
+  @override
+  String get measurementsHistory => 'Nach Datum';
+
+  @override
+  String get measurementsNoChange => 'Unverändert';
+
+  @override
+  String measurementsLast(String value) {
+    return 'Zuletzt: $value';
+  }
+
+  @override
+  String get measurementsEditTitle => 'Maße bearbeiten';
+
+  @override
+  String measurementsInvalid(String name) {
+    return 'Prüfe die Zahl bei $name.';
+  }
+
+  @override
+  String get measurementsNothingEntered => 'Gib mindestens ein Maß ein.';
+
+  @override
+  String get measurementsDeleteTitle => 'Maße von diesem Datum löschen?';
+
+  @override
+  String get measurementShoulders => 'Schultern';
+
+  @override
+  String get measurementForearm => 'Unterarm';
+
+  @override
+  String get measurementCalf => 'Wade';
+
+  @override
+  String get workoutDoneToday => 'Heute erledigt';
+
+  @override
+  String workoutDoneOn(String day) {
+    return 'Erledigt am $day';
+  }
+
+  @override
+  String get workoutSeeResult => 'Ergebnis ansehen';
+
+  @override
+  String get workoutDoAgain => 'Noch einmal machen';
+
+  @override
+  String setRepsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wdh.',
+      one: '1 Wdh.',
+    );
+    return '$_temp0';
+  }
 }

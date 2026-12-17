@@ -54,14 +54,14 @@ GainStack is developed and operated by SilverOak Technologies ("we", "us"). Cont
 - To create and maintain your account and sync your data across devices.
 - To generate your workout programs, nutrition targets, and progress charts.
 - To power optional AI features (workout programs, meal plans, meal logging from text or photos, the coach chat and the weekly review) via Google's Gemini API. What you submit for that feature — your text, photo, chat messages, and the profile or progress data it needs — is sent to Google for processing. Google may use this content and the AI's replies to provide and improve its products, and human reviewers may read it after it has been separated from your account. Please don't include sensitive or confidential information. We ask for your permission before anything is sent, your name and email are not included, and you can withdraw permission at any time in Settings.
-- To show ads (if enabled) and process subscription payments (if enabled), via Google AdMob and Google Play Billing / RevenueCat.
+- To show ads (if enabled) and process subscription payments (if enabled), via Google AdMob, your app store and RevenueCat.
 
 4. THIRD-PARTY SERVICES WE USE
 - Supabase (database, authentication, file storage) — data is stored on Supabase's infrastructure.
 - Google Gemini API (AI features) — only invoked when you use an AI feature.
 - Open Food Facts (public food database) — only your search query is sent.
 - Google AdMob (advertising) — if ads are enabled in the app.
-- RevenueCat / Google Play Billing (subscriptions) — if subscriptions are enabled in the app.
+- RevenueCat and your app store (subscriptions) — if subscriptions are enabled in the app.
 
 We do not sell your personal data to third parties.
 
@@ -107,14 +107,14 @@ GainStack, SilverOak Technologies ("biz") tarafından geliştirilmekte ve işlet
 - Hesabınızı oluşturmak, sürdürmek ve verilerinizi cihazlar arasında senkronize etmek için.
 - Antrenman programlarınızı, beslenme hedeflerinizi ve ilerleme grafiklerinizi oluşturmak için.
 - Opsiyonel AI özelliklerini (antrenman programı, beslenme planı, metinden veya fotoğraftan öğün kaydı, koç sohbeti ve haftalık değerlendirme) Google'ın Gemini API'si üzerinden çalıştırmak için. Bu özellik için gönderdiğiniz içerik — metniniz, fotoğrafınız, sohbet mesajlarınız ve gereken profil ya da ilerleme verileri — işlenmek üzere Google'a gönderilir. Google bu içeriği ve AI'ın yanıtlarını ürünlerini sunmak ve geliştirmek için kullanabilir; içerik hesabınızdan ayrıştırıldıktan sonra insan denetçiler tarafından okunabilir. Lütfen hassas veya gizli bilgi paylaşmayın. Herhangi bir şey gönderilmeden önce izninizi isteriz, adınız ve e-postanız gönderilmez, izninizi Ayarlar'dan istediğiniz zaman geri alabilirsiniz.
-- Reklam göstermek (etkinse) ve abonelik ödemelerini işlemek (etkinse), Google AdMob ve Google Play Billing / RevenueCat üzerinden.
+- Reklam göstermek (etkinse) ve abonelik ödemelerini işlemek (etkinse), Google AdMob, uygulama mağazanız ve RevenueCat üzerinden.
 
 4. KULLANDIĞIMIZ ÜÇÜNCÜ TARAF HİZMETLER
 - Supabase (veritabanı, kimlik doğrulama, dosya depolama) — verileriniz Supabase altyapısında saklanır.
 - Google Gemini API (AI özellikleri) — yalnızca bir AI özelliğini kullandığınızda çağrılır.
 - Open Food Facts (herkese açık gıda veritabanı) — yalnızca arama sorgunuz gönderilir.
 - Google AdMob (reklam) — uygulamada reklamlar etkinse.
-- RevenueCat / Google Play Billing (abonelikler) — uygulamada abonelikler etkinse.
+- RevenueCat ve uygulama mağazanız (abonelikler) — uygulamada abonelikler etkinse.
 
 Kişisel verilerinizi üçüncü taraflara satmıyoruz.
 

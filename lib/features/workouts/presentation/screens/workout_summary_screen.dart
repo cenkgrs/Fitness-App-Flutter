@@ -17,7 +17,10 @@ import '../workout_names.dart';
 
 class WorkoutSummaryScreen extends ConsumerWidget {
   final String sessionId;
-  const WorkoutSummaryScreen({super.key, required this.sessionId});
+
+  /// Looking back at it, not just finishing it: "done" goes back.
+  final bool review;
+  const WorkoutSummaryScreen({super.key, required this.sessionId, this.review = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,11 +70,14 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                 AppSpacing.xl,
               ),
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                  child: const Icon(AppIcons.checkBold, color: AppColors.onPrimary, size: 24),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    child: const Icon(AppIcons.checkBold, color: AppColors.onPrimary, size: 24),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(l10n.workoutSummaryComplete, style: AppTypography.displayMd),
@@ -148,7 +154,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 Text(
-                                  l10n.workoutSummaryExerciseLine(entry.value.length, _best(entry.value, formatter)),
+                                  l10n.workoutSummaryExerciseLine(entry.value.length, _best(l10n, entry.value, formatter)),
                                   style: AppTypography.caption,
                                 ),
                               ],
@@ -170,18 +176,14 @@ class WorkoutSummaryScreen extends ConsumerWidget {
         minimum: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, AppSpacing.md),
         child: PrimaryButton(
           label: l10n.workoutSummaryFinish,
-          onPressed: () => context.go('/home'),
+          onPressed: () => review && context.canPop() ? context.pop() : context.go('/home'),
         ),
       ),
     );
   }
 
-  String _best(List<WorkoutSet> sets, WeightFormatter formatter) {
-    final best = sets.reduce((a, b) => a.actualWeightKg >= b.actualWeightKg ? a : b);
-    return best.actualWeightKg > 0
-        ? '${formatter.format(best.actualWeightKg)} × ${best.actualReps}'
-        : '× ${best.actualReps}';
-  }
+  String _best(AppLocalizations l10n, List<WorkoutSet> sets, WeightFormatter formatter) =>
+      setText(l10n, formatter, sets.reduce((a, b) => a.actualWeightKg >= b.actualWeightKg ? a : b));
 
   String _formatDuration(Duration d) {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');

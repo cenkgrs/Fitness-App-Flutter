@@ -27,15 +27,27 @@ class SupabaseMeasurementRepository implements MeasurementRepository {
     return (rows as List).cast<Map<String, dynamic>>().map(_fromRow).toList();
   }
 
+  static String _dateOnly(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   @override
-  Future<void> addMeasurement(ProgressMetric metric) async {
-    await _client.from('progress_metrics').insert({
-      'user_id': metric.userId,
-      'metric_key': metric.metricKey,
-      'date':
-          '${metric.date.year.toString().padLeft(4, '0')}-${metric.date.month.toString().padLeft(2, '0')}-${metric.date.day.toString().padLeft(2, '0')}',
-      'value': metric.value,
-      'unit': metric.unit,
-    });
+  Future<void> saveDay(String userId, DateTime date, Map<String, double> values) async {
+    final day = _dateOnly(date);
+    final old = await _client
+        .from('progress_metrics')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('date', day)
+        .inFilter('metric_key', measurementKeys);
+    // New values go in before the old ones come out, so a dropped
+    // connection in between never loses a measurement.
+    if (values.isNotEmpty) {
+      await _client.from('progress_metrics').insert([
+        for (final MapEntry(:key, :value) in values.entries)
+          {'user_id': userId, 'metric_key': key, 'date': day, 'value': value, 'unit': 'cm'},
+      ]);
+    }
+    final oldIds = [for (final row in old as List) (row as Map)['id'] as String];
+    if (oldIds.isNotEmpty) await _client.from('progress_metrics').delete().inFilter('id', oldIds);
   }
 }

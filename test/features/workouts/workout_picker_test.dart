@@ -56,4 +56,15 @@ void main() {
       ('legs', WorkoutDayStatus.open),
     ]);
   });
+
+  test('a day counts as done only for this week, latest first', () {
+    final thursday = DateTime(2026, 12, 17, 20);
+    final sessions = [
+      done('a', DateTime(2026, 12, 14, 18)),
+      done('a', DateTime(2026, 12, 17, 19)),
+      done('b', DateTime(2026, 12, 13, 18)),
+    ];
+    expect(doneThisWeek(sessions, 'a', thursday)!.startedAt.day, 17);
+    expect(doneThisWeek(sessions, 'b', thursday), isNull);
+  });
 }

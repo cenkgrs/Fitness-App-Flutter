@@ -162,7 +162,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (context, state) => const SettingsScreen(),
                   routes: [
                     GoRoute(path: 'privacy-policy', builder: (context, state) => const PrivacyPolicyScreen()),
-                    GoRoute(path: 'subscription', builder: (context, state) => const PaywallScreen()),
                   ],
                 ),
               ],
@@ -196,7 +195,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/workout/summary/:sessionId',
-        builder: (context, state) => WorkoutSummaryScreen(sessionId: state.pathParameters['sessionId']!),
+        builder: (context, state) => WorkoutSummaryScreen(
+          sessionId: state.pathParameters['sessionId']!,
+          review: state.uri.queryParameters['review'] == '1',
+        ),
       ),
     ],
   );

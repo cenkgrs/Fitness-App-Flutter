@@ -14,6 +14,7 @@ import '../../../../shared/utils/weight_formatter.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../controllers/workout_providers.dart';
 import '../workout_names.dart';
+import '../widgets/workout_picker_sheet.dart';
 
 class WorkoutDetailScreen extends ConsumerWidget {
   final String dayId;
@@ -25,6 +26,8 @@ class WorkoutDetailScreen extends ConsumerWidget {
     final programAsync = ref.watch(activeProgramProvider);
     final sessionsAsync = ref.watch(workoutSessionsProvider);
     final formatter = ref.watch(weightFormatterProvider);
+
+    final done = doneThisWeek(sessionsAsync.valueOrNull ?? const [], dayId, DateTime.now());
 
     return Scaffold(
       appBar: AppBar(),
@@ -59,7 +62,7 @@ class WorkoutDetailScreen extends ConsumerWidget {
                       _ExerciseLine(
                         index: i,
                         exercise: day.exercises[i],
-                        previousBest: _previousBest(sessions, day.exercises[i].id, formatter),
+                        previousBest: _previousBest(l10n, sessions, day.exercises[i].id, formatter),
                         restSeconds: restSeconds,
                         formatter: formatter,
                       ),
@@ -80,24 +83,67 @@ class WorkoutDetailScreen extends ConsumerWidget {
                 AppSpacing.screenMargin,
                 AppSpacing.md,
               ),
-              child: PrimaryButton(
-                label: l10n.workoutDetailStartButton,
-                icon: AppIcons.playFill,
-                onPressed: () => context.push('/workout/active/$dayId'),
-              ),
+              child: done == null
+                  ? PrimaryButton(
+                      label: l10n.workoutDetailStartButton,
+                      icon: AppIcons.playFill,
+                      onPressed: () => context.push('/workout/active/$dayId'),
+                    )
+                  : _DoneActions(session: done, dayId: dayId),
             ),
     );
   }
 
-  String? _previousBest(List<WorkoutSession> sessions, String exerciseId, WeightFormatter formatter) {
+  String? _previousBest(
+    AppLocalizations l10n,
+    List<WorkoutSession> sessions,
+    String exerciseId,
+    WeightFormatter formatter,
+  ) {
     for (final session in sessions) {
       final matches = session.sets.where((s) => s.isCompleted && s.exerciseId == exerciseId);
       if (matches.isNotEmpty) {
         final best = matches.reduce((a, b) => a.actualWeightKg >= b.actualWeightKg ? a : b);
-        return '${formatter.format(best.actualWeightKg)} × ${best.actualReps}';
+        return setText(l10n, formatter, best);
       }
     }
     return null;
+  }
+}
+
+/// In place of the start button once the day is done this week: what
+/// happened comes first, doing it again is still possible.
+class _DoneActions extends StatelessWidget {
+  final WorkoutSession session;
+  final String dayId;
+  const _DoneActions({required this.session, required this.dayId});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(AppIcons.checkCircleFill, size: 18, color: AppColors.olive),
+            const SizedBox(width: 6),
+            Text(workoutDoneLabel(l10n, session, DateTime.now()), style: AppTypography.headingSm),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        PrimaryButton(
+          label: l10n.workoutSeeResult,
+          onPressed: () => context.push('/workout/summary/${session.id}?review=1'),
+        ),
+        TextButton(
+          onPressed: () => context.push('/workout/active/$dayId'),
+          child: Text(l10n.workoutDoAgain),
+        ),
+      ],
+    );
   }
 }
 

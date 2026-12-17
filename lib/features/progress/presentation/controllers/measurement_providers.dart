@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../shared/models/models.dart';
@@ -55,27 +54,16 @@ class MeasurementController extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  /// [values] maps a measurement key (see [measurementKeys]) to its cm
-  /// value; only non-null/non-empty fields the user actually filled in are
-  /// saved, each as its own [ProgressMetric] row dated today.
-  Future<void> addMeasurements(Map<String, double> values) async {
+  /// Saves everything measured on [date] ([values] in cm by key, see
+  /// [measurementKeys]), replacing what was there. False if it failed.
+  Future<bool> saveDay(DateTime date, Map<String, double> values) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final userId = ref.read(authStateProvider).valueOrNull?.id ?? 'local';
-      final repo = ref.read(measurementRepositoryProvider);
-      final now = DateTime.now();
-      for (final entry in values.entries) {
-        await repo.addMeasurement(ProgressMetric(
-          id: const Uuid().v4(),
-          userId: userId,
-          metricKey: entry.key,
-          date: now,
-          value: entry.value,
-          unit: 'cm',
-        ));
-      }
-      ref.invalidate(measurementsProvider);
+      final userId = (await ref.read(authStateProvider.future))?.id ?? 'local';
+      await ref.read(measurementRepositoryProvider).saveDay(userId, date, values);
     });
+    ref.invalidate(measurementsProvider);
+    return !state.hasError;
   }
 }
 

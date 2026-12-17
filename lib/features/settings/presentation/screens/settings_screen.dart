@@ -123,7 +123,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             title: Text(l10n.settingsSubscription),
             trailing: const Icon(AppIcons.caretRight),
-            onTap: () => context.push('/profile/settings/subscription'),
+            onTap: () => context.push('/premium'),
           ),
           ListTile(
             title: Text(l10n.settingsSendFeedback),

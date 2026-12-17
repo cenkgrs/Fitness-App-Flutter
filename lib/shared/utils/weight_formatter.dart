@@ -30,8 +30,7 @@ class WeightFormatter {
     return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   }
 
-  /// Formats a stored kg value for display, e.g. "72.4 kg" / "159.7 lb".
-  String format(double kg, {int decimals = 1}) {
-    return '${fromKg(kg).toStringAsFixed(decimals)} $suffix';
-  }
+  /// Formats a stored kg value for display, e.g. "72.4 kg" / "160 lb".
+  String format(double kg, {int decimals = 1}) =>
+      decimals == 1 ? '${number(kg)} $suffix' : '${fromKg(kg).toStringAsFixed(decimals)} $suffix';
 }

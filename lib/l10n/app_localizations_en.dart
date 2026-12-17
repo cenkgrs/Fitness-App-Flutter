@@ -524,8 +524,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'That\'s today\'s message limit. It resets tomorrow.';
 
   @override
-  String get healthConnectPrompt =>
-      'Connect Apple Health or Health Connect to see steps and calories burned';
+  String healthConnectPrompt(String app) {
+    return 'Connect $app to see steps and calories burned';
+  }
 
   @override
   String get healthStepsLabel => 'Steps';
@@ -935,7 +936,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallSubtitle =>
-      'Log meals from a photo and train with a coach that knows your numbers.';
+      'Log meals from a photo, and let AI plan your training and your food.';
 
   @override
   String get paywallFeatureNoAds => 'No ads';
@@ -1325,8 +1326,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'My bench press has stalled. What should I change?';
 
   @override
-  String get paywallAutoRenewNote =>
-      'Renews automatically until cancelled. You can cancel anytime in your App Store or Google Play settings.';
+  String paywallAutoRenewNote(String store) {
+    return 'Renews automatically until cancelled. You can cancel anytime in your $store settings.';
+  }
 
   @override
   String get paywallTerms => 'Terms of Use';
@@ -2374,4 +2376,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayDetailStandIn => 'Swapped in';
+
+  @override
+  String get measurementsHistory => 'By date';
+
+  @override
+  String get measurementsNoChange => 'No change';
+
+  @override
+  String measurementsLast(String value) {
+    return 'Last: $value';
+  }
+
+  @override
+  String get measurementsEditTitle => 'Edit measurements';
+
+  @override
+  String measurementsInvalid(String name) {
+    return 'Check the number for $name.';
+  }
+
+  @override
+  String get measurementsNothingEntered => 'Enter at least one measurement.';
+
+  @override
+  String get measurementsDeleteTitle => 'Delete the measurements of this date?';
+
+  @override
+  String get measurementShoulders => 'Shoulders';
+
+  @override
+  String get measurementForearm => 'Forearm';
+
+  @override
+  String get measurementCalf => 'Calf';
+
+  @override
+  String get workoutDoneToday => 'Done today';
+
+  @override
+  String workoutDoneOn(String day) {
+    return 'Done on $day';
+  }
+
+  @override
+  String get workoutSeeResult => 'See how it went';
+
+  @override
+  String get workoutDoAgain => 'Do it again';
+
+  @override
+  String setRepsOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reps',
+      one: '1 rep',
+    );
+    return '$_temp0';
+  }
 }

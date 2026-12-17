@@ -1,4 +1,6 @@
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/models/models.dart';
+import '../../../shared/utils/weight_formatter.dart';
 import '../data/exercise_library.dart';
 
 // Programs built by WorkoutProgramGenerator store English names, which also
@@ -62,3 +64,8 @@ String weekdayName(AppLocalizations l10n, int dayOfWeek) => switch (dayOfWeek) {
       6 => l10n.weekdaySaturday,
       _ => l10n.weekdaySunday,
     };
+
+/// A set as "145 lb × 8", or just its reps for bodyweight moves.
+String setText(AppLocalizations l10n, WeightFormatter formatter, WorkoutSet set) => set.actualWeightKg > 0
+    ? '${formatter.format(set.actualWeightKg)} × ${set.actualReps}'
+    : l10n.setRepsOnly(set.actualReps);

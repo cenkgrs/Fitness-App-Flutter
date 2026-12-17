@@ -19,6 +19,7 @@ import '../controllers/meal_plan_providers.dart';
 import '../meal_type_visuals.dart';
 import '../widgets/edit_entry_sheet.dart' show scaleEntry;
 import 'food_logger_screen.dart';
+import '../../../../core/utils/number_input.dart';
 
 const _uuid = Uuid();
 
@@ -123,7 +124,7 @@ class _MealPlanEditorScreenState extends ConsumerState<MealPlanEditorScreen> {
     final grams = await showDialog<double>(
       context: context,
       builder: (ctx) {
-        void submit() => Navigator.pop(ctx, double.tryParse(controller.text.replaceAll(',', '.')));
+        void submit() => Navigator.pop(ctx, parseDecimal(controller.text));
         return AlertDialog(
           title: Text(item.name),
           content: TextField(

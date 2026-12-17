@@ -1043,8 +1043,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Connect Apple Health or Health Connect to see steps and calories burned'**
-  String get healthConnectPrompt;
+  /// **'Connect {app} to see steps and calories burned'**
+  String healthConnectPrompt(String app);
 
   /// No description provided for @healthStepsLabel.
   ///
@@ -1808,7 +1808,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Log meals from a photo and train with a coach that knows your numbers.'**
+  /// **'Log meals from a photo, and let AI plan your training and your food.'**
   String get paywallSubtitle;
 
   /// No description provided for @paywallFeatureNoAds.
@@ -2492,8 +2492,8 @@ abstract class AppLocalizations {
   /// No description provided for @paywallAutoRenewNote.
   ///
   /// In en, this message translates to:
-  /// **'Renews automatically until cancelled. You can cancel anytime in your App Store or Google Play settings.'**
-  String get paywallAutoRenewNote;
+  /// **'Renews automatically until cancelled. You can cancel anytime in your {store} settings.'**
+  String paywallAutoRenewNote(String store);
 
   /// No description provided for @paywallTerms.
   ///
@@ -4144,6 +4144,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swapped in'**
   String get dayDetailStandIn;
+
+  /// No description provided for @measurementsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get measurementsHistory;
+
+  /// No description provided for @measurementsNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get measurementsNoChange;
+
+  /// No description provided for @measurementsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {value}'**
+  String measurementsLast(String value);
+
+  /// No description provided for @measurementsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit measurements'**
+  String get measurementsEditTitle;
+
+  /// No description provided for @measurementsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number for {name}.'**
+  String measurementsInvalid(String name);
+
+  /// No description provided for @measurementsNothingEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one measurement.'**
+  String get measurementsNothingEntered;
+
+  /// No description provided for @measurementsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the measurements of this date?'**
+  String get measurementsDeleteTitle;
+
+  /// No description provided for @measurementShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get measurementShoulders;
+
+  /// No description provided for @measurementForearm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forearm'**
+  String get measurementForearm;
+
+  /// No description provided for @measurementCalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Calf'**
+  String get measurementCalf;
+
+  /// No description provided for @workoutDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get workoutDoneToday;
+
+  /// No description provided for @workoutDoneOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {day}'**
+  String workoutDoneOn(String day);
+
+  /// No description provided for @workoutSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get workoutSeeResult;
+
+  /// No description provided for @workoutDoAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it again'**
+  String get workoutDoAgain;
+
+  /// No description provided for @setRepsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rep} other{{count} reps}}'**
+  String setRepsOnly(int count);
 }
 
 class _AppLocalizationsDelegate

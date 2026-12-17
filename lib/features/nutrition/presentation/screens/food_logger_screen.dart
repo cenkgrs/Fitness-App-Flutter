@@ -25,6 +25,7 @@ import '../portion_labels.dart';
 import '../widgets/meal_review_sheet.dart';
 import 'barcode_scanner_screen.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/utils/number_input.dart';
 
 class FoodLoggerScreen extends ConsumerStatefulWidget {
   final String mealType;
@@ -51,6 +52,18 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     super.initState();
     // Needs the locale, which isn't available until after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) => _search(''));
+    _lookForVideo();
+  }
+
+  /// Today's free photo is used up: have a video ready to offer for another.
+  Future<void> _lookForVideo() async {
+    try {
+      if (await ref.read(freePhotosLeftProvider.future) == 0 && mounted) {
+        await ref.read(adServiceProvider).loadRewarded();
+      }
+    } catch (_) {
+      // Only a head start; the offer checks again.
+    }
   }
 
   /// Debounced: search now hits a live external API (Open Food Facts), not
@@ -255,8 +268,12 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
   Future<UnlockChoice?> _unlockPhoto() async {
     final l10n = AppLocalizations.of(context)!;
     final ads = ref.read(adServiceProvider);
-    if (ads.rewardedAvailable && await photoAdRewardsLeft(ref) > 0 && mounted) {
-      ads.preloadRewarded();
+    // Only offer a video that's there to watch. It was looked for when the
+    // screen opened, so this rarely waits.
+    final videoReady = await photoAdRewardsLeft(ref) > 0 &&
+        await ads.loadRewarded().timeout(const Duration(seconds: 3), onTimeout: () => false);
+    if (!mounted) return null;
+    if (videoReady) {
       final choice = await showRewardOrPremiumSheet(
         context,
         title: l10n.photoFreeUsedUp,
@@ -493,7 +510,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none),
                   onChanged: (v) {
-                    final g = double.tryParse(v.replaceAll(',', '.'));
+                    final g = parseDecimal(v);
                     if (g != null) setState(() => _grams = g);
                   },
                 ),
@@ -669,7 +686,7 @@ class _QuickAddTabState extends ConsumerState<_QuickAddTab> {
           PrimaryButton(
             label: l10n.commonAdd,
             onPressed: () {
-              final calories = double.tryParse(_calories.text) ?? 0;
+              final calories = parseDecimal(_calories.text) ?? 0;
               if (calories <= 0) return;
               widget.onSave([
                 MealEntry(
@@ -677,9 +694,9 @@ class _QuickAddTabState extends ConsumerState<_QuickAddTab> {
                   name: l10n.quickAddEntryDefaultName,
                   quantityGrams: 0,
                   calories: calories,
-                  proteinG: double.tryParse(_protein.text) ?? 0,
-                  carbsG: double.tryParse(_carbs.text) ?? 0,
-                  fatG: double.tryParse(_fat.text) ?? 0,
+                  proteinG: parseDecimal(_protein.text) ?? 0,
+                  carbsG: parseDecimal(_carbs.text) ?? 0,
+                  fatG: parseDecimal(_fat.text) ?? 0,
                   isQuickAdd: true,
                 ),
               ]);

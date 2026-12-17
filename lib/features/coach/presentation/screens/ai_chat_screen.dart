@@ -36,6 +36,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   int? _remainingToday;
   int _adRewardsLeft = 0;
   bool _watchingAd = false;
+  bool _videoReady = false;
 
   @override
   void initState() {
@@ -88,8 +89,14 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   }
 
   /// Free users can watch a rewarded video for a few more messages today.
-  bool get _canWatchAdForMessages =>
-      _adRewardsLeft > 0 && ref.read(adServiceProvider).rewardedAvailable;
+  bool get _canWatchAdForMessages => _adRewardsLeft > 0 && (_videoReady || _watchingAd);
+
+  /// Out of messages: look for a video, and offer it once there is one.
+  Future<void> _prepareVideo() async {
+    if (!_limitReached || _adRewardsLeft <= 0) return;
+    final ready = await ref.read(adServiceProvider).loadRewarded();
+    if (mounted) setState(() => _videoReady = ready);
+  }
 
   Future<void> _watchAdForMessages() async {
     final service = ref.read(aiChatServiceProvider);
@@ -115,7 +122,13 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.genericError(e.toString()))));
       }
     } finally {
-      if (mounted) setState(() => _watchingAd = false);
+      if (mounted) {
+        setState(() {
+          _watchingAd = false;
+          _videoReady = false;
+        });
+        _prepareVideo();
+      }
     }
   }
 
@@ -164,7 +177,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         }
       });
       _scrollToBottom();
-      if (_limitReached && _adRewardsLeft > 0) ref.read(adServiceProvider).preloadRewarded();
+      _prepareVideo();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
