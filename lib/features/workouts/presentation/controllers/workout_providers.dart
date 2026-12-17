@@ -131,14 +131,24 @@ class ProgramLibraryController extends AsyncNotifier<void> {
 final programLibraryControllerProvider =
     AsyncNotifierProvider<ProgramLibraryController, void>(ProgramLibraryController.new);
 
+/// The free workout being started, for the `/workout/active/free` route.
+final freeWorkoutProvider = StateProvider<WorkoutDay?>((ref) => null);
+
 /// A program day with today's targets filled in from the lifter's history
 /// (see [ProgressionPlanner]). History is read, not watched: saving the
 /// session at the end of a workout must not re-plan — and so restart — the
 /// workout that's still on screen.
 final progressionPlanProvider = FutureProvider.autoDispose.family<ProgressionPlan?, String>((ref, dayId) async {
-  final program = await ref.watch(activeProgramProvider.future);
-  if (program == null || program.days.isEmpty) return null;
-  final day = program.days.firstWhere((d) => d.id == dayId, orElse: () => program.days.first);
+  final WorkoutDay day;
+  if (dayId == freeWorkoutDayId) {
+    final free = ref.watch(freeWorkoutProvider);
+    if (free == null) return null;
+    day = free;
+  } else {
+    final program = await ref.watch(activeProgramProvider.future);
+    if (program == null || program.days.isEmpty) return null;
+    day = program.days.firstWhere((d) => d.id == dayId, orElse: () => program.days.first);
+  }
   final history = await ref.read(workoutSessionsProvider.future);
   final formatter = ref.read(weightFormatterProvider);
   // One tap of the weight stepper: 2.5 kg, or 5 lb for imperial users.

@@ -10,7 +10,9 @@ import '../../../../core/utils/locale_resolver.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/models.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../data/exercise_library.dart';
 import '../../domain/personal_record_detector.dart';
+import '../../domain/progression_planner.dart';
 import '../../domain/workout_runner_logic.dart';
 import '../../domain/workout_runner_state.dart';
 import '../workout_names.dart';
@@ -43,6 +45,11 @@ class WorkoutRunnerNotifier extends StateNotifier<WorkoutRunnerState> {
             status: WorkoutSessionStatus.inProgress,
             startedAt: DateTime.now(),
             sets: const [],
+            planned: [
+              if (day.id != freeWorkoutDayId)
+                for (final e in day.exercises)
+                  PlannedExercise(id: e.id, name: e.name, muscleGroup: e.muscleGroup, sets: e.sets.length),
+            ],
           ),
         )) {
     WakelockPlus.enable();
@@ -108,6 +115,40 @@ class WorkoutRunnerNotifier extends StateNotifier<WorkoutRunnerState> {
   }
 
   void addExtraSet() => state = WorkoutRunnerLogic.addExtraSet(state);
+
+  /// Swaps the current exercise for [replacement], at the weight the lifter
+  /// is due for on it.
+  Future<void> swapExercise(Exercise replacement) async {
+    final plannedReps = state.currentPlannedSet?.targetReps;
+    final ready = await _withTargets(replacement, reps: plannedReps);
+    if (mounted) state = WorkoutRunnerLogic.swapExercise(state, ready);
+  }
+
+  Future<void> addExercise(Exercise exercise) async {
+    final ready = await _withTargets(exercise);
+    if (mounted) state = WorkoutRunnerLogic.addExercise(state, ready);
+  }
+
+  /// [exercise] with weights from the last time it was done, stepped up if
+  /// every rep was hit (the same rule as program exercises).
+  Future<Exercise> _withTargets(Exercise exercise, {int? reps}) async {
+    final timed = libraryExercise(exercise.name)?.isTimed ?? false;
+    final base = reps == null || timed
+        ? exercise
+        : exercise.copyWith(sets: [for (final s in exercise.sets) s.copyWith(targetReps: reps)]);
+    try {
+      final history = await _ref.read(workoutSessionsProvider.future);
+      final formatter = _ref.read(weightFormatterProvider);
+      final plan = ProgressionPlanner.plan(
+        state.day.copyWith(exercises: [base]),
+        history,
+        incrementKg: formatter.toKg(formatter.suffix == 'lb' ? 5 : 2.5),
+      );
+      return plan.day.exercises.first;
+    } catch (_) {
+      return base; // No history to hand: the lifter sets the weight.
+    }
+  }
 
   void goToExercise(int index) => state = WorkoutRunnerLogic.goToExercise(state, index);
 

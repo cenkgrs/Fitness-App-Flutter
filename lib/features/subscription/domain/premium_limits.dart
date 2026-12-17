@@ -4,9 +4,9 @@
 const freeChatMessagesPerDay = 3;
 const premiumChatMessagesPerDay = 15;
 
-/// Photo meals a free user can try in total (not per day): enough to see it
-/// work on their own food.
-const freePhotoMeals = 3;
+/// Photo meals a free user gets each day: enough to see it work on their
+/// own food, not enough to log every meal with it.
+const freePhotoMealsPerDay = 1;
 
 /// Rewarded videos: a free user out of chat messages can watch up to
 /// [chatAdRewardsPerDay] a day, each worth [chatMessagesPerAd] messages
@@ -15,4 +15,4 @@ const freePhotoMeals = 3;
 /// [photoAdRewardsPerDay] a day.
 const chatAdRewardsPerDay = 2;
 const chatMessagesPerAd = 3;
-const photoAdRewardsPerDay = 3;
+const photoAdRewardsPerDay = 5;

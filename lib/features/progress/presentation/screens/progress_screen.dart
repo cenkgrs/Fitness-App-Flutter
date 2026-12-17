@@ -14,12 +14,11 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../goals/presentation/controllers/goal_providers.dart';
 import '../../../nutrition/presentation/controllers/nutrition_providers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
-import '../../../workouts/presentation/controllers/workout_providers.dart';
 import '../../domain/measurement_repository.dart';
 import '../controllers/measurement_providers.dart';
 import '../controllers/progress_providers.dart';
 import '../widgets/activity_history_tab.dart';
-import '../widgets/consistency_heatmap.dart';
+import '../widgets/consistency_tab.dart';
 import '../../../workouts/presentation/workout_names.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
@@ -97,10 +96,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           tabs: [
-            Tab(text: l10n.progressTabWeight),
-            Tab(text: l10n.progressTabActivity),
-            Tab(text: l10n.progressTabStrength),
             Tab(text: l10n.progressTabConsistency),
+            Tab(text: l10n.progressTabActivity),
+            Tab(text: l10n.progressTabWeight),
+            Tab(text: l10n.progressTabStrength),
             Tab(text: l10n.progressTabMeasurements),
           ],
         ),
@@ -111,10 +110,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> with SingleTick
             child: TabBarView(
               controller: _tabController,
               children: const [
-                _WeightTab(),
+                ConsistencyTab(),
                 ActivityHistoryTab(),
+                _WeightTab(),
                 _StrengthTab(),
-                _ConsistencyTab(),
                 _MeasurementsTab(),
               ],
             ),
@@ -388,43 +387,6 @@ class _StrengthTab extends ConsumerWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _ConsistencyTab extends ConsumerWidget {
-  const _ConsistencyTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final sessionsAsync = ref.watch(workoutSessionsProvider);
-    final consistencyAsync = ref.watch(consistencyProvider);
-
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenMargin),
-      children: [
-        sessionsAsync.when(
-          loading: () => const LoadingShimmer(height: 160),
-          error: (e, st) => Text(l10n.genericError(e.toString())),
-          data: (sessions) => ConsistencyHeatmap(sessions: sessions),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        consistencyAsync.when(
-          loading: () => const SizedBox.shrink(),
-          error: (e, st) => const SizedBox.shrink(),
-          data: (c) => Row(
-            children: [
-              Expanded(
-                  child: StatCard(icon: AppIcons.fire, value: '${c.currentStreak}', label: l10n.progressCurrentStreak)),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                  child:
-                      StatCard(icon: AppIcons.trophy, value: '${c.longestStreak}', label: l10n.progressLongestStreak)),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

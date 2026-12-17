@@ -21,6 +21,7 @@ import '../../domain/progression_planner.dart';
 import '../controllers/workout_providers.dart';
 import '../widgets/progression_badge.dart';
 import '../controllers/workout_runner_controller.dart';
+import '../widgets/exercise_sheets.dart';
 import '../workout_names.dart';
 import '../../../../core/services/ad_service.dart';
 import '../../../subscription/presentation/controllers/subscription_providers.dart';
@@ -52,7 +53,11 @@ class ActiveWorkoutScreen extends ConsumerWidget {
 /// Weight step per tap: 2.5 kg, or 5 lb for imperial users (stored in kg).
 double _weightStepKg(WeightFormatter f) => f.toKg(f.suffix == 'lb' ? 5 : 2.5);
 
-String _formatNumber(double v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+String _formatNumber(double v) {
+  // Compare what's shown: 160 lb stored as kg comes back as 159.99999….
+  final text = v.toStringAsFixed(1);
+  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+}
 
 class _RunnerView extends ConsumerWidget {
   final WorkoutDay day;
@@ -186,7 +191,36 @@ class _RunnerView extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    _ActionPill(
+                      icon: AppIcons.swap,
+                      label: l10n.activeWorkoutSwap,
+                      onTap: () async {
+                        final picked = await showExercisePicker(
+                          context,
+                          taken: {for (final e in runnerState.day.exercises) e.id},
+                          group: exercise.muscleGroup,
+                          title: l10n.activeWorkoutSwapTitle(exerciseName(l10n, exercise.name)),
+                        );
+                        if (picked != null) await notifier.swapExercise(picked);
+                      },
+                    ),
+                    // With sets done it's "finish early" (they count); with
+                    // none it's a skip.
+                    _ActionPill(
+                      icon: loggedHere.isEmpty ? AppIcons.caretRight : AppIcons.checkBold,
+                      label: loggedHere.isEmpty
+                          ? l10n.activeWorkoutSkipExercise
+                          : l10n.activeWorkoutEndExercise(loggedHere.length, exercise.sets.length),
+                      onTap: notifier.endExercise,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
                 _SetTable(
                   exercise: exercise,
                   logged: loggedHere,
@@ -260,24 +294,17 @@ class _RunnerView extends ConsumerWidget {
                     },
                   ),
                 const SizedBox(height: AppSpacing.sm),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  // With sets done it's "finish early" (they count); with none
-                  // it's a skip.
-                  child: TextButton.icon(
-                    onPressed: notifier.endExercise,
-                    icon: Icon(
-                      loggedHere.isEmpty ? AppIcons.caretRight : AppIcons.checkBold,
-                      size: 16,
-                      color: AppColors.textSecondary,
-                    ),
-                    label: Text(
-                      loggedHere.isEmpty
-                          ? l10n.activeWorkoutSkipExercise
-                          : l10n.activeWorkoutEndExercise(loggedHere.length, exercise.sets.length),
-                      style: AppTypography.bodyMd,
-                    ),
-                  ),
+                SecondaryButton(
+                  label: l10n.activeWorkoutAddExercise,
+                  icon: AppIcons.plus,
+                  onPressed: () async {
+                    final picked = await showExercisePicker(
+                      context,
+                      taken: {for (final e in runnerState.day.exercises) e.id},
+                      title: l10n.activeWorkoutAddExercise,
+                    );
+                    if (picked != null) await notifier.addExercise(picked);
+                  },
                 ),
               ],
             ),
@@ -387,6 +414,42 @@ class _RunnerView extends ConsumerWidget {
               child: Text(l10n.activeWorkoutFinishSave, style: const TextStyle(color: AppColors.primary)),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small action under the exercise title.
+class _ActionPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _ActionPill({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface2,
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: AppColors.primary),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: AppTypography.bodyMd.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

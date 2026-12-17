@@ -250,4 +250,73 @@ void main() {
     expect(state.session.status, WorkoutSessionStatus.completed);
     expect(state.session.sets.length, 1);
   });
+
+  const dumbbellPress = Exercise(
+    id: 'db',
+    name: 'Dumbbell Bench Press',
+    muscleGroup: MuscleGroup.chest,
+    equipment: [Equipment.dumbbell],
+    instructions: '',
+    restDuration: Duration(seconds: 45),
+    sets: [
+      ExerciseSet(setNumber: 1, targetReps: 8, targetWeightKg: 24),
+      ExerciseSet(setNumber: 2, targetReps: 8, targetWeightKg: 24),
+      ExerciseSet(setNumber: 3, targetReps: 8, targetWeightKg: 24),
+    ],
+  );
+
+  test('swapping an untouched exercise replaces it, keeping its number of sets', () {
+    final state = WorkoutRunnerLogic.swapExercise(initialState(), dumbbellPress);
+    expect([for (final e in state.day.exercises) e.id], ['db', 'ex2']);
+    expect(state.currentExercise.sets.length, 2);
+    expect(state.draftWeightKg, 24);
+    expect(state.currentExercise.restDuration, const Duration(seconds: 90));
+  });
+
+  test('swapping halfway keeps the sets done and covers the ones left', () {
+    var state = WorkoutRunnerLogic.completeSet(initialState(), actualWeight: 60, actualReps: 8);
+    state = WorkoutRunnerLogic.swapExercise(state, dumbbellPress);
+    expect([for (final e in state.day.exercises) e.id], ['ex1', 'db', 'ex2']);
+    expect(state.currentExercise.id, 'db');
+    expect(state.currentExercise.sets.length, 1);
+    expect(state.phase, WorkoutRunnerPhase.resting, reason: 'the rest that was running goes on');
+    expect(WorkoutRunnerLogic.isExerciseDone(state, 0), isTrue);
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 24, actualReps: 8);
+    expect(state.currentExercise.id, 'ex2');
+    expect(state.session.sets.last.exerciseName, 'Dumbbell Bench Press');
+  });
+
+  test('an exercise already in the workout cannot be swapped in or added', () {
+    final state = initialState();
+    expect(WorkoutRunnerLogic.swapExercise(state, state.day.exercises[1]), same(state));
+    expect(WorkoutRunnerLogic.addExercise(state, state.day.exercises[1]), same(state));
+  });
+
+  test('an added exercise goes last and has to be done before the workout ends', () {
+    var state = WorkoutRunnerLogic.addExercise(initialState(), dumbbellPress);
+    expect(state.currentExercise.id, 'ex1');
+    state = WorkoutRunnerLogic.endExercise(WorkoutRunnerLogic.endExercise(state));
+    expect(state.currentExercise.id, 'db');
+    expect(state.phase, WorkoutRunnerPhase.exercising);
+  });
+
+  test('a free workout keeps going until the lifter finishes it', () {
+    final base = initialState();
+    var state = base.copyWith(
+      day: WorkoutDay(
+        id: freeWorkoutDayId,
+        name: 'Free',
+        dayOfWeek: 2,
+        estimatedDuration: Duration.zero,
+        exercises: [base.day.exercises[1]],
+      ),
+      draftWeightKg: 22,
+    );
+    state = WorkoutRunnerLogic.completeSet(state, actualWeight: 24, actualReps: 9);
+    expect(state.phase, WorkoutRunnerPhase.resting);
+    expect(state.currentExercise.sets.length, 2);
+    expect(state.setIndex, 1);
+    expect((state.draftWeightKg, state.draftReps), (24, 9));
+    expect(WorkoutRunnerLogic.finishEarly(state).session.completedSetCount, 1);
+  });
 }

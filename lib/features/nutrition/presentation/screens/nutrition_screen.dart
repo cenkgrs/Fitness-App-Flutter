@@ -13,6 +13,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../controllers/nutrition_providers.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../widgets/fuel_banner.dart';
+import '../widgets/meal_plan_card.dart';
 import '../widgets/nutrition_summary_card.dart';
 import '../../../subscription/presentation/widgets/free_user_ad_banner.dart';
 
@@ -75,6 +76,8 @@ class NutritionScreen extends ConsumerWidget {
               children: [
                 NutritionSummaryCard(nutrition: nutrition),
                 const FuelBanner(),
+                const SizedBox(height: AppSpacing.md),
+                const MealPlanCard(),
                 const SizedBox(height: AppSpacing.md),
                 const _WaterCard(),
                 const SizedBox(height: AppSpacing.xl),

@@ -20,6 +20,8 @@ class WorkoutRunnerLogic {
     final loggedSet = WorkoutSet(
       id: _uuid.v4(),
       exerciseId: state.currentExercise.id,
+      exerciseName: state.currentExercise.name,
+      muscleGroup: state.currentExercise.muscleGroup,
       setNumber: (planned?.setNumber) ?? (state.setIndex + 1),
       targetWeightKg: planned?.targetWeightKg ?? actualWeight,
       targetReps: planned?.targetReps ?? actualReps,
@@ -68,6 +70,21 @@ class WorkoutRunnerLogic {
         phase: WorkoutRunnerPhase.resting,
         restRemaining: restDuration,
         restTotal: restDuration,
+      );
+    }
+
+    // A free workout has no plan to run out of: offer another set until the
+    // lifter adds an exercise or finishes.
+    if (state.day.id == freeWorkoutDayId) {
+      final extended = addExtraSet(state.copyWith(session: updatedSession));
+      final rest = state.currentExercise.restDuration;
+      return extended.copyWith(
+        setIndex: state.setIndex + 1,
+        draftWeightKg: actualWeight,
+        draftReps: actualReps,
+        phase: WorkoutRunnerPhase.resting,
+        restRemaining: rest,
+        restTotal: rest,
       );
     }
 
@@ -213,28 +230,49 @@ class WorkoutRunnerLogic {
     final updatedExercise = exercise.copyWith(sets: [...exercise.sets, extraSet]);
     final updatedExercises = [...state.day.exercises];
     updatedExercises[state.exerciseIndex] = updatedExercise;
-    final updatedDay = WorkoutDay(
-      id: state.day.id,
-      name: state.day.name,
-      dayOfWeek: state.day.dayOfWeek,
-      exercises: updatedExercises,
-      isRestDay: state.day.isRestDay,
-      estimatedDuration: state.day.estimatedDuration,
+    return state.copyWith(day: state.day.copyWith(exercises: updatedExercises));
+  }
+
+  /// Does [replacement] instead of the current exercise (its machine is
+  /// taken, say), for today only. With sets already done, those stay and
+  /// the replacement covers the sets that were left.
+  static WorkoutRunnerState swapExercise(WorkoutRunnerState state, Exercise replacement) {
+    if (state.day.exercises.any((e) => e.id == replacement.id)) return state;
+    final current = state.currentExercise;
+    final done = completedSetCount(state.session, current.id);
+    final left = (current.sets.length - done).clamp(1, current.sets.length);
+    final swappedIn = replacement.copyWith(
+      sets: [
+        for (var i = 0; i < left; i++)
+          (i < replacement.sets.length ? replacement.sets[i] : replacement.sets.last).copyWith(setNumber: i + 1),
+      ],
+      restDuration: current.restDuration,
     );
-    return WorkoutRunnerState(
-      day: updatedDay,
-      session: state.session,
-      exerciseIndex: state.exerciseIndex,
-      setIndex: state.setIndex,
-      draftWeightKg: state.draftWeightKg,
-      draftReps: state.draftReps,
-      phase: state.phase,
-      restRemaining: state.restRemaining,
-      restTotal: state.restTotal,
-      elapsed: state.elapsed,
-      isPaused: state.isPaused,
-      isSaved: state.isSaved,
-      endedExerciseIds: state.endedExerciseIds,
+    final exercises = [...state.day.exercises];
+    if (done == 0) {
+      exercises[state.exerciseIndex] = swappedIn;
+      final ended = {...state.endedExerciseIds}..remove(current.id);
+      return _moveTo(
+        state.copyWith(day: state.day.copyWith(exercises: exercises), endedExerciseIds: ended),
+        state.exerciseIndex,
+      );
+    }
+    exercises.insert(state.exerciseIndex + 1, swappedIn);
+    final moved = _moveTo(
+      state.copyWith(
+        day: state.day.copyWith(exercises: exercises),
+        endedExerciseIds: {...state.endedExerciseIds, current.id},
+      ),
+      state.exerciseIndex + 1,
     );
+    // A rest that's running carries on.
+    return moved.copyWith(phase: state.phase, restRemaining: state.restRemaining);
+  }
+
+  /// Adds [exercise] to the end of today's workout. The one in progress
+  /// carries on.
+  static WorkoutRunnerState addExercise(WorkoutRunnerState state, Exercise exercise) {
+    if (state.day.exercises.any((e) => e.id == exercise.id)) return state;
+    return state.copyWith(day: state.day.copyWith(exercises: [...state.day.exercises, exercise]));
   }
 }

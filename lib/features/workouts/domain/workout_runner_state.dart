@@ -57,6 +57,7 @@ class WorkoutRunnerState {
   int get totalPlannedSets => day.exercises.fold(0, (sum, e) => sum + e.sets.length);
 
   WorkoutRunnerState copyWith({
+    WorkoutDay? day,
     WorkoutSession? session,
     int? exerciseIndex,
     int? setIndex,
@@ -71,7 +72,7 @@ class WorkoutRunnerState {
     Set<String>? endedExerciseIds,
   }) {
     return WorkoutRunnerState(
-      day: day,
+      day: day ?? this.day,
       session: session ?? this.session,
       exerciseIndex: exerciseIndex ?? this.exerciseIndex,
       setIndex: setIndex ?? this.setIndex,

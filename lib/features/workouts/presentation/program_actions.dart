@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/ai/ai_consent.dart';
 import '../../subscription/presentation/controllers/subscription_gate.dart';
@@ -31,26 +30,7 @@ Future<void> createProgramWithAi(BuildContext context, WidgetRef ref) async {
   );
   if (confirmed != true || !context.mounted) return;
 
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(
-          children: [
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
-            ),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(child: Text(l10n.programsAiCreating, style: AppTypography.bodyLg)),
-          ],
-        ),
-      ),
-    ),
-  );
+  showBusyDialog(context, l10n.programsAiCreating);
   final controller = ref.read(programLibraryControllerProvider.notifier);
   final program = await controller.createWithAi();
   if (!context.mounted) return;

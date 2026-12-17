@@ -28,7 +28,11 @@ import '../../../../core/theme/app_icons.dart';
 
 class FoodLoggerScreen extends ConsumerStatefulWidget {
   final String mealType;
-  const FoodLoggerScreen({super.key, required this.mealType});
+
+  /// Returns the chosen foods (as `List<MealEntry>`) to whoever opened the
+  /// screen instead of logging them, e.g. to fill a meal plan.
+  final bool pickOnly;
+  const FoodLoggerScreen({super.key, required this.mealType, this.pickOnly = false});
 
   @override
   ConsumerState<FoodLoggerScreen> createState() => _FoodLoggerScreenState();
@@ -90,6 +94,10 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
   /// entries at once, e.g. "3 eggs, 100g rice, salad") is saved as one meal
   /// update instead of racing multiple read-modify-write calls.
   Future<void> _addEntries(List<MealEntry> entries) async {
+    if (widget.pickOnly) {
+      if (mounted) Navigator.of(context).pop(entries);
+      return;
+    }
     final userId = ref.read(authStateProvider).valueOrNull?.id ?? 'local';
     final date = ref.read(selectedNutritionDateProvider);
     final repo = ref.read(nutritionRepositoryProvider);
@@ -157,8 +165,8 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
     final l10n = AppLocalizations.of(context)!;
     final parser = ref.read(aiFoodParserProvider);
     if (parser == null) return;
-    // Free users get a few photos to try before the paywall.
-    var freeLeft = await ref.read(freePhotosLeftProvider.future);
+    // Free users get a photo a day before the paywall.
+    var freeLeft = await ref.refresh(freePhotosLeftProvider.future);
     if (!mounted) return;
     if (freeLeft == 0) {
       switch (await _unlockPhoto()) {

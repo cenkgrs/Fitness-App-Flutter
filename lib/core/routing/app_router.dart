@@ -10,10 +10,13 @@ import '../../features/coach/presentation/screens/ai_chat_screen.dart';
 import '../../features/goals/presentation/screens/goals_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/nutrition/presentation/screens/food_logger_screen.dart';
+import '../../features/nutrition/presentation/screens/meal_plan_editor_screen.dart';
+import '../../features/nutrition/presentation/screens/meal_plans_screen.dart';
 import '../../features/nutrition/presentation/screens/nutrition_screen.dart';
 import '../../features/onboarding/presentation/controllers/onboarding_controller.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/progress/presentation/screens/day_detail_screen.dart';
 import '../../features/progress/presentation/screens/progress_screen.dart';
 import '../../features/settings/presentation/screens/privacy_policy_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
@@ -121,11 +124,33 @@ final routerProvider = Provider<GoRouter>((ref) {
                   path: 'log/:mealType',
                   builder: (context, state) => FoodLoggerScreen(mealType: state.pathParameters['mealType']!),
                 ),
+                GoRoute(
+                  path: 'plans',
+                  builder: (context, state) => const MealPlansScreen(),
+                  routes: [
+                    GoRoute(path: 'new', builder: (context, state) => const MealPlanEditorScreen()),
+                    GoRoute(
+                      path: ':planId/edit',
+                      builder: (context, state) => MealPlanEditorScreen(planId: state.pathParameters['planId']),
+                    ),
+                  ],
+                ),
               ],
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/progress', builder: (context, state) => const ProgressScreen()),
+            GoRoute(
+              path: '/progress',
+              builder: (context, state) => const ProgressScreen(),
+              routes: [
+                GoRoute(
+                  path: 'day/:date',
+                  builder: (context, state) => DayDetailScreen(
+                    date: DateTime.tryParse(state.pathParameters['date']!) ?? DateTime.now(),
+                  ),
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(

@@ -114,7 +114,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    l10n.workoutSummaryNewPr(s.actualWeightKg.toStringAsFixed(1), '${s.actualReps}'),
+                                    l10n.workoutSummaryNewPr(formatter.format(s.actualWeightKg), '${s.actualReps}'),
                                     style: AppTypography.headingSm,
                                   ),
                                   if (names[s.exerciseId] != null)

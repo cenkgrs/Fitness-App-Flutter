@@ -37,6 +37,7 @@ class SupabaseWorkoutRepository implements WorkoutRepository {
             .map((s) => WorkoutSet.fromJson(Map<String, dynamic>.from(s as Map)))
             .toList(),
         personalRecordSetIds: (row['personal_record_set_ids'] as List<dynamic>? ?? []).cast<String>(),
+        planned: plannedExercisesFromJson(row['planned']),
       );
 
   @override
@@ -121,6 +122,7 @@ class SupabaseWorkoutRepository implements WorkoutRepository {
       'completed_at': session.completedAt?.toIso8601String(),
       'sets': session.sets.map((s) => s.toJson()).toList(),
       'personal_record_set_ids': session.personalRecordSetIds,
+      'planned': session.planned?.map((p) => p.toJson()).toList(),
     });
   }
 }

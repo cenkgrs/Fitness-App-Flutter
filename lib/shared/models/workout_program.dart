@@ -102,6 +102,9 @@ List<WorkoutDay> completeWeek(List<WorkoutDay> days, {required String Function(i
 /// the AI coach, or the user's own hands (new or edited).
 enum ProgramSource { starter, ai, custom }
 
+/// Id of a free workout: exercises picked on the spot, no program day.
+const freeWorkoutDayId = 'free';
+
 /// A weekly training program: Program -> Day -> Exercise -> Set. Users keep
 /// a library of them; exactly one is [isActive] and drives the workouts tab.
 class WorkoutProgram extends Equatable {

@@ -225,7 +225,7 @@ void main() {
     expect(find.byType(PaywallScreen), findsNothing);
   });
 
-  testWidgets('three photo meals are free, then none', (tester) async {
+  testWidgets('one photo meal a day is free, then none', (tester) async {
     int? left;
     final probe = Consumer(
       builder: (context, ref, _) {
@@ -234,12 +234,19 @@ void main() {
       },
     );
     await pump(tester, probe);
-    expect(left, 3);
-    for (final expected in [2, 1, 0, 0]) {
+    expect(left, 1);
+    for (final expected in [0, 0]) {
       await tester.tap(find.text('use'));
       await tester.pumpAndSettle();
       expect(left, expected);
     }
+    // Yesterday's photos don't count against today.
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    SharedPreferences.setMockInitialValues({
+      'free_photo_meals_used_local_${yesterday.year}-${yesterday.month}-${yesterday.day}': 1,
+    });
+    await pump(tester, probe);
+    expect(left, 1);
     await pump(tester, probe, premium: true);
     expect(left, isNull);
   });
@@ -331,7 +338,7 @@ void main() {
     expect(find.text(l10n.premiumSeePlans), findsOneWidget);
   });
 
-  testWidgets('a watched video gives back one photo meal, three times a day', (tester) async {
+  testWidgets('a watched video gives back one photo meal, up to the daily cap', (tester) async {
     int? left;
     int? videosLeft;
     final probe = Consumer(
@@ -352,7 +359,7 @@ void main() {
       },
     );
     await pump(tester, probe);
-    for (var i = 0; i < freePhotoMeals; i++) {
+    for (var i = 0; i < freePhotoMealsPerDay; i++) {
       await tester.tap(find.text('use'));
       await tester.pumpAndSettle();
     }

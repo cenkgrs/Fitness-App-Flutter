@@ -178,6 +178,36 @@ const MEAL_ENTRIES_SCHEMA = {
   required: ["entries"],
 };
 
+const MEAL_PLAN_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    name: { type: "STRING" },
+    days: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          dayOfWeek: { type: "INTEGER", description: "1 = Monday .. 7 = Sunday" },
+          meals: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                type: { type: "STRING", enum: ["breakfast", "lunch", "dinner", "snack"] },
+                name: { type: "STRING" },
+                items: MEAL_ENTRIES_SCHEMA.properties.entries,
+              },
+              required: ["type", "name", "items"],
+            },
+          },
+        },
+        required: ["dayOfWeek", "meals"],
+      },
+    },
+  },
+  required: ["name", "days"],
+};
+
 const TEXT_SCHEMA = {
   type: "OBJECT",
   properties: { text: { type: "STRING" } },
@@ -317,14 +347,12 @@ async function handleChat(userId: string, payload: Record<string, unknown>) {
 }
 
 async function handleAction(action: string, payload: Record<string, unknown>, userId: string | null) {
-  if (action === "chat") {
-    if (!userId) throw new Error("Not authenticated");
-    return await handleChat(userId, payload);
-  }
-  if (action === "chat_ad_reward") {
-    if (!userId) throw new Error("Not authenticated");
-    return await handleChatAdReward(userId);
-  }
+  // Signed-in users only: the app's anon key is public, and without this
+  // anyone holding it could spend the Gemini quota.
+  if (!userId) throw new Error("Not authenticated");
+
+  if (action === "chat") return await handleChat(userId, payload);
+  if (action === "chat_ad_reward") return await handleChatAdReward(userId);
 
   switch (action) {
     case "generate_workout_plan": {
@@ -365,6 +393,43 @@ async function handleAction(action: string, payload: Record<string, unknown>, us
             ` IMPORTANT: your previous answer had training days with fewer ` +
             `than ${perDay} exercises. Every training day needs ${perDay}.`,
           WORKOUT_PLAN_SCHEMA,
+        );
+      }
+      return plan;
+    }
+
+    case "generate_meal_plan": {
+      const mealsPerDay = Math.min(6, Math.max(3, Number(payload.mealsPerDay) || 4));
+      const clip = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 300) : "");
+      const avoid = clip(payload.avoid);
+      const wishes = clip(payload.wishes);
+      const country = clip(payload.country);
+      const basePrompt =
+        `You are a sports nutritionist. Write a 7-day meal plan, one entry ` +
+        `per weekday 1-7, that meets these daily targets: ` +
+        `${JSON.stringify(payload.targets)}. Training days get their extra ` +
+        `calories from carbs, mostly around the workout. Diet: ` +
+        `${payload.preference ?? "standard"}. Every day has EXACTLY ` +
+        `${mealsPerDay} meals: breakfast, lunch, dinner and the rest as ` +
+        `snacks, in eating order. ` +
+        (avoid ? `NEVER include these foods or anything containing them: "${avoid}". ` : "") +
+        (wishes ? `The user also asks: "${wishes}". ` : "") +
+        (country ? `Use foods that are common in ${country}. ` : "") +
+        `Use ordinary supermarket ingredients and quick home cooking, reuse ` +
+        `ingredients across the week, and vary lunches and dinners while ` +
+        `breakfasts may repeat. Each meal has a short dish name and 2-4 ` +
+        `items. For every item give the raw or ready-to-eat weight in grams ` +
+        `and realistic calories and macros for that weight. Include cooking ` +
+        `oil as an item where it is used. Item names carry no amounts. The ` +
+        `plan name is 2-4 words. ${languageInstruction(payload)}`;
+
+      const complete = (plan: { days?: { meals?: unknown[] }[] }) =>
+        (plan.days ?? []).length === 7 && plan.days!.every((d) => (d.meals?.length ?? 0) >= 3);
+      let plan = await callGemini(basePrompt, MEAL_PLAN_SCHEMA);
+      if (!complete(plan)) {
+        plan = await callGemini(
+          basePrompt + ` IMPORTANT: your previous answer was incomplete. Return all 7 days with ${mealsPerDay} meals each.`,
+          MEAL_PLAN_SCHEMA,
         );
       }
       return plan;

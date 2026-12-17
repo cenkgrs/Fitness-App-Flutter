@@ -14,3 +14,4 @@ export 'progress_metric.dart';
 export 'app_settings.dart';
 export 'chat_message.dart';
 export 'daily_goal.dart';
+export 'meal_plan.dart';

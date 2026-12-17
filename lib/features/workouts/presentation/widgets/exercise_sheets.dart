@@ -16,20 +16,28 @@ import '../workout_names.dart';
 
 /// Picks an exercise from the library (searchable in every app language,
 /// filterable by muscle) or adds one under a custom name. Exercises already
-/// in the day ([taken], by id) can't be added twice.
-Future<Exercise?> showExercisePicker(BuildContext context, {required Set<String> taken}) {
+/// in the day ([taken], by id) can't be added twice. [group] opens it on
+/// that muscle, e.g. to find a stand-in for a chest exercise.
+Future<Exercise?> showExercisePicker(
+  BuildContext context, {
+  required Set<String> taken,
+  MuscleGroup? group,
+  String? title,
+}) {
   return showModalBottomSheet<Exercise>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface1,
-    builder: (_) => _ExercisePicker(taken: taken),
+    builder: (_) => _ExercisePicker(taken: taken, group: group, title: title),
   );
 }
 
 class _ExercisePicker extends StatefulWidget {
   final Set<String> taken;
-  const _ExercisePicker({required this.taken});
+  final MuscleGroup? group;
+  final String? title;
+  const _ExercisePicker({required this.taken, this.group, this.title});
 
   @override
   State<_ExercisePicker> createState() => _ExercisePickerState();
@@ -37,7 +45,7 @@ class _ExercisePicker extends StatefulWidget {
 
 class _ExercisePickerState extends State<_ExercisePicker> {
   String _query = '';
-  MuscleGroup? _group;
+  late MuscleGroup? _group = widget.group;
 
   static final Map<String, String> _haystack = {
     for (final e in exerciseLibrary) e.name: foldText([e.name, ...e.localNames.values].join(' ')),
@@ -64,6 +72,14 @@ class _ExercisePickerState extends State<_ExercisePicker> {
         height: MediaQuery.sizeOf(context).height * 0.85,
         child: Column(
           children: [
+            if (widget.title != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(widget.title!, style: AppTypography.headingMd),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
               child: TextField(

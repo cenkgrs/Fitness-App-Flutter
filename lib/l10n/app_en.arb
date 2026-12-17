@@ -133,10 +133,10 @@
   },
   "homeStartWorkout": "Start workout",
   "homeWeightGoalLabel": "WEIGHT GOAL",
-  "homeWeightRemaining": "{kg} kg to go",
+  "homeWeightRemaining": "{weight} to go",
   "@homeWeightRemaining": {
     "placeholders": {
-      "kg": {
+      "weight": {
         "type": "String"
       }
     }
@@ -230,7 +230,7 @@
   "workoutSummaryTotalVolume": "Total volume",
   "workoutSummarySetsCompleted": "Sets completed",
   "workoutSummaryEstCalories": "Est. calories",
-  "workoutSummaryNewPr": "New PR: {weight} kg × {reps}",
+  "workoutSummaryNewPr": "New PR: {weight} × {reps}",
   "@workoutSummaryNewPr": {
     "placeholders": {
       "weight": {
@@ -391,7 +391,7 @@
   "progressTabStrength": "Strength",
   "progressTabConsistency": "Consistency",
   "progressTabMeasurements": "Measurements",
-  "progressWeightChartTitle": "Weight (kg)",
+  "progressWeightChartTitle": "Weight",
   "progressStrengthEmptyTitle": "No strength data yet",
   "progressStrengthEmptyMessage": "Finish a workout to start tracking your estimated 1RM.",
   "progressStrengthChartTitle": "{exercise}",
@@ -525,7 +525,7 @@
   "paywallTitle": "GainStack Premium",
   "paywallSubtitle": "Log meals from a photo and train with a coach that knows your numbers.",
   "paywallFeatureNoAds": "No ads",
-  "paywallFeatureAiWorkouts": "AI-built workout programs",
+  "paywallFeatureAiWorkouts": "AI-built workout and meal plans",
   "paywallFeatureAiMeals": "Log meals by typing them out",
   "paywallSubscribeButton": "Subscribe",
   "paywallRestoreButton": "Restore purchases",
@@ -1138,7 +1138,7 @@
     }
   },
   "paywallWelcome": "You're on Premium now.",
-  "photoFreeLeft": "{count, plural, =0{Your free photos are used up} =1{1 free photo left} other{{count} free photos left}}",
+  "photoFreeLeft": "{count, plural, =0{Today's free photo is used up} =1{1 free photo today} other{{count} free photos today}}",
   "@photoFreeLeft": {
     "placeholders": {
       "count": {
@@ -1338,7 +1338,7 @@
       }
     }
   },
-  "photoFreeUsedUp": "You've used your free photo scans",
+  "photoFreeUsedUp": "You've used today's free photo",
   "photoWatchAdForOne": "Watch a video for 1 more scan",
   "weightChangeSince": "{change} since {date}",
   "@weightChangeSince": {
@@ -1359,5 +1359,208 @@
       }
     }
   },
-  "weightGoalReached": "Goal reached"
+  "weightGoalReached": "Goal reached",
+  "activeWorkoutSwap": "Swap",
+  "activeWorkoutSwapTitle": "Do this instead of {exercise}",
+  "@activeWorkoutSwapTitle": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "activeWorkoutAddExercise": "Add an exercise",
+  "homeOtherWorkout": "Do a different workout",
+  "workoutPickerTitle": "What are you training today?",
+  "workoutPickerMissed": "Missed",
+  "workoutPickerDone": "Done",
+  "workoutPickerFree": "Free workout",
+  "workoutPickerFreeHint": "Pick exercises as you go",
+  "workoutPickerFirstExercise": "Pick your first exercise",
+  "mealPlanTitle": "Meal plan",
+  "mealPlansTitle": "My meal plans",
+  "mealPlanManage": "See week",
+  "mealPlanNothingPlanned": "Nothing planned for this day.",
+  "mealPlanStartTitle": "Plan your week of meals",
+  "mealPlanStartBody": "Tick each meal as you eat it and it's logged for you.",
+  "mealPlanEaten": "{done} of {total} eaten",
+  "@mealPlanEaten": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPlanMealMacros": "{kcal} kcal · {protein} g protein",
+  "@mealPlanMealMacros": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      },
+      "protein": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPlanSaveFailed": "That couldn't be saved. Check your connection and try again.",
+  "mealPlanAiTitle": "Your week, planned",
+  "mealPlanAiBody": "Built around your calorie and macro targets, with more carbs on training days.",
+  "mealPlanAiMealsPerDay": "Meals a day",
+  "mealPlanAiAvoid": "Leave out",
+  "mealPlanAiAvoidHint": "Peanuts, fish, lactose…",
+  "mealPlanAiWishes": "Anything else?",
+  "mealPlanAiWishesHint": "Quick breakfasts, cheap, cook once for two days…",
+  "mealPlanAiAllergyNote": "If you have an allergy, check every ingredient yourself. The AI can make mistakes.",
+  "mealPlanAiCreate": "Create my plan",
+  "mealPlanAiCreating": "Writing your week of meals. This can take up to a minute.",
+  "mealPlanAiFailed": "The plan couldn't be created. Try again in a minute.",
+  "mealPlanUse": "Use this plan",
+  "mealPlanSwitched": "You're now following {name}",
+  "@mealPlanSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mealPlanDeleteTitle": "Delete this meal plan?",
+  "mealPlanDeleteBody": "Meals you've already ticked stay in your diary.",
+  "mealPlanAverage": "{kcal} kcal a day",
+  "@mealPlanAverage": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "mealPlanDefaultName": "My meal plan",
+  "mealPlanNewTitle": "New meal plan",
+  "mealPlanName": "Plan name",
+  "mealPlanAddMeal": "Add a meal",
+  "mealPlanCopyDay": "Copy this day to others",
+  "mealPlanCopyTitle": "Copy {day} to",
+  "@mealPlanCopyTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "mealPlanCopyBody": "This replaces what's planned on those days.",
+  "mealPlanCopyAction": "Copy",
+  "mealPlanCopied": "{count, plural, =1{Copied to 1 day} other{Copied to {count} days}}",
+  "@mealPlanCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPlanNeedsMeals": "Add at least one meal first",
+  "mealPlanSaved": "Meal plan saved",
+  "mealPlanNotFound": "This plan no longer exists",
+  "aiConsentItemMealPlans": "For meal plans: calorie and macro targets, diet, foods to leave out and your requests",
+  "consistencyLegendWorkout": "Workout",
+  "consistencyLegendMissed": "Missed",
+  "consistencyLegendMeals": "Meals",
+  "consistencyTapDay": "Tap a day to see what you did",
+  "consistencyProgram": "Program",
+  "consistencyProgramDetail": "{done} of {planned} workouts",
+  "@consistencyProgramDetail": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "consistencyNoProgram": "Nothing planned yet this month",
+  "consistencyMealsDetail": "{done} of {planned} meals",
+  "@consistencyMealsDetail": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "consistencyNoMealPlan": "No meal plan this month",
+  "consistencyWorkouts": "Workouts",
+  "consistencyRecords": "Records",
+  "consistencyVolumeTitle": "Weight lifted, week by week",
+  "consistencyVolumeWeek": "{amount} this week",
+  "@consistencyVolumeWeek": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayDetailWorkout": "Workout",
+  "dayDetailNutrition": "Nutrition",
+  "dayDetailNoWorkout": "No workout logged",
+  "dayDetailPlanned": "Your program had {name} on this day.",
+  "@dayDetailPlanned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayDetailRest": "Nothing was missed on this day.",
+  "dayDetailLifted": "Lifted",
+  "dayDetailSetsDone": "Sets",
+  "dayDetailMinutes": "{count} min",
+  "@dayDetailMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailFollowed": "{percent}% of the program · {done} of {planned} sets",
+  "@dayDetailFollowed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailSkipped": "Not done",
+  "dayDetailSets": "{count, plural, =1{1 set} other{{count} sets}}",
+  "@dayDetailSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailNotInPlan": "Not in the program",
+  "dayDetailSetsShort": "{count, plural, =1{1 set short} other{{count} sets short}}",
+  "@dayDetailSetsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDetailEaten": "What you ate",
+  "dayDetailNothingLogged": "No food was logged on this day.",
+  "pastWorkoutAdd": "I trained this day",
+  "pastWorkoutTitle": "Which workout did you do?",
+  "pastWorkoutConfirm": "Every set will be logged with the weights and reps in your program.",
+  "dayDetailStandIn": "Swapped in"
 }

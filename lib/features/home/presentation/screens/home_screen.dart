@@ -19,6 +19,7 @@ import '../../../nutrition/presentation/widgets/nutrition_summary_card.dart';
 import '../../../profile/presentation/controllers/profile_providers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../../workouts/presentation/controllers/workout_providers.dart';
+import '../../../workouts/presentation/widgets/workout_picker_sheet.dart';
 import '../../../workouts/presentation/workout_names.dart';
 import '../widgets/daily_goals_card.dart';
 import '../widgets/streak_tracker_card.dart';
@@ -167,7 +168,16 @@ class HomeScreen extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: AppSpacing.xl),
+            // Missed Monday? Any program day can be done today.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => startOtherWorkout(context, ref),
+                icon: const Icon(AppIcons.arrowsLeftRight, size: 18),
+                label: Text(l10n.homeOtherWorkout),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Text(upperForLocale(l10n.nutritionToday, localeObj.languageCode), style: AppTypography.overline),
             const SizedBox(height: AppSpacing.sm),
             nutritionAsync.when(
@@ -281,7 +291,7 @@ class _WeightGoalCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             ProgressBar(progress: progress, color: AppColors.primary),
             const SizedBox(height: AppSpacing.sm),
-            Text(l10n.homeWeightRemaining(remaining.toStringAsFixed(1)), style: AppTypography.caption),
+            Text(l10n.homeWeightRemaining(formatter.format(remaining)), style: AppTypography.caption),
           ],
         ),
       ),

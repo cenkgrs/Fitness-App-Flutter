@@ -312,8 +312,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeWeightGoalLabel => 'KİLO HEDEFİ';
 
   @override
-  String homeWeightRemaining(String kg) {
-    return 'Hedefe $kg kg kaldı';
+  String homeWeightRemaining(String weight) {
+    return 'Hedefe $weight kaldı';
   }
 
   @override
@@ -445,7 +445,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String workoutSummaryNewPr(String weight, String reps) {
-    return 'Yeni rekor: $weight kg × $reps';
+    return 'Yeni rekor: $weight × $reps';
   }
 
   @override
@@ -673,7 +673,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get progressTabMeasurements => 'Ölçüler';
 
   @override
-  String get progressWeightChartTitle => 'Kilo (kg)';
+  String get progressWeightChartTitle => 'Kilo';
 
   @override
   String get progressStrengthEmptyTitle => 'Henüz kuvvet verisi yok';
@@ -942,7 +942,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paywallFeatureAiWorkouts =>
-      'AI ile hazırlanan antrenman programları';
+      'Yapay zekanın hazırladığı antrenman ve beslenme planları';
 
   @override
   String get paywallFeatureAiMeals => 'Öğünleri yazarak kaydetme';
@@ -1821,8 +1821,8 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ücretsiz fotoğraf hakkın kaldı',
-      zero: 'Ücretsiz fotoğraf hakkın doldu',
+      other: 'Bugün $count ücretsiz fotoğraf hakkın var',
+      zero: 'Bugünkü ücretsiz fotoğraf hakkın doldu',
     );
     return '$_temp0';
   }
@@ -2053,7 +2053,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get photoFreeUsedUp => 'Ücretsiz fotoğraf haklarını kullandın';
+  String get photoFreeUsedUp => 'Bugünkü ücretsiz fotoğraf hakkını kullandın';
 
   @override
   String get photoWatchAdForOne => 'Video izle, 1 fotoğraf daha';
@@ -2070,4 +2070,298 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get weightGoalReached => 'Hedefe ulaştın';
+
+  @override
+  String get activeWorkoutSwap => 'Değiştir';
+
+  @override
+  String activeWorkoutSwapTitle(String exercise) {
+    return '$exercise yerine ne yapacaksın?';
+  }
+
+  @override
+  String get activeWorkoutAddExercise => 'Hareket ekle';
+
+  @override
+  String get homeOtherWorkout => 'Başka antrenman yap';
+
+  @override
+  String get workoutPickerTitle => 'Bugün ne çalışıyorsun?';
+
+  @override
+  String get workoutPickerMissed => 'Kaçırdın';
+
+  @override
+  String get workoutPickerDone => 'Yapıldı';
+
+  @override
+  String get workoutPickerFree => 'Serbest antrenman';
+
+  @override
+  String get workoutPickerFreeHint => 'Hareketleri yaparken seç';
+
+  @override
+  String get workoutPickerFirstExercise => 'İlk hareketini seç';
+
+  @override
+  String get mealPlanTitle => 'Beslenme planı';
+
+  @override
+  String get mealPlansTitle => 'Beslenme planlarım';
+
+  @override
+  String get mealPlanManage => 'Haftayı gör';
+
+  @override
+  String get mealPlanNothingPlanned => 'Bu gün için plan yok.';
+
+  @override
+  String get mealPlanStartTitle => 'Haftalık yemeklerini planla';
+
+  @override
+  String get mealPlanStartBody =>
+      'Yedikçe öğünü işaretle, günlüğüne kendisi eklensin.';
+
+  @override
+  String mealPlanEaten(int done, int total) {
+    return '$done/$total yendi';
+  }
+
+  @override
+  String mealPlanMealMacros(int kcal, int protein) {
+    return '$kcal kcal · $protein g protein';
+  }
+
+  @override
+  String get mealPlanSaveFailed =>
+      'Kaydedilemedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get mealPlanAiTitle => 'Haftanı planlayalım';
+
+  @override
+  String get mealPlanAiBody =>
+      'Kalori ve makro hedeflerine göre, antrenman günlerinde daha fazla karbonhidratla.';
+
+  @override
+  String get mealPlanAiMealsPerDay => 'Günde kaç öğün';
+
+  @override
+  String get mealPlanAiAvoid => 'İstemediklerin';
+
+  @override
+  String get mealPlanAiAvoidHint => 'Fıstık, balık, laktoz…';
+
+  @override
+  String get mealPlanAiWishes => 'Başka isteğin var mı?';
+
+  @override
+  String get mealPlanAiWishesHint =>
+      'Hızlı kahvaltı, ucuz, bir pişirip iki gün yemek…';
+
+  @override
+  String get mealPlanAiAllergyNote =>
+      'Alerjin varsa her malzemeyi kendin kontrol et. Yapay zeka hata yapabilir.';
+
+  @override
+  String get mealPlanAiCreate => 'Planımı oluştur';
+
+  @override
+  String get mealPlanAiCreating =>
+      'Haftalık yemeklerin yazılıyor. Bir dakikayı bulabilir.';
+
+  @override
+  String get mealPlanAiFailed =>
+      'Plan oluşturulamadı. Bir dakika sonra tekrar dene.';
+
+  @override
+  String get mealPlanUse => 'Bu planı kullan';
+
+  @override
+  String mealPlanSwitched(String name) {
+    return 'Artık $name planını uyguluyorsun';
+  }
+
+  @override
+  String get mealPlanDeleteTitle => 'Bu beslenme planı silinsin mi?';
+
+  @override
+  String get mealPlanDeleteBody => 'İşaretlediğin öğünler günlüğünde kalır.';
+
+  @override
+  String mealPlanAverage(String kcal) {
+    return 'Günde $kcal kcal';
+  }
+
+  @override
+  String get mealPlanDefaultName => 'Beslenme planım';
+
+  @override
+  String get mealPlanNewTitle => 'Yeni beslenme planı';
+
+  @override
+  String get mealPlanName => 'Plan adı';
+
+  @override
+  String get mealPlanAddMeal => 'Öğün ekle';
+
+  @override
+  String get mealPlanCopyDay => 'Bu günü diğer günlere kopyala';
+
+  @override
+  String mealPlanCopyTitle(String day) {
+    return '$day gününü kopyala';
+  }
+
+  @override
+  String get mealPlanCopyBody => 'O günlerdeki planın yerine geçer.';
+
+  @override
+  String get mealPlanCopyAction => 'Kopyala';
+
+  @override
+  String mealPlanCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count güne kopyalandı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mealPlanNeedsMeals => 'Önce en az bir öğün ekle';
+
+  @override
+  String get mealPlanSaved => 'Beslenme planı kaydedildi';
+
+  @override
+  String get mealPlanNotFound => 'Bu plan artık yok';
+
+  @override
+  String get aiConsentItemMealPlans =>
+      'Beslenme planı için: kalori ve makro hedeflerin, beslenme tercihin, istemediğin yiyecekler ve isteklerin';
+
+  @override
+  String get consistencyLegendWorkout => 'Antrenman';
+
+  @override
+  String get consistencyLegendMissed => 'Kaçırılan';
+
+  @override
+  String get consistencyLegendMeals => 'Beslenme';
+
+  @override
+  String get consistencyTapDay => 'Ne yaptığını görmek için güne dokun';
+
+  @override
+  String get consistencyProgram => 'Program';
+
+  @override
+  String consistencyProgramDetail(int done, int planned) {
+    return '$planned antrenmandan $done tanesi';
+  }
+
+  @override
+  String get consistencyNoProgram => 'Bu ay henüz planlanan yok';
+
+  @override
+  String consistencyMealsDetail(int done, int planned) {
+    return '$planned öğünden $done tanesi';
+  }
+
+  @override
+  String get consistencyNoMealPlan => 'Bu ay beslenme planı yok';
+
+  @override
+  String get consistencyWorkouts => 'Antrenman';
+
+  @override
+  String get consistencyRecords => 'Rekor';
+
+  @override
+  String get consistencyVolumeTitle => 'Hafta hafta kaldırdığın ağırlık';
+
+  @override
+  String consistencyVolumeWeek(String amount) {
+    return 'Bu hafta $amount';
+  }
+
+  @override
+  String get dayDetailWorkout => 'Antrenman';
+
+  @override
+  String get dayDetailNutrition => 'Beslenme';
+
+  @override
+  String get dayDetailNoWorkout => 'Kayıtlı antrenman yok';
+
+  @override
+  String dayDetailPlanned(String name) {
+    return 'Programında bu gün $name vardı.';
+  }
+
+  @override
+  String get dayDetailRest => 'Bu günde eksik bir şey yok.';
+
+  @override
+  String get dayDetailLifted => 'Kaldırılan';
+
+  @override
+  String get dayDetailSetsDone => 'Set';
+
+  @override
+  String dayDetailMinutes(int count) {
+    return '$count dk';
+  }
+
+  @override
+  String dayDetailFollowed(int percent, int done, int planned) {
+    return 'Programın %$percent kadarı · $planned setten $done';
+  }
+
+  @override
+  String get dayDetailSkipped => 'Yapılmayanlar';
+
+  @override
+  String dayDetailSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayDetailNotInPlan => 'Programda yoktu';
+
+  @override
+  String dayDetailSetsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count set eksik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayDetailEaten => 'Yediklerin';
+
+  @override
+  String get dayDetailNothingLogged => 'Bu gün hiç yemek girilmemiş.';
+
+  @override
+  String get pastWorkoutAdd => 'Bu gün antrenman yaptım';
+
+  @override
+  String get pastWorkoutTitle => 'Hangi antrenmanı yaptın?';
+
+  @override
+  String get pastWorkoutConfirm =>
+      'Tüm setler programındaki ağırlık ve tekrarlarla kaydedilecek.';
+
+  @override
+  String get dayDetailStandIn => 'Yerine yapıldı';
 }

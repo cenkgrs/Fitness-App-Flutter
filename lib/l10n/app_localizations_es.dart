@@ -320,8 +320,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeWeightGoalLabel => 'OBJETIVO DE PESO';
 
   @override
-  String homeWeightRemaining(String kg) {
-    return 'Faltan $kg kg';
+  String homeWeightRemaining(String weight) {
+    return 'Faltan $weight';
   }
 
   @override
@@ -454,7 +454,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String workoutSummaryNewPr(String weight, String reps) {
-    return 'Nuevo récord: $weight kg × $reps';
+    return 'Nuevo récord: $weight × $reps';
   }
 
   @override
@@ -685,7 +685,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get progressTabMeasurements => 'Medidas';
 
   @override
-  String get progressWeightChartTitle => 'Peso (kg)';
+  String get progressWeightChartTitle => 'Peso';
 
   @override
   String get progressStrengthEmptyTitle => 'Aún no hay datos de fuerza';
@@ -956,7 +956,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get paywallFeatureAiWorkouts =>
-      'Programas de entrenamiento creados con IA';
+      'Planes de entrenamiento y comidas con IA';
 
   @override
   String get paywallFeatureAiMeals => 'Registra comidas escribiéndolas';
@@ -1848,9 +1848,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Te quedan $count fotos gratis',
-      one: 'Te queda 1 foto gratis',
-      zero: 'Has gastado tus fotos gratis',
+      other: '$count fotos gratis hoy',
+      one: '1 foto gratis hoy',
+      zero: 'Ya has usado tu foto gratis de hoy',
     );
     return '$_temp0';
   }
@@ -2082,7 +2082,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get photoFreeUsedUp => 'Has usado tus escaneos de fotos gratis';
+  String get photoFreeUsedUp => 'Ya has usado tu foto gratis de hoy';
 
   @override
   String get photoWatchAdForOne => 'Vídeo: 1 escaneo más';
@@ -2099,4 +2099,301 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weightGoalReached => 'Meta alcanzada';
+
+  @override
+  String get activeWorkoutSwap => 'Cambiar';
+
+  @override
+  String activeWorkoutSwapTitle(String exercise) {
+    return 'En lugar de $exercise';
+  }
+
+  @override
+  String get activeWorkoutAddExercise => 'Añadir ejercicio';
+
+  @override
+  String get homeOtherWorkout => 'Hacer otro entrenamiento';
+
+  @override
+  String get workoutPickerTitle => '¿Qué entrenas hoy?';
+
+  @override
+  String get workoutPickerMissed => 'Pendiente';
+
+  @override
+  String get workoutPickerDone => 'Hecho';
+
+  @override
+  String get workoutPickerFree => 'Entrenamiento libre';
+
+  @override
+  String get workoutPickerFreeHint => 'Elige los ejercicios sobre la marcha';
+
+  @override
+  String get workoutPickerFirstExercise => 'Elige tu primer ejercicio';
+
+  @override
+  String get mealPlanTitle => 'Plan de comidas';
+
+  @override
+  String get mealPlansTitle => 'Mis planes de comidas';
+
+  @override
+  String get mealPlanManage => 'Ver semana';
+
+  @override
+  String get mealPlanNothingPlanned => 'No hay nada planeado para este día.';
+
+  @override
+  String get mealPlanStartTitle => 'Planifica tus comidas';
+
+  @override
+  String get mealPlanStartBody => 'Marca cada comida y quedará registrada.';
+
+  @override
+  String mealPlanEaten(int done, int total) {
+    return '$done de $total hechas';
+  }
+
+  @override
+  String mealPlanMealMacros(int kcal, int protein) {
+    return '$kcal kcal · $protein g de proteína';
+  }
+
+  @override
+  String get mealPlanSaveFailed =>
+      'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get mealPlanAiTitle => 'Tu semana, planificada';
+
+  @override
+  String get mealPlanAiBody =>
+      'Según tus objetivos de calorías y macros, con más carbohidratos los días de entrenamiento.';
+
+  @override
+  String get mealPlanAiMealsPerDay => 'Comidas al día';
+
+  @override
+  String get mealPlanAiAvoid => 'Evitar';
+
+  @override
+  String get mealPlanAiAvoidHint => 'Cacahuetes, pescado, lactosa…';
+
+  @override
+  String get mealPlanAiWishes => '¿Algo más?';
+
+  @override
+  String get mealPlanAiWishesHint =>
+      'Desayunos rápidos, barato, cocinar una vez para dos días…';
+
+  @override
+  String get mealPlanAiAllergyNote =>
+      'Si tienes alergias, revisa tú cada ingrediente. La IA puede equivocarse.';
+
+  @override
+  String get mealPlanAiCreate => 'Crear mi plan';
+
+  @override
+  String get mealPlanAiCreating =>
+      'Preparando tu semana. Puede tardar hasta un minuto.';
+
+  @override
+  String get mealPlanAiFailed =>
+      'No se pudo crear el plan. Inténtalo de nuevo en un minuto.';
+
+  @override
+  String get mealPlanUse => 'Usar este plan';
+
+  @override
+  String mealPlanSwitched(String name) {
+    return 'Ahora sigues $name';
+  }
+
+  @override
+  String get mealPlanDeleteTitle => '¿Eliminar este plan?';
+
+  @override
+  String get mealPlanDeleteBody =>
+      'Las comidas que ya marcaste siguen en tu diario.';
+
+  @override
+  String mealPlanAverage(String kcal) {
+    return '$kcal kcal al día';
+  }
+
+  @override
+  String get mealPlanDefaultName => 'Mi plan de comidas';
+
+  @override
+  String get mealPlanNewTitle => 'Nuevo plan de comidas';
+
+  @override
+  String get mealPlanName => 'Nombre del plan';
+
+  @override
+  String get mealPlanAddMeal => 'Añadir comida';
+
+  @override
+  String get mealPlanCopyDay => 'Copiar este día a otros';
+
+  @override
+  String mealPlanCopyTitle(String day) {
+    return 'Copiar $day a';
+  }
+
+  @override
+  String get mealPlanCopyBody => 'Reemplaza lo planeado para esos días.';
+
+  @override
+  String get mealPlanCopyAction => 'Copiar';
+
+  @override
+  String mealPlanCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copiado a $count días',
+      one: 'Copiado a 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mealPlanNeedsMeals => 'Añade primero al menos una comida';
+
+  @override
+  String get mealPlanSaved => 'Plan guardado';
+
+  @override
+  String get mealPlanNotFound => 'Este plan ya no existe';
+
+  @override
+  String get aiConsentItemMealPlans =>
+      'Para planes de comidas: objetivos de calorías y macros, dieta, alimentos a evitar y tus peticiones';
+
+  @override
+  String get consistencyLegendWorkout => 'Entrenamiento';
+
+  @override
+  String get consistencyLegendMissed => 'Perdido';
+
+  @override
+  String get consistencyLegendMeals => 'Comidas';
+
+  @override
+  String get consistencyTapDay => 'Toca un día para ver qué hiciste';
+
+  @override
+  String get consistencyProgram => 'Programa';
+
+  @override
+  String consistencyProgramDetail(int done, int planned) {
+    return '$done de $planned entrenamientos';
+  }
+
+  @override
+  String get consistencyNoProgram => 'Nada planeado aún este mes';
+
+  @override
+  String consistencyMealsDetail(int done, int planned) {
+    return '$done de $planned comidas';
+  }
+
+  @override
+  String get consistencyNoMealPlan => 'Sin plan de comidas este mes';
+
+  @override
+  String get consistencyWorkouts => 'Entrenamientos';
+
+  @override
+  String get consistencyRecords => 'Récords';
+
+  @override
+  String get consistencyVolumeTitle => 'Peso levantado por semana';
+
+  @override
+  String consistencyVolumeWeek(String amount) {
+    return '$amount esta semana';
+  }
+
+  @override
+  String get dayDetailWorkout => 'Entrenamiento';
+
+  @override
+  String get dayDetailNutrition => 'Nutrición';
+
+  @override
+  String get dayDetailNoWorkout => 'Sin entrenamiento registrado';
+
+  @override
+  String dayDetailPlanned(String name) {
+    return 'Tu programa tenía $name este día.';
+  }
+
+  @override
+  String get dayDetailRest => 'No te faltó nada este día.';
+
+  @override
+  String get dayDetailLifted => 'Levantado';
+
+  @override
+  String get dayDetailSetsDone => 'Series';
+
+  @override
+  String dayDetailMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String dayDetailFollowed(int percent, int done, int planned) {
+    return '$percent% del programa · $done de $planned series';
+  }
+
+  @override
+  String get dayDetailSkipped => 'Sin hacer';
+
+  @override
+  String dayDetailSets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series',
+      one: '1 serie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayDetailNotInPlan => 'Fuera del programa';
+
+  @override
+  String dayDetailSetsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltaron $count series',
+      one: 'Faltó 1 serie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayDetailEaten => 'Lo que comiste';
+
+  @override
+  String get dayDetailNothingLogged => 'No se registró comida este día.';
+
+  @override
+  String get pastWorkoutAdd => 'Sí entrené este día';
+
+  @override
+  String get pastWorkoutTitle => '¿Qué entrenamiento hiciste?';
+
+  @override
+  String get pastWorkoutConfirm =>
+      'Se registrarán todas las series con los pesos y repeticiones de tu programa.';
+
+  @override
+  String get dayDetailStandIn => 'En sustitución';
 }

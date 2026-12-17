@@ -677,8 +677,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeWeightRemaining.
   ///
   /// In en, this message translates to:
-  /// **'{kg} kg to go'**
-  String homeWeightRemaining(String kg);
+  /// **'{weight} to go'**
+  String homeWeightRemaining(String weight);
 
   /// No description provided for @homeQuickActionAddMeal.
   ///
@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @workoutSummaryNewPr.
   ///
   /// In en, this message translates to:
-  /// **'New PR: {weight} kg × {reps}'**
+  /// **'New PR: {weight} × {reps}'**
   String workoutSummaryNewPr(String weight, String reps);
 
   /// No description provided for @workoutSummaryEncouragement.
@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressWeightChartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Weight (kg)'**
+  /// **'Weight'**
   String get progressWeightChartTitle;
 
   /// No description provided for @progressStrengthEmptyTitle.
@@ -1820,7 +1820,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallFeatureAiWorkouts.
   ///
   /// In en, this message translates to:
-  /// **'AI-built workout programs'**
+  /// **'AI-built workout and meal plans'**
   String get paywallFeatureAiWorkouts;
 
   /// No description provided for @paywallFeatureAiMeals.
@@ -3278,7 +3278,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoFreeLeft.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Your free photos are used up} =1{1 free photo left} other{{count} free photos left}}'**
+  /// **'{count, plural, =0{Today\'s free photo is used up} =1{1 free photo today} other{{count} free photos today}}'**
   String photoFreeLeft(int count);
 
   /// No description provided for @aiChatFreeLimitReached.
@@ -3638,7 +3638,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoFreeUsedUp.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve used your free photo scans'**
+  /// **'You\'ve used today\'s free photo'**
   String get photoFreeUsedUp;
 
   /// No description provided for @photoWatchAdForOne.
@@ -3664,6 +3664,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goal reached'**
   String get weightGoalReached;
+
+  /// No description provided for @activeWorkoutSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get activeWorkoutSwap;
+
+  /// No description provided for @activeWorkoutSwapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do this instead of {exercise}'**
+  String activeWorkoutSwapTitle(String exercise);
+
+  /// No description provided for @activeWorkoutAddExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an exercise'**
+  String get activeWorkoutAddExercise;
+
+  /// No description provided for @homeOtherWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Do a different workout'**
+  String get homeOtherWorkout;
+
+  /// No description provided for @workoutPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you training today?'**
+  String get workoutPickerTitle;
+
+  /// No description provided for @workoutPickerMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get workoutPickerMissed;
+
+  /// No description provided for @workoutPickerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get workoutPickerDone;
+
+  /// No description provided for @workoutPickerFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free workout'**
+  String get workoutPickerFree;
+
+  /// No description provided for @workoutPickerFreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick exercises as you go'**
+  String get workoutPickerFreeHint;
+
+  /// No description provided for @workoutPickerFirstExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your first exercise'**
+  String get workoutPickerFirstExercise;
+
+  /// No description provided for @mealPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan'**
+  String get mealPlanTitle;
+
+  /// No description provided for @mealPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My meal plans'**
+  String get mealPlansTitle;
+
+  /// No description provided for @mealPlanManage.
+  ///
+  /// In en, this message translates to:
+  /// **'See week'**
+  String get mealPlanManage;
+
+  /// No description provided for @mealPlanNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for this day.'**
+  String get mealPlanNothingPlanned;
+
+  /// No description provided for @mealPlanStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your week of meals'**
+  String get mealPlanStartTitle;
+
+  /// No description provided for @mealPlanStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick each meal as you eat it and it\'s logged for you.'**
+  String get mealPlanStartBody;
+
+  /// No description provided for @mealPlanEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} eaten'**
+  String mealPlanEaten(int done, int total);
+
+  /// No description provided for @mealPlanMealMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal · {protein} g protein'**
+  String mealPlanMealMacros(int kcal, int protein);
+
+  /// No description provided for @mealPlanSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That couldn\'t be saved. Check your connection and try again.'**
+  String get mealPlanSaveFailed;
+
+  /// No description provided for @mealPlanAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week, planned'**
+  String get mealPlanAiTitle;
+
+  /// No description provided for @mealPlanAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Built around your calorie and macro targets, with more carbs on training days.'**
+  String get mealPlanAiBody;
+
+  /// No description provided for @mealPlanAiMealsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals a day'**
+  String get mealPlanAiMealsPerDay;
+
+  /// No description provided for @mealPlanAiAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get mealPlanAiAvoid;
+
+  /// No description provided for @mealPlanAiAvoidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Peanuts, fish, lactose…'**
+  String get mealPlanAiAvoidHint;
+
+  /// No description provided for @mealPlanAiWishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else?'**
+  String get mealPlanAiWishes;
+
+  /// No description provided for @mealPlanAiWishesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick breakfasts, cheap, cook once for two days…'**
+  String get mealPlanAiWishesHint;
+
+  /// No description provided for @mealPlanAiAllergyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have an allergy, check every ingredient yourself. The AI can make mistakes.'**
+  String get mealPlanAiAllergyNote;
+
+  /// No description provided for @mealPlanAiCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my plan'**
+  String get mealPlanAiCreate;
+
+  /// No description provided for @mealPlanAiCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing your week of meals. This can take up to a minute.'**
+  String get mealPlanAiCreating;
+
+  /// No description provided for @mealPlanAiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan couldn\'t be created. Try again in a minute.'**
+  String get mealPlanAiFailed;
+
+  /// No description provided for @mealPlanUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this plan'**
+  String get mealPlanUse;
+
+  /// No description provided for @mealPlanSwitched.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now following {name}'**
+  String mealPlanSwitched(String name);
+
+  /// No description provided for @mealPlanDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this meal plan?'**
+  String get mealPlanDeleteTitle;
+
+  /// No description provided for @mealPlanDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals you\'ve already ticked stay in your diary.'**
+  String get mealPlanDeleteBody;
+
+  /// No description provided for @mealPlanAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal a day'**
+  String mealPlanAverage(String kcal);
+
+  /// No description provided for @mealPlanDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My meal plan'**
+  String get mealPlanDefaultName;
+
+  /// No description provided for @mealPlanNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New meal plan'**
+  String get mealPlanNewTitle;
+
+  /// No description provided for @mealPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get mealPlanName;
+
+  /// No description provided for @mealPlanAddMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a meal'**
+  String get mealPlanAddMeal;
+
+  /// No description provided for @mealPlanCopyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this day to others'**
+  String get mealPlanCopyDay;
+
+  /// No description provided for @mealPlanCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {day} to'**
+  String mealPlanCopyTitle(String day);
+
+  /// No description provided for @mealPlanCopyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces what\'s planned on those days.'**
+  String get mealPlanCopyBody;
+
+  /// No description provided for @mealPlanCopyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get mealPlanCopyAction;
+
+  /// No description provided for @mealPlanCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Copied to 1 day} other{Copied to {count} days}}'**
+  String mealPlanCopied(int count);
+
+  /// No description provided for @mealPlanNeedsMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one meal first'**
+  String get mealPlanNeedsMeals;
+
+  /// No description provided for @mealPlanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan saved'**
+  String get mealPlanSaved;
+
+  /// No description provided for @mealPlanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan no longer exists'**
+  String get mealPlanNotFound;
+
+  /// No description provided for @aiConsentItemMealPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'For meal plans: calorie and macro targets, diet, foods to leave out and your requests'**
+  String get aiConsentItemMealPlans;
+
+  /// No description provided for @consistencyLegendWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get consistencyLegendWorkout;
+
+  /// No description provided for @consistencyLegendMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get consistencyLegendMissed;
+
+  /// No description provided for @consistencyLegendMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get consistencyLegendMeals;
+
+  /// No description provided for @consistencyTapDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see what you did'**
+  String get consistencyTapDay;
+
+  /// No description provided for @consistencyProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get consistencyProgram;
+
+  /// No description provided for @consistencyProgramDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {planned} workouts'**
+  String consistencyProgramDetail(int done, int planned);
+
+  /// No description provided for @consistencyNoProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet this month'**
+  String get consistencyNoProgram;
+
+  /// No description provided for @consistencyMealsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {planned} meals'**
+  String consistencyMealsDetail(int done, int planned);
+
+  /// No description provided for @consistencyNoMealPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No meal plan this month'**
+  String get consistencyNoMealPlan;
+
+  /// No description provided for @consistencyWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get consistencyWorkouts;
+
+  /// No description provided for @consistencyRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get consistencyRecords;
+
+  /// No description provided for @consistencyVolumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight lifted, week by week'**
+  String get consistencyVolumeTitle;
+
+  /// No description provided for @consistencyVolumeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this week'**
+  String consistencyVolumeWeek(String amount);
+
+  /// No description provided for @dayDetailWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get dayDetailWorkout;
+
+  /// No description provided for @dayDetailNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get dayDetailNutrition;
+
+  /// No description provided for @dayDetailNoWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout logged'**
+  String get dayDetailNoWorkout;
+
+  /// No description provided for @dayDetailPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your program had {name} on this day.'**
+  String dayDetailPlanned(String name);
+
+  /// No description provided for @dayDetailRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was missed on this day.'**
+  String get dayDetailRest;
+
+  /// No description provided for @dayDetailLifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifted'**
+  String get dayDetailLifted;
+
+  /// No description provided for @dayDetailSetsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get dayDetailSetsDone;
+
+  /// No description provided for @dayDetailMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String dayDetailMinutes(int count);
+
+  /// No description provided for @dayDetailFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the program · {done} of {planned} sets'**
+  String dayDetailFollowed(int percent, int done, int planned);
+
+  /// No description provided for @dayDetailSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get dayDetailSkipped;
+
+  /// No description provided for @dayDetailSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 set} other{{count} sets}}'**
+  String dayDetailSets(int count);
+
+  /// No description provided for @dayDetailNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the program'**
+  String get dayDetailNotInPlan;
+
+  /// No description provided for @dayDetailSetsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 set short} other{{count} sets short}}'**
+  String dayDetailSetsShort(int count);
+
+  /// No description provided for @dayDetailEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'What you ate'**
+  String get dayDetailEaten;
+
+  /// No description provided for @dayDetailNothingLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'No food was logged on this day.'**
+  String get dayDetailNothingLogged;
+
+  /// No description provided for @pastWorkoutAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'I trained this day'**
+  String get pastWorkoutAdd;
+
+  /// No description provided for @pastWorkoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which workout did you do?'**
+  String get pastWorkoutTitle;
+
+  /// No description provided for @pastWorkoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Every set will be logged with the weights and reps in your program.'**
+  String get pastWorkoutConfirm;
+
+  /// No description provided for @dayDetailStandIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped in'**
+  String get dayDetailStandIn;
 }
 
 class _AppLocalizationsDelegate

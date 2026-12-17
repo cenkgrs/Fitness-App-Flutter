@@ -60,6 +60,7 @@ class _AiConsentDialog extends StatelessWidget {
       l10n.aiConsentItemMeals,
       l10n.aiConsentItemChat,
       l10n.aiConsentItemProfile,
+      l10n.aiConsentItemMealPlans,
       l10n.aiConsentItemProgress,
     ];
     return AlertDialog(

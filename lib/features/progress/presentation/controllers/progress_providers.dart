@@ -6,6 +6,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../domain/day_metrics.dart';
 import '../../../../core/widgets/line_chart_card.dart';
 import '../../../nutrition/presentation/controllers/nutrition_providers.dart';
+import '../../../workouts/data/exercise_library.dart';
 import '../../../workouts/presentation/controllers/workout_providers.dart';
 
 final weightChartPointsProvider = FutureProvider<List<ChartPoint>>((ref) async {
@@ -34,11 +35,18 @@ final strengthProgressionProvider = FutureProvider<Map<String, List<ChartPoint>>
   });
 });
 
+/// Names for every exercise id history can hold: the library, then what
+/// was recorded with the sets, then the active program.
 final exerciseNameByIdProvider = FutureProvider<Map<String, String>>((ref) async {
   final program = await ref.watch(activeProgramProvider.future);
-  if (program == null) return {};
-  final map = <String, String>{};
-  for (final day in program.days) {
+  final sessions = await ref.watch(workoutSessionsProvider.future);
+  final map = <String, String>{for (final e in exerciseLibrary) exerciseIdFor(e.name): e.name};
+  for (final session in sessions) {
+    for (final set in session.sets) {
+      if (set.exerciseName case final name?) map[set.exerciseId] = name;
+    }
+  }
+  for (final day in program?.days ?? const <WorkoutDay>[]) {
     for (final ex in day.exercises) {
       map[ex.id] = ex.name;
     }

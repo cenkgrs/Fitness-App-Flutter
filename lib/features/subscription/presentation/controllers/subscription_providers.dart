@@ -75,21 +75,24 @@ final trialDaysProvider = FutureProvider<Map<String, int>>((ref) async {
   }
 });
 
-String _freePhotosKey(String? userId) => 'free_photo_meals_used_${userId ?? 'local'}';
+String _dayKey(DateTime day) => '${day.year}-${day.month}-${day.day}';
 
-/// Photo meals a free user has left to try; null when there's no limit
-/// (premium, or no paywall configured).
+String _freePhotosKey(String? userId) => 'free_photo_meals_used_${userId ?? 'local'}_${_dayKey(DateTime.now())}';
+
+/// Photo meals a free user has left today; null when there's no limit
+/// (premium, or no paywall configured). Refresh it before acting on it:
+/// the app may have been open since yesterday.
 final freePhotosLeftProvider = FutureProvider<int?>((ref) async {
   if (!ref.watch(premiumGateEnabledProvider)) return null;
   final userFuture = ref.watch(authStateProvider.future);
   if (await ref.watch(subscriptionStatusProvider.future)) return null;
   final userId = (await userFuture)?.id;
   final prefs = await SharedPreferences.getInstance();
-  return max(0, freePhotoMeals - (prefs.getInt(_freePhotosKey(userId)) ?? 0));
+  return max(0, freePhotoMealsPerDay - (prefs.getInt(_freePhotosKey(userId)) ?? 0));
 });
 
-/// Counts one successful photo meal against the free tries and returns how
-/// many are left.
+/// Counts one successful photo meal against today's free ones and returns
+/// how many are left.
 Future<int?> countFreePhoto(WidgetRef ref) async {
   final key = _freePhotosKey((await ref.read(authStateProvider.future))?.id);
   final prefs = await SharedPreferences.getInstance();
@@ -99,7 +102,7 @@ Future<int?> countFreePhoto(WidgetRef ref) async {
 }
 
 String _photoAdRewardsKey(String? userId, DateTime day) =>
-    'photo_ad_rewards_${userId ?? 'local'}_${day.year}-${day.month}-${day.day}';
+    'photo_ad_rewards_${userId ?? 'local'}_${_dayKey(day)}';
 
 /// Rewarded videos a free user can still watch today for another photo meal.
 Future<int> photoAdRewardsLeft(WidgetRef ref) async {
