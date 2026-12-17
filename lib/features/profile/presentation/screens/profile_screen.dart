@@ -84,65 +84,43 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _NavRow(icon: AppIcons.flag, label: l10n.profileGoalsTile, onTap: () => context.push('/goals')),
-                    const Divider(indent: 56),
-                    _NavRow(
-                      icon: AppIcons.trophy,
-                      label: l10n.achievementsTitle,
-                      onTap: () => context.push('/achievements'),
-                    ),
-                    const Divider(indent: 56),
-                    _NavRow(
-                      icon: AppIcons.gear,
-                      label: l10n.settingsScreenTitle,
-                      onTap: () => context.push('/profile/settings'),
-                    ),
-                  ],
-                ),
+              RowGroup(
+                children: [
+                  IconRow(
+                    icon: AppIcons.flag,
+                    color: AppColors.terracotta,
+                    label: l10n.profileGoalsTile,
+                    onTap: () => context.push('/goals'),
+                  ),
+                  IconRow(
+                    icon: AppIcons.trophy,
+                    color: AppColors.amber,
+                    label: l10n.achievementsTitle,
+                    onTap: () => context.push('/achievements'),
+                  ),
+                  IconRow(
+                    icon: AppIcons.gear,
+                    color: AppColors.slate,
+                    label: l10n.settingsScreenTitle,
+                    onTap: () => context.push('/profile/settings'),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: _NavRow(
-                  icon: AppIcons.signOut,
-                  label: l10n.profileSignOut,
-                  color: AppColors.error,
-                  onTap: () => ref.read(authControllerProvider.notifier).signOut(),
-                ),
+              RowGroup(
+                children: [
+                  IconRow(
+                    icon: AppIcons.signOut,
+                    color: AppColors.error,
+                    label: l10n.profileSignOut,
+                    destructive: true,
+                    trailing: const SizedBox.shrink(),
+                    onTap: () => ref.read(authControllerProvider.notifier).signOut(),
+                  ),
+                ],
               ),
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _NavRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color? color;
-  const _NavRow({required this.icon, required this.label, required this.onTap, this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: color ?? AppColors.textSecondary),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(child: Text(label, style: AppTypography.bodyLg.copyWith(color: color))),
-            if (color == null) const Icon(AppIcons.caretRight, size: 18, color: AppColors.textTertiary),
-          ],
-        ),
       ),
     );
   }

@@ -18,6 +18,7 @@ import '../../features/onboarding/presentation/screens/onboarding_flow_screen.da
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/progress/presentation/screens/day_detail_screen.dart';
 import '../../features/progress/presentation/screens/progress_screen.dart';
+import '../../features/settings/presentation/screens/credits_screen.dart';
 import '../../features/settings/presentation/screens/privacy_policy_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/subscription/presentation/screens/paywall_screen.dart';
@@ -162,6 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   builder: (context, state) => const SettingsScreen(),
                   routes: [
                     GoRoute(path: 'privacy-policy', builder: (context, state) => const PrivacyPolicyScreen()),
+                    GoRoute(path: 'credits', builder: (context, state) => const CreditsScreen()),
                   ],
                 ),
               ],

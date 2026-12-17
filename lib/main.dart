@@ -20,6 +20,7 @@ import 'core/providers/health_providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/controllers/auth_controller.dart';
 import 'features/settings/presentation/controllers/settings_controller.dart';
+import 'features/settings/presentation/screens/credits_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'shared/services/local_storage_service.dart';
 import 'core/utils/haptics_helper.dart';
@@ -27,6 +28,7 @@ import 'core/services/ads_consent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   // Dark status bar icons everywhere, including screens without an app bar.
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
   await LocalStorageService.init();

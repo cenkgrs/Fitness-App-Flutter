@@ -687,5 +687,22 @@
   "workoutDoneOn": "{day} günü yapıldı",
   "workoutSeeResult": "Sonucu gör",
   "workoutDoAgain": "Tekrar yap",
-  "setRepsOnly": "{count, plural, other{{count} tekrar}}"
+  "setRepsOnly": "{count, plural, other{{count} tekrar}}",
+  "settingsCredits": "Kaynaklar",
+  "creditsPhotosTitle": "Hareket fotoğrafları",
+  "creditsPhotosBody": "wger.de topluluğundan, Creative Commons lisanslarıyla. Kimin çektiğini ve lisansını görmek için fotoğrafı aç. Fotoğraflar ekrana sığacak şekilde boyutlandırılır ve kırpılır.",
+  "creditsFoodTitle": "Paketli gıda verileri",
+  "creditsFoodBody": "Open Database License (ODbL) ile sunulan Open Food Facts verilerini içerir.",
+  "creditsOpenSourceTitle": "Açık kaynak yazılımlar",
+  "creditsOpenSourceBody": "Uygulamada kullanılan kütüphane ve yazı tiplerinin lisansları",
+  "photoCredit": "Fotoğraf: {author}, {license}",
+  "foodGroupGrains": "Tahıl",
+  "foodGroupProtein": "Protein",
+  "foodGroupDairy": "Süt ürünleri",
+  "foodGroupVegetables": "Sebze",
+  "foodGroupFruit": "Meyve",
+  "foodGroupMeals": "Yemekler",
+  "foodGroupSweets": "Tatlı",
+  "foodGroupDrinks": "İçecek",
+  "settingsAppSection": "Uygulama"
 }

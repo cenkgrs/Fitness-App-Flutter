@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/services/ad_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -22,6 +23,8 @@ import '../../../subscription/presentation/widgets/reward_or_premium_sheet.dart'
 import '../../data/dish_catalog.dart';
 import '../controllers/nutrition_providers.dart';
 import '../portion_labels.dart';
+import '../food_visuals.dart';
+import '../widgets/food_card.dart';
 import '../widgets/meal_review_sheet.dart';
 import 'barcode_scanner_screen.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -338,7 +341,7 @@ class _FoodLoggerScreenState extends ConsumerState<FoodLoggerScreen> with Single
   }
 }
 
-class _SearchTab extends StatelessWidget {
+class _SearchTab extends StatefulWidget {
   final TextEditingController searchController;
   final List<Food> results;
   final ValueChanged<String> onSearch;
@@ -358,81 +361,216 @@ class _SearchTab extends StatelessWidget {
   });
 
   @override
+  State<_SearchTab> createState() => _SearchTabState();
+}
+
+class _SearchTabState extends State<_SearchTab> {
+  /// Kind of food shown; null for all.
+  FoodGroup? _group;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          child: TextField(
-            controller: searchController,
-            onChanged: onSearch,
-            decoration: InputDecoration(
-              hintText: l10n.foodLoggerSearchHint,
-              prefixIcon: const Icon(AppIcons.magnifyingGlass, color: AppColors.textTertiary),
+    final browsing = widget.searchController.text.trim().isEmpty;
+    final present = {for (final f in widget.results) foodLook(f).$1};
+    final group = present.contains(_group) ? _group : null;
+    final foods = group != null
+        ? [for (final f in widget.results) if (foodLook(f).$1 == group) f]
+        : browsing
+            ? mixedByGroup(widget.results)
+            : widget.results;
+
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenMargin,
+              AppSpacing.lg,
+              AppSpacing.screenMargin,
+              AppSpacing.md,
+            ),
+            child: TextField(
+              controller: widget.searchController,
+              onChanged: widget.onSearch,
+              decoration: InputDecoration(
+                hintText: l10n.foodLoggerSearchHint,
+                prefixIcon: const Icon(AppIcons.magnifyingGlass, color: AppColors.textTertiary),
+              ),
             ),
           ),
         ),
-        if (onPhoto != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.md),
-            child: AppCard(
-              onTap: onPhoto,
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
+        if (widget.onPhoto != null && browsing)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.md),
+              child: _PhotoCard(onTap: widget.onPhoto!, freeLeft: widget.freePhotosLeft),
+            ),
+          ),
+        if (present.length > 1)
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 44,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin),
                 children: [
-                  const Icon(AppIcons.camera, color: AppColors.primary),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.photoLogButton, style: AppTypography.headingSm),
-                        Text(l10n.photoLogHint, style: AppTypography.caption),
-                        if (freePhotosLeft != null)
-                          Text(
-                            l10n.photoFreeLeft(freePhotosLeft!),
-                            style: AppTypography.caption.copyWith(color: AppColors.primary),
-                          ),
-                      ],
-                    ),
+                  _GroupChip(
+                    label: l10n.exercisePickerAll,
+                    icon: AppIcons.forkKnife,
+                    color: AppColors.primary,
+                    selected: group == null,
+                    onTap: () => setState(() => _group = null),
                   ),
-                  const Icon(AppIcons.caretRight, color: AppColors.textTertiary),
+                  for (final g in FoodGroup.values)
+                    if (present.contains(g))
+                      _GroupChip(
+                        label: foodGroupLabel(l10n, g),
+                        icon: foodGroupIcon(g),
+                        color: foodGroupColor(g),
+                        selected: group == g,
+                        onTap: () => setState(() => _group = g),
+                      ),
                 ],
               ),
             ),
           ),
-        Expanded(
-          child: results.isEmpty
-              ? EmptyState(
-                  icon: AppIcons.magnifyingGlass,
-                  title: l10n.foodLoggerNoResultsTitle,
-                  message: l10n.foodLoggerNoResultsMessage)
-              : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin),
-                  itemCount: results.length,
-                  separatorBuilder: (_, __) => const Divider(),
-                  itemBuilder: (context, index) {
-                    final food = results[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(food.name, style: AppTypography.bodyLg),
-                      subtitle: Text(
-                        l10n.foodLoggerNutritionSummary(
-                          food.caloriesPer100g.round().toString(),
-                          food.proteinPer100g.round().toString(),
-                          food.carbsPer100g.round().toString(),
-                          food.fatPer100g.round().toString(),
-                        ),
-                        style: AppTypography.caption,
-                      ),
-                      trailing: const Icon(AppIcons.caretRight, color: AppColors.textTertiary),
-                      onTap: () => onSelectFood(food),
-                    );
-                  },
-                ),
-        ),
+        if (foods.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: EmptyState(
+              icon: AppIcons.magnifyingGlass,
+              title: l10n.foodLoggerNoResultsTitle,
+              message: l10n.foodLoggerNoResultsMessage,
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenMargin,
+              AppSpacing.md,
+              AppSpacing.screenMargin,
+              AppSpacing.xxl,
+            ),
+            sliver: SliverList.separated(
+              itemCount: foods.length,
+              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, i) => FoodCard(food: foods[i], onTap: () => widget.onSelectFood(foods[i])),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+class _PhotoCard extends StatelessWidget {
+  final VoidCallback onTap;
+  final int? freeLeft;
+  const _PhotoCard({required this.onTap, required this.freeLeft});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final soft = AppColors.onPrimary.withValues(alpha: 0.78);
+    return Material(
+      borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.primary, AppColors.primaryDark],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(color: AppColors.amber, shape: BoxShape.circle),
+                  child: const Icon(AppIcons.camera, color: Colors.white, size: 26),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.photoLogButton, style: AppTypography.headingSm.copyWith(color: AppColors.onPrimary)),
+                      Text(l10n.photoLogHint, style: AppTypography.caption.copyWith(color: soft)),
+                      if (freeLeft != null)
+                        Text(
+                          l10n.photoFreeLeft(freeLeft!),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.onPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Icon(AppIcons.caretRight, color: soft),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _GroupChip({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? color : color.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
+                  Icon(icon, size: 18, color: selected ? Colors.white : color),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: AppTypography.bodyMd.copyWith(
+                      color: selected ? Colors.white : AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

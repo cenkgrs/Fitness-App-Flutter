@@ -687,5 +687,22 @@
   "workoutDoneOn": "Faite {day}",
   "workoutSeeResult": "Voir le résultat",
   "workoutDoAgain": "Refaire",
-  "setRepsOnly": "{count, plural, =1{1 rép.} other{{count} rép.}}"
+  "setRepsOnly": "{count, plural, =1{1 rép.} other{{count} rép.}}",
+  "settingsCredits": "Crédits",
+  "creditsPhotosTitle": "Photos des exercices",
+  "creditsPhotosBody": "De la communauté wger.de, sous licences Creative Commons. Ouvre une photo pour voir son auteur et sa licence. Les photos sont redimensionnées et recadrées.",
+  "creditsFoodTitle": "Données des aliments emballés",
+  "creditsFoodBody": "Contient des informations d'Open Food Facts, mises à disposition sous la licence Open Database License (ODbL).",
+  "creditsOpenSourceTitle": "Logiciels open source",
+  "creditsOpenSourceBody": "Licences des bibliothèques et polices utilisées",
+  "photoCredit": "Photo : {author}, {license}",
+  "foodGroupGrains": "Céréales",
+  "foodGroupProtein": "Protéines",
+  "foodGroupDairy": "Laitages",
+  "foodGroupVegetables": "Légumes",
+  "foodGroupFruit": "Fruits",
+  "foodGroupMeals": "Plats",
+  "foodGroupSweets": "Sucreries",
+  "foodGroupDrinks": "Boissons",
+  "settingsAppSection": "Application"
 }

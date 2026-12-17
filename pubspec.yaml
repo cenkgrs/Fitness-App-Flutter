@@ -1,7 +1,7 @@
 name: repwise
 description: Repwise — personalized fitness, workout, nutrition and progress tracking.
 publish_to: 'none'
-version: 1.0.0+10
+version: 1.0.0+11
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -79,6 +79,9 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/lottie/
+    # Shown on the licence page (Settings > Credits).
+    - assets/fonts/Manrope-OFL.txt
+    - assets/fonts/phosphor/LICENSE
 
   fonts:
     - family: Manrope

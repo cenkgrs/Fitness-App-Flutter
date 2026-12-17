@@ -4234,6 +4234,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 rep} other{{count} reps}}'**
   String setRepsOnly(int count);
+
+  /// No description provided for @settingsCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get settingsCredits;
+
+  /// No description provided for @creditsPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise photos'**
+  String get creditsPhotosTitle;
+
+  /// No description provided for @creditsPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From the wger.de community, under Creative Commons licenses. Open a photo to see who made it and its license. Photos are scaled and cropped to fit.'**
+  String get creditsPhotosBody;
+
+  /// No description provided for @creditsFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaged food data'**
+  String get creditsFoodTitle;
+
+  /// No description provided for @creditsFoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains information from Open Food Facts, made available under the Open Database License (ODbL).'**
+  String get creditsFoodBody;
+
+  /// No description provided for @creditsOpenSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source software'**
+  String get creditsOpenSourceTitle;
+
+  /// No description provided for @creditsOpenSourceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses of the libraries and fonts used in the app'**
+  String get creditsOpenSourceBody;
+
+  /// No description provided for @photoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo: {author}, {license}'**
+  String photoCredit(String author, String license);
+
+  /// No description provided for @foodGroupGrains.
+  ///
+  /// In en, this message translates to:
+  /// **'Grains'**
+  String get foodGroupGrains;
+
+  /// No description provided for @foodGroupProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get foodGroupProtein;
+
+  /// No description provided for @foodGroupDairy.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy'**
+  String get foodGroupDairy;
+
+  /// No description provided for @foodGroupVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get foodGroupVegetables;
+
+  /// No description provided for @foodGroupFruit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit'**
+  String get foodGroupFruit;
+
+  /// No description provided for @foodGroupMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get foodGroupMeals;
+
+  /// No description provided for @foodGroupSweets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweets'**
+  String get foodGroupSweets;
+
+  /// No description provided for @foodGroupDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get foodGroupDrinks;
+
+  /// No description provided for @settingsAppSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsAppSection;
 }
 
 class _AppLocalizationsDelegate

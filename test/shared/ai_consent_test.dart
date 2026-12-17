@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:repwise/core/widgets/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -147,10 +148,10 @@ void main() {
   testWidgets('settings turns sharing on through the dialog and off at once', (tester) async {
     final l10n = lookupAppLocalizations(const Locale('en'));
     await pump(tester, const SettingsScreen());
-    final tile = find.widgetWithText(SwitchListTile, l10n.settingsAiConsent);
-    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    final tile = find.widgetWithText(IconRow, l10n.settingsAiConsent);
+    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
     await tester.pumpAndSettle();
-    bool value() => tester.widget<SwitchListTile>(tile).value;
+    bool value() => tester.widget<Switch>(find.descendant(of: tile, matching: find.byType(Switch))).value;
     Future<bool?> stored() async => (await SharedPreferences.getInstance()).getBool('ai_data_consent_local');
 
     expect(value(), isFalse);

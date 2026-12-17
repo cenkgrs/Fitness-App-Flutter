@@ -1619,5 +1619,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsCredits": "Credits",
+  "creditsPhotosTitle": "Exercise photos",
+  "creditsPhotosBody": "From the wger.de community, under Creative Commons licenses. Open a photo to see who made it and its license. Photos are scaled and cropped to fit.",
+  "creditsFoodTitle": "Packaged food data",
+  "creditsFoodBody": "Contains information from Open Food Facts, made available under the Open Database License (ODbL).",
+  "creditsOpenSourceTitle": "Open-source software",
+  "creditsOpenSourceBody": "Licenses of the libraries and fonts used in the app",
+  "photoCredit": "Photo: {author}, {license}",
+  "@photoCredit": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGroupGrains": "Grains",
+  "foodGroupProtein": "Protein",
+  "foodGroupDairy": "Dairy",
+  "foodGroupVegetables": "Vegetables",
+  "foodGroupFruit": "Fruit",
+  "foodGroupMeals": "Meals",
+  "foodGroupSweets": "Sweets",
+  "foodGroupDrinks": "Drinks",
+  "settingsAppSection": "App"
 }

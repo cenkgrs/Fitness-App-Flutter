@@ -2424,4 +2424,60 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsCredits => 'Kaynaklar';
+
+  @override
+  String get creditsPhotosTitle => 'Hareket fotoğrafları';
+
+  @override
+  String get creditsPhotosBody =>
+      'wger.de topluluğundan, Creative Commons lisanslarıyla. Kimin çektiğini ve lisansını görmek için fotoğrafı aç. Fotoğraflar ekrana sığacak şekilde boyutlandırılır ve kırpılır.';
+
+  @override
+  String get creditsFoodTitle => 'Paketli gıda verileri';
+
+  @override
+  String get creditsFoodBody =>
+      'Open Database License (ODbL) ile sunulan Open Food Facts verilerini içerir.';
+
+  @override
+  String get creditsOpenSourceTitle => 'Açık kaynak yazılımlar';
+
+  @override
+  String get creditsOpenSourceBody =>
+      'Uygulamada kullanılan kütüphane ve yazı tiplerinin lisansları';
+
+  @override
+  String photoCredit(String author, String license) {
+    return 'Fotoğraf: $author, $license';
+  }
+
+  @override
+  String get foodGroupGrains => 'Tahıl';
+
+  @override
+  String get foodGroupProtein => 'Protein';
+
+  @override
+  String get foodGroupDairy => 'Süt ürünleri';
+
+  @override
+  String get foodGroupVegetables => 'Sebze';
+
+  @override
+  String get foodGroupFruit => 'Meyve';
+
+  @override
+  String get foodGroupMeals => 'Yemekler';
+
+  @override
+  String get foodGroupSweets => 'Tatlı';
+
+  @override
+  String get foodGroupDrinks => 'İçecek';
+
+  @override
+  String get settingsAppSection => 'Uygulama';
 }

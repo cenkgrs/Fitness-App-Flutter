@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/models/enums.dart';
+import '../../shared/services/wger_exercise_image_client.dart';
 import '../providers/exercise_image_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
@@ -48,15 +50,13 @@ class ExerciseVisual extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final imageUrlAsync = ref.watch(exerciseImageProvider(exerciseName));
-
-    final imageUrl = imageUrlAsync.valueOrNull;
-    if (imageUrl != null) {
+    final source = ref.watch(exerciseImageProvider(exerciseName)).valueOrNull;
+    if (source != null) {
       final heroTag = 'exercise-photo-$exerciseName';
       final photo = ClipRRect(
         borderRadius: borderRadius,
         child: Image.network(
-          imageUrl,
+          source.url,
           width: width,
           height: height,
           fit: BoxFit.cover,
@@ -71,7 +71,7 @@ class ExerciseVisual extends ConsumerWidget {
           barrierColor: Colors.black,
           transitionDuration: const Duration(milliseconds: 250),
           reverseTransitionDuration: const Duration(milliseconds: 200),
-          pageBuilder: (_, __, ___) => _PhotoViewer(url: imageUrl, title: expandTitle!, heroTag: heroTag),
+          pageBuilder: (_, __, ___) => _PhotoViewer(photo: source, title: expandTitle!, heroTag: heroTag),
           transitionsBuilder: (_, animation, __, child) => FadeTransition(opacity: animation, child: child),
         )),
         child: Stack(
@@ -120,10 +120,10 @@ class ExerciseVisual extends ConsumerWidget {
 
 /// Full-screen exercise photo: pinch to zoom, tap anywhere to close.
 class _PhotoViewer extends StatelessWidget {
-  final String url;
+  final ExercisePhoto photo;
   final String title;
   final String heroTag;
-  const _PhotoViewer({required this.url, required this.title, required this.heroTag});
+  const _PhotoViewer({required this.photo, required this.title, required this.heroTag});
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +140,23 @@ class _PhotoViewer extends StatelessWidget {
               maxScale: 4,
               child: Hero(
                 tag: heroTag,
-                child: Image.network(url, fit: BoxFit.contain),
+                child: Image.network(photo.url, fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                child: TextButton(
+                  onPressed: () => launchUrl(Uri.parse(photo.licenseUrl), mode: LaunchMode.inAppBrowserView),
+                  child: Text(
+                    AppLocalizations.of(context)!.photoCredit(photo.author, photo.license),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption.copyWith(color: Colors.white70),
+                  ),
+                ),
               ),
             ),
             Positioned(

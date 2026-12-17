@@ -2461,4 +2461,60 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsCredits => 'Crédits';
+
+  @override
+  String get creditsPhotosTitle => 'Photos des exercices';
+
+  @override
+  String get creditsPhotosBody =>
+      'De la communauté wger.de, sous licences Creative Commons. Ouvre une photo pour voir son auteur et sa licence. Les photos sont redimensionnées et recadrées.';
+
+  @override
+  String get creditsFoodTitle => 'Données des aliments emballés';
+
+  @override
+  String get creditsFoodBody =>
+      'Contient des informations d\'Open Food Facts, mises à disposition sous la licence Open Database License (ODbL).';
+
+  @override
+  String get creditsOpenSourceTitle => 'Logiciels open source';
+
+  @override
+  String get creditsOpenSourceBody =>
+      'Licences des bibliothèques et polices utilisées';
+
+  @override
+  String photoCredit(String author, String license) {
+    return 'Photo : $author, $license';
+  }
+
+  @override
+  String get foodGroupGrains => 'Céréales';
+
+  @override
+  String get foodGroupProtein => 'Protéines';
+
+  @override
+  String get foodGroupDairy => 'Laitages';
+
+  @override
+  String get foodGroupVegetables => 'Légumes';
+
+  @override
+  String get foodGroupFruit => 'Fruits';
+
+  @override
+  String get foodGroupMeals => 'Plats';
+
+  @override
+  String get foodGroupSweets => 'Sucreries';
+
+  @override
+  String get foodGroupDrinks => 'Boissons';
+
+  @override
+  String get settingsAppSection => 'Application';
 }

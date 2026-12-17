@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/widgets.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/ai/ai_consent.dart';
 import '../../../../shared/ai/ai_providers.dart';
@@ -17,8 +18,8 @@ import '../../../../shared/models/enums.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../goals/presentation/controllers/goal_providers.dart';
+import '../../../subscription/presentation/widgets/premium_card.dart';
 import '../controllers/settings_controller.dart';
-import '../../../../shared/utils/text_case.dart';
 import '../../../../core/theme/app_icons.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -29,130 +30,202 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
-    final goalAsync = ref.watch(activeGoalProvider);
+    final goal = ref.watch(activeGoalProvider).valueOrNull;
+
+    const restTimes = [60, 90, 120, 180];
+    final restOptions = {for (final s in restTimes) s: l10n.settingsSecondsFormat(s)};
+    const unitOptions = {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lb'};
+    final databaseOptions = {
+      '': l10n.settingsFoodDbGlobal,
+      'Turkey': l10n.settingsFoodDbTurkey,
+      'Germany': l10n.settingsFoodDbGermany,
+      'United Kingdom': l10n.settingsFoodDbUK,
+      'United States': l10n.settingsFoodDbUS,
+      'France': l10n.settingsFoodDbFrance,
+    };
+    final languageOptions = {
+      'system': l10n.settingsLanguageSystem,
+      'en': 'English',
+      'tr': 'Türkçe',
+      'de': 'Deutsch',
+      'es': 'Español',
+      'fr': 'Français',
+    };
+
+    /// A row that opens its choices in a sheet.
+    Widget choice<T>({
+      required IconData icon,
+      required Color color,
+      required String label,
+      required T value,
+      required Map<T, String> options,
+      required ValueChanged<T> onChanged,
+    }) =>
+        IconRow(
+          icon: icon,
+          color: color,
+          label: label,
+          value: options[value] ?? '$value',
+          onTap: () async {
+            final picked = await showOptionSheet(context, title: label, options: options, selected: value);
+            if (picked != null) onChanged(picked);
+          },
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsScreenTitle)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin,
+          AppSpacing.sm,
+          AppSpacing.screenMargin,
+          AppSpacing.xxl,
+        ),
         children: [
-          _SectionHeader(l10n.settingsWorkoutSection),
-          _DropdownTile<int>(
-            label: l10n.settingsDefaultRestTime,
-            value: settings.defaultRestTime.inSeconds,
-            items: {
-              for (final s in [60, 90, 120, 180]) s: l10n.settingsSecondsFormat(s),
-            },
-            onChanged: (v) => controller.setDefaultRestTime(Duration(seconds: v)),
-          ),
-          _DropdownTile<WeightUnit>(
-            label: l10n.settingsWeightUnit,
-            value: settings.weightUnit,
-            items: const {WeightUnit.kg: 'kg', WeightUnit.lbs: 'lb'},
-            onChanged: controller.setWeightUnit,
-          ),
-          _SwitchTile(
-              label: l10n.settingsHaptics, value: settings.hapticsEnabled, onChanged: controller.setHapticsEnabled),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionHeader(l10n.settingsNutritionSection),
-          _SwitchTile(
-            label: l10n.settingsAutoCalculateTargets,
-            value: settings.useAutoNutritionCalculation,
-            onChanged: controller.setUseAutoNutritionCalculation,
-          ),
-          _DropdownTile<String>(
-            label: l10n.settingsFoodDatabase,
-            value: settings.foodSearchCountry,
-            items: {
-              '': l10n.settingsFoodDbGlobal,
-              'Turkey': l10n.settingsFoodDbTurkey,
-              'Germany': l10n.settingsFoodDbGermany,
-              'United Kingdom': l10n.settingsFoodDbUK,
-              'United States': l10n.settingsFoodDbUS,
-              'France': l10n.settingsFoodDbFrance,
-            },
-            onChanged: controller.setFoodSearchCountry,
-          ),
-          if (!settings.useAutoNutritionCalculation)
-            goalAsync.when(
-              loading: () => const SizedBox.shrink(),
-              error: (e, st) => const SizedBox.shrink(),
-              data: (goal) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin, vertical: AppSpacing.sm),
-                child: Text(
-                  l10n.settingsManualMacroEditing(
-                    '${goal?.dailyCalorieTarget ?? '-'}',
-                    '${goal?.dailyProteinTarget ?? '-'}',
-                    '${goal?.dailyCarbsTarget ?? '-'}',
-                    '${goal?.dailyFatTarget ?? '-'}',
-                  ),
-                  style: AppTypography.caption,
-                ),
+          const PremiumCard(),
+          const SizedBox(height: AppSpacing.xl),
+          RowGroup(
+            title: l10n.settingsWorkoutSection,
+            children: [
+              choice(
+                icon: AppIcons.timer,
+                color: AppColors.terracotta,
+                label: l10n.settingsDefaultRestTime,
+                value: settings.defaultRestTime.inSeconds,
+                options: restOptions,
+                onChanged: (v) => controller.setDefaultRestTime(Duration(seconds: v)),
               ),
+              choice(
+                icon: AppIcons.scales,
+                color: AppColors.teal,
+                label: l10n.settingsWeightUnit,
+                value: settings.weightUnit,
+                options: unitOptions,
+                onChanged: controller.setWeightUnit,
+              ),
+              IconRow.toggle(
+                icon: AppIcons.vibrate,
+                color: AppColors.plum,
+                label: l10n.settingsHaptics,
+                value: settings.hapticsEnabled,
+                onChanged: controller.setHapticsEnabled,
+              ),
+            ],
+          ),
+          RowGroup(
+            title: l10n.settingsNutritionSection,
+            children: [
+              IconRow.toggle(
+                icon: AppIcons.calculator,
+                color: AppColors.amber,
+                label: l10n.settingsAutoCalculateTargets,
+                note: settings.useAutoNutritionCalculation
+                    ? null
+                    : l10n.settingsManualMacroEditing(
+                        '${goal?.dailyCalorieTarget ?? '-'}',
+                        '${goal?.dailyProteinTarget ?? '-'}',
+                        '${goal?.dailyCarbsTarget ?? '-'}',
+                        '${goal?.dailyFatTarget ?? '-'}',
+                      ),
+                value: settings.useAutoNutritionCalculation,
+                onChanged: controller.setUseAutoNutritionCalculation,
+              ),
+              choice(
+                icon: AppIcons.globe,
+                color: AppColors.olive,
+                label: l10n.settingsFoodDatabase,
+                value: settings.foodSearchCountry,
+                options: databaseOptions,
+                onChanged: controller.setFoodSearchCountry,
+              ),
+            ],
+          ),
+          RowGroup(
+            title: l10n.settingsAppSection,
+            children: [
+              IconRow.toggle(
+                icon: AppIcons.bell,
+                color: AppColors.rose,
+                label: l10n.settingsEnableNotifications,
+                value: settings.notificationsEnabled,
+                onChanged: (value) {
+                  controller.setNotificationsEnabled(value);
+                  // Covers the case where the user denied the initial
+                  // app-launch prompt (or is on a fresh install) and only
+                  // decides they want reminders after finding this toggle.
+                  if (value) NotificationService.requestPermission();
+                },
+              ),
+              choice(
+                icon: AppIcons.translate,
+                color: AppColors.sky,
+                label: l10n.settingsLanguage,
+                value: settings.languageCode,
+                options: languageOptions,
+                onChanged: controller.setLanguageCode,
+              ),
+            ],
+          ),
+          RowGroup(
+            title: l10n.settingsAccountSection,
+            children: [
+              IconRow(
+                icon: AppIcons.envelopeSimple,
+                color: AppColors.teal,
+                label: l10n.settingsSendFeedback,
+                onTap: () => _sendFeedback(context),
+              ),
+              if (ref.watch(aiWorkoutCoachProvider) != null)
+                IconRow.toggle(
+                  icon: AppIcons.sparkle,
+                  color: AppColors.amber,
+                  label: l10n.settingsAiConsent,
+                  value: ref.watch(aiConsentProvider).valueOrNull ?? false,
+                  // Turning it on shows what's shared first; off is immediate.
+                  onChanged: (on) =>
+                      on ? ensureAiConsent(context, ref) : ref.read(aiConsentProvider.notifier).set(false),
+                ),
+              IconRow(
+                icon: AppIcons.shieldCheck,
+                color: AppColors.olive,
+                label: l10n.settingsPrivacyPolicy,
+                onTap: () => context.push('/profile/settings/privacy-policy'),
+              ),
+              IconRow(
+                icon: AppIcons.copyright,
+                color: AppColors.slate,
+                label: l10n.settingsCredits,
+                onTap: () => context.push('/profile/settings/credits'),
+              ),
+            ],
+          ),
+          RowGroup(
+            children: [
+              IconRow(
+                icon: AppIcons.trash,
+                color: AppColors.error,
+                label: l10n.settingsDeleteAccount,
+                destructive: true,
+                onTap: () => _confirmDeleteAccount(context, ref),
+              ),
+            ],
+          ),
+          Center(
+            child: Text(
+              [l10n.appTitle, if (ref.watch(_versionProvider).valueOrNull case final v?) v].join(' '),
+              style: AppTypography.caption.copyWith(color: AppColors.textTertiary),
             ),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionHeader(l10n.settingsNotificationsSection),
-          _SwitchTile(
-            label: l10n.settingsEnableNotifications,
-            value: settings.notificationsEnabled,
-            onChanged: (value) {
-              controller.setNotificationsEnabled(value);
-              // Covers the case where the user denied the initial app-launch
-              // prompt (or is on a fresh install) and only decides they want
-              // reminders after finding this toggle.
-              if (value) NotificationService.requestPermission();
-            },
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionHeader(l10n.settingsAppearanceSection),
-          _DropdownTile<String>(
-            label: l10n.settingsLanguage,
-            value: settings.languageCode,
-            items: {
-              'system': l10n.settingsLanguageSystem,
-              'en': 'English',
-              'tr': 'Türkçe',
-              'de': 'Deutsch',
-              'es': 'Español',
-              'fr': 'Français',
-            },
-            onChanged: controller.setLanguageCode,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionHeader(l10n.settingsAccountSection),
-          ListTile(
-            title: Text(l10n.settingsSubscription),
-            trailing: const Icon(AppIcons.caretRight),
-            onTap: () => context.push('/premium'),
-          ),
-          ListTile(
-            title: Text(l10n.settingsSendFeedback),
-            trailing: const Icon(AppIcons.caretRight),
-            onTap: () => _sendFeedback(context),
-          ),
-          if (ref.watch(aiWorkoutCoachProvider) != null)
-            _SwitchTile(
-              label: l10n.settingsAiConsent,
-              value: ref.watch(aiConsentProvider).valueOrNull ?? false,
-              // Turning it on shows what's shared first; off is immediate.
-              onChanged: (on) =>
-                  on ? ensureAiConsent(context, ref) : ref.read(aiConsentProvider.notifier).set(false),
-            ),
-          ListTile(
-            title: Text(l10n.settingsPrivacyPolicy),
-            trailing: const Icon(AppIcons.caretRight),
-            onTap: () => context.push('/profile/settings/privacy-policy'),
-          ),
-          ListTile(
-            title: Text(l10n.settingsDeleteAccount, style: const TextStyle(color: AppColors.error)),
-            trailing: const Icon(AppIcons.caretRight, color: AppColors.error),
-            onTap: () => _confirmDeleteAccount(context, ref),
           ),
         ],
       ),
     );
   }
 }
+
+final _versionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version} (${info.buildNumber})';
+});
 
 /// Opens the mail app with a feedback email to [supportEmail], with the app
 /// version, OS and language filled in for us. Without a mail app the
@@ -209,60 +282,4 @@ Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
   }
   // On success, authStateProvider emits null and the router redirects to
   // /auth on its own — no manual navigation needed here.
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  const _SectionHeader(this.title);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.lg, AppSpacing.screenMargin, AppSpacing.sm),
-      child: Text(
-        upperForLocale(title, Localizations.localeOf(context).languageCode),
-        style: AppTypography.overline,
-      ),
-    );
-  }
-}
-
-class _SwitchTile extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  const _SwitchTile({required this.label, required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return SwitchListTile(
-      title: Text(label, style: AppTypography.bodyLg),
-      value: value,
-      onChanged: onChanged,
-    );
-  }
-}
-
-class _DropdownTile<T> extends StatelessWidget {
-  final String label;
-  final T value;
-  final Map<T, String> items;
-  final ValueChanged<T> onChanged;
-  const _DropdownTile({required this.label, required this.value, required this.items, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(label, style: AppTypography.bodyLg),
-      trailing: DropdownButton<T>(
-        value: value,
-        underline: const SizedBox.shrink(),
-        dropdownColor: AppColors.surface2,
-        items: items.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
-      ),
-    );
-  }
 }
